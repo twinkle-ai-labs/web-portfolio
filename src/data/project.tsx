@@ -248,7 +248,7 @@ const projects: IProject[] = [
             },
             {
                 /* 근거: server-orda-stamp — StampEarnRule.kt · StampMapper.kt · RewardMapper.kt · TourMapper.kt · RewardApplyTxService.kt · TourStartService.kt · StampEarnConcurrencyTests.kt */
-                /* 근거: 테스트·구조 집계 정리 — orda.md §0·§3.2·§5 · server-orda-stamp d39c6501(로컬 dev/main 기준) */
+                /* 근거: 테스트·구조 집계 및 배치 검증 범위 정리 — orda.md §0·§1.5·§3.2·§5·§7 · server-orda-stamp d39c6501(로컬 dev/main 기준) */
                 id: 'design',
                 label: {ko: '설계', en: 'Design'},
                 title: {ko: '위치 인증과 동시성 — 틀리면 돈이 나가는 두 규칙', en: 'Location verification and concurrency — the two rules that cost money when wrong'},
@@ -294,8 +294,8 @@ const projects: IProject[] = [
                                         en: 'Duplicate stamps: FOR UPDATE plus UQ_MEMBER_TOUR_STAMP',
                                     },
                                     {
-                                        ko: '지갑 출금: 행 잠금 + balance ≥ amount 조건. 다중 인스턴스 배치: 만료 시각과 holder 조건을 건 DB 리스 락 — 두 인스턴스 테스트로 한 쪽만 도는 것을 확인',
-                                        en: 'Wallet withdrawals: row lock plus a balance ≥ amount guard. Multi-instance batches: a DB lease lock keyed on expiry and holder — a two-instance test proves only one runs',
+                                        ko: '지갑 출금: 행 잠금 + balance ≥ amount 조건. 생존미션 배치의 선점 방식과 검증 범위는 운영 장에 설명했습니다',
+                                        en: 'Wallet withdrawals: row lock plus a balance ≥ amount guard. The Operations chapter explains how Survival Mission batches claim execution rights and what has been checked',
                                     },
                                 ],
                             },
@@ -334,7 +334,7 @@ const projects: IProject[] = [
                 blocks: [
                     {
                         kind: 'flow',
-                        label: {ko: '상용 결제 확정 — 노티와 거래조회', en: 'Production payment confirmation — notifications and inquiries'},
+                        label: {ko: '결제 확정 설계 — 노티와 거래조회 · 복구 스케줄러별 상용 태그 포함 여부 미확인', en: 'Payment confirmation design — notifications and inquiries; production-tag inclusion is unverified for individual recovery schedulers'},
                         steps: [
                             {
                                 title: {ko: '노티', en: 'Notification'},
@@ -370,8 +370,8 @@ const projects: IProject[] = [
                                         en: 'Survivors receive their entry fee through cancellation of the original card payment. Prizes are credited to a wallet after settlement and can be withdrawn to the member\'s bank account',
                                     },
                                     {
-                                        ko: '미완료 환급은 재시도하고, 환급됐지만 장부에 반영되지 않은 건은 별도 스케줄러가 이어 기록합니다',
-                                        en: 'Separate schedulers retry incomplete refunds and complete ledger entries when a refund has not yet been recorded',
+                                        ko: '배치 설계에서는 미완료 환급의 재시도와 환급 후 누락된 장부 기록을 별도 스케줄러로 나눴습니다. 각 복구 경로의 상용 태그 포함 여부는 확인하지 못했습니다',
+                                        en: 'The batch design separates retries for incomplete refunds from completion of missing ledger entries after a refund. Inclusion of each recovery path in the production tag is unverified',
                                     },
                                 ],
                             },
@@ -379,8 +379,8 @@ const projects: IProject[] = [
                                 text: {ko: '출금 — 예금주 조회와 지급대행', en: 'Payouts — account-holder check and transfer'},
                                 children: [
                                     {
-                                        ko: '송금 전에 예금주를 조회하고, 이름이 맞지 않거나 조회에 실패하면 송금을 막습니다. 송금 요청 뒤에는 결과조회 스케줄러로 처리 상태를 확인합니다',
-                                        en: 'Transfers are blocked if the account-holder check fails or the name does not match. After a transfer request, a scheduler queries its processing status',
+                                        ko: '송금 전에 예금주를 조회하고, 이름이 맞지 않거나 조회에 실패하면 송금을 막습니다. 송금 요청 뒤 결과조회 스케줄러로 상태를 확인하는 설계이며, 이 경로의 상용 태그 포함 여부는 확인하지 못했습니다',
+                                        en: 'Transfers are blocked if the account-holder check fails or the name does not match. The design uses a scheduler to check status after a transfer request; inclusion of this path in the production tag is unverified',
                                     },
                                 ],
                             },
@@ -424,16 +424,43 @@ const projects: IProject[] = [
                 ],
             },
             {
-                /* 근거: orda.md §1.3·§1.7·§5 · server-orda-stamp fe3a124b(상용 태그 기준) */
+                /* 근거: orda.md §0·§1.3·§1.5·§1.7·§5·§7 · server-orda-stamp d39c6501(로컬 dev/main 기준) · fe3a124b(상용 태그 기준) */
                 id: 'operation',
                 label: {ko: '운영', en: 'Operations'},
-                title: {ko: '미션 운영 — 전환과 환급 결과를 확인한다', en: 'Mission operations — checking transitions and refunds'},
+                title: {ko: '생존미션 — 배치 선점·재시도와 결과 대사', en: 'Survival Mission — batch claims, retries and reconciliation'},
                 icon: <FaMapLocationDot/>,
                 lead: {
-                    ko: '생존미션의 참가자 확정과 환급은 서버 상태 전환으로 이어집니다. 운영 기록에서는 재시도 결과와 환급 대상·처리 수를 확인했습니다.',
-                    en: 'Server-side transitions carry Survival Mission from participant confirmation through refunds. Operations records document retry outcomes and reconciliation of expected and processed refund counts.',
+                    ko: '참가자 확정·판정·환급을 이어 가려면, 실행할 서버를 고르는 일과 미완료 작업을 다시 처리하는 일을 나눠야 했습니다. 배치 설계와 점검 기록으로 그 흐름을 설명하고, 상용 결과는 날짜가 확인된 재시도·환급 대사 사례로 한정합니다.',
+                    en: 'Participant confirmation, outcome decisions and refunds required separate mechanisms for claiming work and retrying incomplete steps. The flow below describes the batch design and review records; production results are limited to the dated retry and refund-reconciliation cases.',
                 },
                 blocks: [
+                    {
+                        kind: 'flow',
+                        label: {ko: '배치 설계와 대사 흐름 — 선점·복구 경로별 상용 태그 포함 여부 미확인', en: 'Batch design and reconciliation — production-tag inclusion is unverified for individual claim and recovery paths'},
+                        steps: [
+                            {
+                                title: {ko: '선점 — DB 시계로 실행권 판단', en: 'Claim — use the database clock'},
+                                desc: {
+                                    ko: '한 서버에만 배치를 켜 두면 그 서버가 멈출 때 전환·판정·환급도 멈춥니다. 이를 피하려고 DB 행의 만료 시각을 조건부 UPDATE로 확인해 실행권을 얻는 구조로 바꿨습니다. 실행 주체는 기동마다 구분하고, 시간 판단은 DB 시계로 맞춥니다.',
+                                    en: 'Enabling batches on only one server makes transitions, outcome decisions and refunds depend on that server. The replacement design claims a database row through an expiry-checked conditional UPDATE. Each process start gets a distinct holder identity, and expiry uses the database clock.',
+                                },
+                            },
+                            {
+                                title: {ko: '재시도 — 끊긴 단계별로 복구', en: 'Retry — recover each incomplete step'},
+                                desc: {
+                                    ko: '결제 확인과 미완료 환급은 별도 스케줄러가 다시 확인·처리하도록 나눴습니다. 환급이 끝나고 장부 기록만 빠진 경우에는 기록을 이어 씁니다. 처리 단계에 따라 복구할 일을 구분한 설계입니다.',
+                                    en: 'Separate schedulers recheck payment confirmation and retry incomplete refunds. When a refund is complete but its ledger entry is missing, another path completes the record. Recovery work depends on which step is incomplete.',
+                                },
+                            },
+                            {
+                                title: {ko: '대사 — 외부 응답과 내부 결과 비교', en: 'Reconcile — compare external and internal results'},
+                                desc: {
+                                    ko: '첫 회차 운영 기록에서는 PG 응답, 환급 대상·처리 수, 상태 전환의 반영 여부를 대조했습니다. 재시도 성공 기록과 실제 환급 결과는 각각 확인했습니다.',
+                                    en: 'First-round operations records compare PG responses, expected and processed refund counts, and whether state transitions were applied. Retry outcomes and actual refund results were checked separately.',
+                                },
+                            },
+                        ],
+                    },
                     {
                         kind: 'metrics',
                         label: {ko: '첫 회차 환급 대사', en: 'First-round refund reconciliation'},
@@ -444,6 +471,28 @@ const projects: IProject[] = [
                     {
                         kind: 'bullets',
                         items: [
+                            {
+                                text: {ko: '선점 확인과 잡별 멱등성 검증은 범위가 다르다', en: 'Checking the claim guard does not verify every job’s idempotency'},
+                                children: [
+                                    {
+                                        ko: '2026년 9월 체크인에는 실제 MySQL을 사용하는 두 인스턴스 테스트가 기록돼 있습니다. 테스트 환경의 세부와 전체 시나리오는 이 근거만으로 확인하지 못했습니다',
+                                        en: 'The September 2026 check-in records a two-instance test using MySQL. The available evidence does not establish the detailed test environment or full scenario coverage',
+                                    },
+                                    {
+                                        ko: '2026-10-30 WAS를 2대에서 4대로 임시 증설할 때, 당시 스케줄러 25종이 모두 선점 가드를 거치도록 연결돼 있음을 확인했습니다. 경로 점검이며, 각 잡을 반복 실행해도 결과가 중복 반영되지 않는지 재검증한 것은 아닙니다',
+                                        en: 'During the temporary WAS expansion from 2 to 4 servers on 2026-10-30, a review confirmed that all 25 schedulers checked were routed through the claim guard. This checked code paths; it did not revalidate that repeated execution of each job leaves results unchanged',
+                                    },
+                                ],
+                            },
+                            {
+                                text: {ko: '탈락 판정 — 실패 뒤 재실행 기회를 둔다', en: 'Elimination decisions — allow another attempt after failure'},
+                                children: [
+                                    {
+                                        ko: '2026-10-01 작업 기록에는 하루 한 번이던 탈락 판정에 시간 단위 재시도를 추가하고, 완료한 배치는 선점 전에 제외한 변경이 남아 있습니다. 이 변경만의 복구 성공률은 확인하지 못했습니다',
+                                        en: 'The 2026-10-01 work record documents hourly retries added to the once-daily elimination job, with completed batches excluded before claiming. A recovery success rate attributable to this change is unverified',
+                                    },
+                                ],
+                            },
                             {
                                 text: {ko: '재시도 성공과 실패 원인 기록은 별개', en: 'A successful retry does not explain the initial failure'},
                                 children: [
@@ -461,6 +510,14 @@ const projects: IProject[] = [
                     },
                 ],
                 aside: [
+                    {
+                        kind: 'note',
+                        title: {ko: '구현·점검과 상용 결과를 나눈다', en: 'Separate design reviews from production results'},
+                        desc: {
+                            ko: '배치 명세와 점검 기록은 선점·복구 구조의 근거입니다. 각 경로가 상용 태그 20261029에 포함됐는지는 이 근거만으로 확인하지 못했습니다. 선점 가드 점검과 첫 회차 대사로 모든 장애 상황의 복구를 검증한 것은 아닙니다.',
+                            en: 'The batch specification and review records support the claim and recovery design. They do not confirm whether each path is included in production tag 20261029. Guard checks and first-round reconciliation do not establish recovery from every failure scenario.',
+                        },
+                    },
                     {
                         kind: 'note',
                         title: {ko: '확인한 범위와 남은 집계', en: 'What is verified and what remains uncounted'},
