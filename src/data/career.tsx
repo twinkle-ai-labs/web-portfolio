@@ -203,6 +203,7 @@ const careers: ICareer[] = [
             {label: {ko: '얼굴인식 출입통제 시스템', en: 'Face recognition access control system'}},
         ],
     },
+    /* 근거: older.md §2-5·§3 · S3 slide 3·13 */
     {
         id: 'kic',
         name: {ko: '(주) KIC Consulting', en: 'KIC Consulting'},
@@ -216,16 +217,20 @@ const careers: ICareer[] = [
         position: {ko: 'Atlassian 솔루션 지원', en: 'Atlassian Solutions Support'},
         features: [
             {
-                ko: 'Jira · Confluence · Bitbucket · Crowd 연동 서버 구축',
-                en: 'Built interconnected Jira, Confluence, Bitbucket and Crowd servers',
+                ko: 'ALM 기술 지원 — Jira·Confluence·Bitbucket·Crowd 서버 연동과 SSO 구성',
+                en: 'Provided ALM technical support — connected Jira, Confluence, Bitbucket and Crowd servers and configured single sign-on (SSO)',
             },
             {
-                ko: 'Linux 서버 초기 구성과 포트 포워딩 네트워크 환경 구축',
-                en: 'Provisioned Linux servers and configured the port-forwarding network',
+                ko: 'VMware 가상 환경에서 Linux(CentOS·Ubuntu) 서버 구성',
+                en: 'Set up Linux servers using CentOS and Ubuntu in a VMware virtual environment',
+            },
+            {
+                ko: '기존 포트폴리오에 기록된 업무 — 산출물을 확보하지 못해 구현 결과는 재검증하지 않았다',
+                en: 'This work is documented in an earlier portfolio — the deliverables were unavailable, so implementation results have not been independently verified',
             },
         ],
         projects: [
-            {label: {ko: 'Atlassian ALM 아키텍처 구축 산출물', en: 'Atlassian ALM architecture deliverables'}},
+            {label: {ko: 'Atlassian 도구 연동·서버 구성', en: 'Atlassian tool integration and server setup'}},
         ],
     },
 ]
