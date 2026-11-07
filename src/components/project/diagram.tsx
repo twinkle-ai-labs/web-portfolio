@@ -14,7 +14,6 @@ import {
     SiGrafana,
     SiHarbor,
     SiJenkins,
-    SiKotlin,
     SiMysql,
     SiPrometheus,
     SiSlack,
@@ -323,51 +322,51 @@ export const StatisticsPipelineDiagram = () => (
     />
 );
 
-/** 통합통계: 운영·유지보수 대상 서비스 범위 */
+/* 근거: navi.md §1.2·§1.3·§1.4·§2 — air 76fde0b · 9ea9e41 · de5db1f; server-routelib2 298e661; server-toyota-hbnavi 60d1494 · fe7ce92 · 7cfbc62 */
 export const OperationScopeDiagram = () => (
     <TierDiagram
-        caption={{ko: '운영 · 유지보수 전담 서비스 범위', en: 'Services under my direct operations ownership'}}
+        caption={{ko: 'AIR·Toyota 서버 유지보수 참여 — 배포·릴리즈 담당 범위 미확인', en: 'Maintenance contributions to AIR and Toyota — deployment and release responsibilities are unverified'}}
         tiers={[
             {
                 label: 'Service',
-                caption: {ko: '운영 대상 내비게이션 서비스', en: 'Navigation services in operation'},
+                caption: {ko: '유지보수에 참여한 서비스', en: 'Services I helped maintain'},
                 tone: 'blue',
                 nodes: [
                     {
                         label: {ko: '아이나비 에어', en: 'INAVI AIR'},
-                        sub: {ko: '커넥티드 내비게이션', en: 'Connected navigation'},
+                        sub: {ko: '탐색 규격 · 로그 API', en: 'Routing protocols · log APIs'},
                         icon: <FaMobileScreenButton/>,
                         tone: 'blue',
                     },
                     {
-                        label: {ko: '토요타 하이브리드', en: 'Toyota hybrid'},
-                        sub: {ko: '차량 임베디드 연동', en: 'Embedded in-vehicle integration'},
+                        label: 'Toyota',
+                        sub: {ko: '로그 적재 · 헬스체크', en: 'Log loading · health checks'},
                         icon: <FaCube/>,
                         tone: 'blue',
                     },
                 ],
             },
             {
-                label: 'Ownership',
-                caption: {ko: '전담 운영 범위', en: 'Scope I own'},
+                label: 'Contribution',
+                caption: {ko: '확인된 유지보수 기여', en: 'Documented maintenance contributions'},
                 tone: 'violet',
                 nodes: [
                     {
-                        label: {ko: '서버 운영', en: 'Server operations'},
-                        sub: {ko: '배포 · 릴리즈 관리', en: 'Deployment & release management'},
+                        label: {ko: '규격 연동', en: 'Protocol integration'},
+                        sub: {ko: '탐색 · 로그 API', en: 'Routing · log APIs'},
                         icon: <SiSpringboot/>,
                         tone: 'violet',
                     },
                     {
-                        label: {ko: '장애 대응', en: 'Incident response'},
-                        sub: {ko: '원인 추적 · 핫픽스', en: 'Root cause analysis & hotfixes'},
+                        label: {ko: '오류 수정', en: 'Bug fixes'},
+                        sub: {ko: '패킷 플래그 · 길찾기', en: 'Packet flags · routing'},
                         icon: <FaShieldHalved/>,
                         tone: 'violet',
                     },
                     {
-                        label: {ko: '기능 유지보수', en: 'Feature maintenance'},
-                        sub: {ko: '레거시 개선 · 확장', en: 'Legacy improvement & extension'},
-                        icon: <SiKotlin/>,
+                        label: {ko: '헬스체크 개선', en: 'Health checks'},
+                        sub: {ko: '동료와 함께 개선', en: 'Improved with a colleague'},
+                        icon: <FaShieldHalved/>,
                         tone: 'violet',
                     },
                 ],

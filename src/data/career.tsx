@@ -67,8 +67,8 @@ const careers: ICareer[] = [
                 en: 'Single-handedly built the AWS topology and the Jenkins·Harbor CI/CD pipeline',
             },
             {
-                ko: '내비게이션 서비스 서버 운영과 BigQuery 기반 통합통계 시스템 신규 개발 병행',
-                en: 'Ran navigation service servers while building a new BigQuery-based unified statistics system',
+                ko: 'AIR·Toyota 서버 유지보수 참여와 BigQuery 기반 통합통계 서버 설계·개발 병행',
+                en: 'Contributed to AIR and Toyota server maintenance while designing and building a BigQuery-based unified statistics server',
             },
             {
                 ko: 'Prometheus·Grafana 실시간 관측 체계 구축 및 장애 대응 전담',
@@ -78,7 +78,7 @@ const careers: ICareer[] = [
         projects: [
             {label: {ko: '아이나비 스탬프 오르다', en: 'INAVI Stamp ORDA'}, projectId: 'orda', image: OrdaLogo},
             {
-                label: {ko: '내비게이션 서비스 운영 & 통합통계 시스템', en: 'Navigation service operations & unified statistics system'},
+                label: {ko: '내비게이션 서버 유지보수 & 통합통계 시스템', en: 'Navigation server maintenance & unified statistics system'},
                 projectId: 'navigation-statistics',
                 image: NaviStatsLogo,
             },

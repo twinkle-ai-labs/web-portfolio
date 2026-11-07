@@ -969,7 +969,7 @@ const projects: IProject[] = [
     },
     {
         id: 'navigation-statistics',
-        title: {ko: '내비게이션 서비스 운영 & 통합통계 시스템', en: 'Navigation service operations & unified statistics system'},
+        title: {ko: '내비게이션 서버 유지보수 & 통합통계 시스템', en: 'Navigation server maintenance & unified statistics system'},
         period: {ko: '2025.01 - 현재', en: '2025.01 - Present'},
         role: {ko: 'Backend Engineer · 통계 Owner', en: 'Backend Engineer · stats owner'},
         summary: {
@@ -977,15 +977,15 @@ const projects: IProject[] = [
             en: 'Moved AIR and Toyota totals, click-through rates and rerouting statistics into scheduled jobs on a Kotlin server.',
         },
         metrics: [
-            {value: '2', label: {ko: '운영 내비 서비스 (AIR · Toyota)', en: 'Navigation services (AIR · Toyota)'}},
+            {value: '2', label: {ko: '유지보수 참여 서비스 (AIR · Toyota)', en: 'Services I helped maintain (AIR · Toyota)'}},
             {value: '35', label: {ko: 'BigQuery 원천 테이블 · 3 데이터셋', en: 'BigQuery source tables · 3 datasets'}},
             {value: '22', label: {ko: '@Scheduled 집계 잡 · MySQL 테이블', en: '@Scheduled jobs · MySQL tables'}},
             {value: '4', label: {ko: 'Grafana 대시보드', en: 'Grafana dashboards'}},
         ],
         impact: [
             {
-                ko: 'iNavi AIR · Toyota 내비 서버 운영 — 탐색 프로토콜 v2.2.9(위수지역 회피) 대응, 로그 API 연동, 오퍼월 중복지급 방어, 핫픽스',
-                en: 'Ran the iNavi AIR and Toyota navigation servers: routing protocol v2.2.9 (military-zone avoidance), log API integration, offerwall double-payment guard, hotfixes',
+                ko: 'AIR·Toyota 서버 유지보수 참여 — 탐색 규격 대응, 로그 API 연동, 길찾기 오류 수정, 거래 ID 기준 오퍼월 중복지급 차단',
+                en: 'Contributed to AIR and Toyota server maintenance — routing protocol updates, log API integration, a routing bug fix and duplicate offerwall payout checks by transaction ID',
             },
             {
                 ko: 'Toyota API 로그 → BigQuery 적재 경로 구축 — 응답 AOP 가 JSON 한 줄로 남기고, 새벽 cron 이 GCS 를 거쳐 bq load. 날짜를 주면 재적재',
@@ -1022,14 +1022,14 @@ const projects: IProject[] = [
         icon: <FaChartLine/>,
         chapters: [
             {
-                /* 근거: navi.md §0·§1.1·§2·§5 — server-united-navi-stats 904683b · 7b91866 · 00dc6ca · e518800 · 09646a5 · 2bb439d · 197308d · efcf999 · 81bc0d9 */
+                /* 근거: navi.md §0·§1·§2·§5 — air 9ea9e41 · 76fde0b · de5db1f; server-toyota-hbnavi fe7ce92 · 7cfbc62; server-united-navi-stats 904683b · 7b91866 · 00dc6ca · e518800 · 09646a5 · 2bb439d · 197308d · efcf999 · 81bc0d9 */
                 id: 'overview',
                 label: {ko: '개요', en: 'Overview'},
-                title: {ko: '운영 전담과 신규 개발의 병행', en: 'Running operations while building something new'},
+                title: {ko: '내비 유지보수와 통계 서버 개발', en: 'Navigation maintenance and statistics server development'},
                 icon: <FaRocket/>,
                 lead: {
-                    ko: '기존 내비게이션 서비스를 안정적으로 운영하면서, 동시에 통합통계 시스템을 처음부터 설계했습니다.',
-                    en: 'I kept the existing navigation services stable while designing the unified statistics system from scratch.',
+                    ko: 'AIR·Toyota 서버 유지보수에 참여하며 통합통계 서버를 설계·개발했습니다.',
+                    en: 'Contributed to AIR and Toyota server maintenance while designing and building the unified statistics server.',
                 },
                 blocks: [
                     {
@@ -1037,8 +1037,8 @@ const projects: IProject[] = [
                         media: {
                             node: <OperationScopeDiagram/>,
                             alt: {
-                                ko: '운영 및 유지보수 전담 서비스 범위 다이어그램',
-                                en: 'Diagram of the services under my operations ownership'
+                                ko: 'AIR·Toyota 서버 유지보수 참여 범위 다이어그램',
+                                en: 'Diagram of my maintenance contributions to the AIR and Toyota servers'
                             },
                             frame: 'plain',
                             size: 'full',
@@ -1049,17 +1049,17 @@ const projects: IProject[] = [
                         items: [
                             {
                                 text: {
-                                    ko: '운영 — 다원화된 내비게이션 서비스 전담',
-                                    en: 'Operations — owning a diverse set of navigation services'
+                                    ko: '유지보수 — AIR·Toyota 서버 개발에 참여',
+                                    en: 'Maintenance — contributions to the AIR and Toyota servers'
                                 },
                                 children: [
                                     {
-                                        ko: '아이나비 에어, 토요타 하이브리드 등 서버 운영·배포·릴리즈 관리',
-                                        en: 'Server operations, deployment and release management for INAVI AIR, Toyota hybrid and others',
+                                        ko: '탐색 규격 대응·로그 API 연동·오류 수정. 배포·릴리즈 담당 범위는 확인하지 않았다',
+                                        en: 'Updated routing protocols, integrated log APIs and fixed bugs. Deployment and release responsibilities are unverified',
                                     },
                                     {
-                                        ko: '장애 발생 시 원인 추적과 핫픽스까지 대응',
-                                        en: 'Handled root cause analysis through hotfix during incidents'
+                                        ko: 'Toyota 헬스체크 저장소와 상태 판단 로직은 동료와 함께 개선',
+                                        en: 'Worked with a colleague on Toyota health-status storage and evaluation'
                                     },
                                 ],
                             },
@@ -1253,26 +1253,39 @@ const projects: IProject[] = [
                 ],
             },
             {
-                /* 근거: navi.md §2·§4 — air 4808981 · server-routelib2 dc4af40 · server-toyota-hbnavi 60d1494 · server-united-navi 688cb05 */
+                /* 근거: navi.md §1.2·§1.3·§1.4·§2·§5 — server-routelib2 73c59db · c503b4f · 298e661 · dc4af40; air 9ea9e41 · 76fde0b · 69d88a3 · 8bf37c9 · fb7c041 · 654e5e4 · de5db1f · 4808981; server-toyota-hbnavi 60d1494 · fe7ce92 · 7cfbc62 · bd4f24d · 1d01476; server-united-navi 688cb05 */
                 id: 'operations',
-                label: {ko: '내비 운영', en: 'Navi ops'},
-                title: {ko: '내비 서버에서 한 일 — 배경이지 성과가 아니다', en: 'Work on the navigation servers — background, not a headline'},
+                label: {ko: '내비 유지보수', en: 'Maintenance'},
+                title: {ko: '탐색 프로토콜 수정과 서버 유지보수', en: 'Routing protocol fixes and server maintenance'},
                 icon: <FaMapLocationDot/>,
                 lead: {
-                    ko: '내비 운영은 특이점 없는 유지보수가 대부분입니다. 부풀리지 않고 커밋에 있는 것만 적습니다.',
-                    en: 'Navigation operations were mostly unremarkable maintenance. Only what the commits show is listed here, without inflation.',
+                    ko: 'AIR·Toyota 서버와 공용 라이브러리의 규격 대응·오류 수정에 참여했습니다. 플래그 오류 수정과 이후의 신규 옵션 추가는 서로 다른 버전의 작업입니다.',
+                    en: 'Contributed protocol updates and bug fixes to AIR, Toyota and shared libraries. The flag corrections and the later routing option belong to different protocol versions.',
                 },
                 blocks: [
                     {
                         kind: 'bullets',
                         items: [
                             {
-                                text: {ko: 'iNavi AIR (Groovy · Spring Boot 2.1)', en: 'iNavi AIR (Groovy, Spring Boot 2.1)'},
+                                text: {ko: '탐색 프로토콜 — 버전별 변경', en: 'Routing protocol changes by version'},
                                 children: [
                                     {
-                                        ko: '탐색 프로토콜 v2.2.9 대응 — 위수지역 회피 옵션을 패킷 비트 플래그로. 처음 넣은 플래그 값이 틀려(0x32 · 0x64) 석 달 뒤 0x20 · 0x40 으로 고쳤다',
-                                        en: 'Routing protocol v2.2.9: military-zone avoidance as packet bit flags. The first flag values were wrong (0x32, 0x64) and were corrected to 0x20, 0x40 three months later',
+                                        ko: '2025-01, v2.2.6의 시간제 통행 규제 무시 옵션과 v2.2.7의 출발·도착 고속도로 프로젝션 옵션을 공용 패킷 라이브러리에 추가했다',
+                                        en: 'In January 2025, added the v2.2.6 option to ignore time-based traffic restrictions and the v2.2.7 highway projection options for departure and arrival to the shared packet library',
                                     },
+                                    {
+                                        ko: '2025-05-07, 두 버전의 플래그 값을 수정했다 — 10진수 16·32·64에 0x를 붙여 잘못 지정한 0x16·0x32·0x64를 0x10·0x20·0x40으로 바로잡았다',
+                                        en: 'On May 7, 2025, corrected flags in both versions. Decimal values 16, 32 and 64 had been written with a hexadecimal prefix as 0x16, 0x32 and 0x64; the correct values were 0x10, 0x20 and 0x40',
+                                    },
+                                    {
+                                        ko: 'v2.2.9 위수지역 회피는 2025-10-23 공용 패킷 라이브러리에 추가하고 11-24 AIR에 반영했다. 이 옵션의 0x40 플래그는 처음부터 맞았다',
+                                        en: 'Added v2.2.9 military-zone avoidance to the shared packet library on October 23, 2025 and integrated it into AIR on November 24. Its 0x40 flag was correct from the initial implementation',
+                                    },
+                                ],
+                            },
+                            {
+                                text: {ko: 'iNavi AIR (Groovy)', en: 'iNavi AIR (Groovy)'},
+                                children: [
                                     {
                                         ko: '로그 API 연동(CCTV · 캐시 이벤트), AIR × 오르다 연동 API, 길찾기 버그 수정, 거래 ID 기준 오퍼월 중복지급 차단',
                                         en: 'Integrated log APIs for CCTV and cache events, connected AIR to ORDA, fixed a routing bug, and blocked duplicate offerwall payouts by transaction ID',
