@@ -169,8 +169,8 @@ const projects: IProject[] = [
                 en: 'After 10/1, member-independent reads moved into caches and only member data stays in SQL — at the 11/1 midnight launch of the same Hwaseong mission (424K requests in an hour, about 5.8x a normal midnight) the RDS writer peaked at 19.4% CPU, measured during a temporary scale-up (4 app servers)',
             },
             {
-                ko: '참가비를 내는 «생존미션»에 헥토파이낸셜 PG 결제 · 지급대행(출금) · 예금주 조회를 연동 — 노티가 유실돼도 거래조회 스케줄러가 확정하고, 답을 못 받은 조회는 실패로 굳히지 않는다',
-                en: 'Integrated Hecto Financial PG payments, payouts and account-holder checks for the entry-fee "Survival Mission" — a transaction-inquiry scheduler settles payments whose notification was lost, and an unanswered inquiry is never recorded as a failure',
+                ko: '생존미션에 PG 결제 · 환급 · 상금 출금을 연결 — 2026-09-22 상용 첫 회차 미션 3개의 환급 42건을 대사해 PG 전건 성공과 대상·처리 수 일치를 확인',
+                en: 'Connected entry-fee payments, refunds and prize payouts — reconciliation of 42 refunds across 3 missions in the first production round on 2026-09-22 confirmed PG success for every refund and matching expected and processed counts',
             },
             {
                 ko: 'AWS 인프라 · Jenkins/Harbor 배포 · Prometheus/Grafana 관측을 혼자 세우고 상용 2대를 운영',
@@ -351,46 +351,39 @@ const projects: IProject[] = [
                 ],
             },
             {
-                /* 근거: server-orda-stamp — 21e221d7 · ce6694aa · 260f338c · 70467729 · 45f7f9d5 · 57c8d6c6 · decd0c56 · e2f67012 · 261ffdaf · 3980af9a · 31ca2dfc. 계약 조건(수수료율 · MID)은 싣지 않는다. */
+                /* 근거: orda.md §0·§1.1~1.6·§3.2·§5 · server-orda-stamp · fe3a124b · 57c8d6c6 · 3980af9a */
                 id: 'payment',
                 label: {ko: '결제', en: 'Payments'},
                 title: {ko: '생존미션 — 참가비 결제와 상금 출금', en: 'Survival Mission — entry-fee payments and prize payouts'},
                 icon: <FaCreditCard/>,
                 lead: {
-                    ko: '생존미션은 참가비를 카드로 먼저 내고 14일(7일씩 두 주) 동안 주마다 정한 횟수만큼 걷기 스탬프를 채우는 미션입니다. 두 주 모두 채우면 생존, 한 주라도 모자라면 탈락이고, 탈락자의 참가비가 생존자의 상금이 됩니다. 2026-09-14 상용에 열었습니다. 헥토파이낸셜 PG 로 결제 · 지급대행(출금) · 예금주 조회를 붙였고, 지키는 것은 하나 — 돈은 나갔는데 참가가 확정되지 않은 상태를 남기지 않는다.',
-                    en: 'In the Survival Mission, members prepay an entry fee by card and must collect a set number of walking stamps in each of two 7-day weeks. Fill both weeks and you survive; fall short in either and you are out, and the eliminated members\' fees become the survivors\' prize. It opened in production on 2026-09-14. I connected Hecto Financial PG for payments, payouts and account-holder checks, with one rule: never leave a state where money has left but the entry is not confirmed.',
+                    ko: '생존미션은 참가비를 카드로 먼저 내고 14일(7일씩 두 주) 동안 주마다 정한 횟수만큼 걷기 스탬프를 채우는 미션입니다. 두 주 모두 채우면 참가비를 환급받고, 탈락자의 참가비에서 카드 수수료를 뺀 금액을 상금으로 나눕니다. 한 주라도 모자라면 탈락입니다. 2026-09-14 상용에 열었고, 헥토파이낸셜 PG 결제 · 환급 · 지급대행(출금) · 예금주 조회를 연동했습니다.',
+                    en: 'Members prepay by card and collect the required walking stamps in each of two 7-day weeks. Completing both weeks earns an entry-fee refund and a share of the eliminated members\' fees after card fees; missing either week means elimination. The feature launched on 2026-09-14. I integrated Hecto Financial payments, refunds, payouts and account-holder checks.',
                 },
                 blocks: [
                     {
                         kind: 'flow',
-                        label: {ko: '결제 확정 — 세 길, 한 관문', en: 'Confirming a payment — three paths, one gate'},
+                        label: {ko: '상용 결제 확정 — 노티와 거래조회', en: 'Production payment confirmation — notifications and inquiries'},
                         steps: [
                             {
                                 title: {ko: '노티', en: 'Notification'},
                                 desc: {
-                                    ko: '결제창 승인 뒤 헥토가 보내는 노티를 해시로 검증해 확정. 거래는 요청 → 확인중 → 완료 · 실패이고, UPDATE 의 출발 상태 조건(요청 · 확인중)이 역행을 막는다.',
-                                    en: 'The notification Hecto sends after approval is verified by hash and confirms the payment. A transaction moves request → confirming → done or failed, and the UPDATE only accepts request or confirming as the starting state, so it never moves backwards.',
+                                    ko: 'PG 노티를 검증한 뒤 결제를 확정합니다. 신청 상태와 결제 상태를 따로 기록하고, 카드 취소는 PG 취소 응답으로 확정합니다.',
+                                    en: 'Payment confirmation follows validation of the PG notification. Application and payment states are tracked separately; card cancellations are confirmed from the PG cancellation response.',
                                 },
                             },
                             {
                                 title: {ko: '노티 유실 — 거래조회', en: 'Lost notification — inquiry'},
                                 desc: {
-                                    ko: '노티는 배포 · 재기동 · 네트워크 단절 어느 것으로도 유실됩니다. 매분 도는 스케줄러가 확인중에 들어선 지 60초 지난 건을 헥토 거래조회로 확정합니다.',
-                                    en: 'A notification can be lost to a deploy, a restart or a network drop. A scheduler running every minute settles transactions that have been confirming for over 60 seconds through Hecto\'s transaction inquiry.',
+                                    ko: '노티가 오지 않아 확인중인 결제는 매분 도는 스케줄러가 거래조회로 다시 확인합니다. 조회에 답을 받지 못했다고 결제 실패로 확정하지 않습니다.',
+                                    en: 'A scheduler runs every minute to query payments awaiting confirmation when a notification is missing. An unanswered inquiry is not treated as a failed payment.',
                                 },
                             },
                             {
                                 title: {ko: '창에서 끊긴 결제', en: 'Payments cut off in the window'},
                                 desc: {
-                                    ko: '승인 직후 앱이 죽어 요청 상태에 멈춘 건도 10분 유예 뒤 조회합니다. 승인일 때만 완료로 잇고, 실패 · 취소 답으로는 닫지 않습니다 — 이어서 결제할 사람의 거래를 끊지 않게.',
-                                    en: 'Transactions stuck in request because the app died right after approval are queried after a 10-minute grace period. Only an approval completes them; a failed or cancelled answer does not close them, so someone still paying is not cut off.',
-                                },
-                            },
-                            {
-                                title: {ko: '한 관문', en: 'One gate'},
-                                desc: {
-                                    ko: '세 길 모두 같은 SurvivalPaymentSettler 를 지납니다. 중복 수신 · 옛 거래 방어와 참가 확정이 한 곳에 있어야 길마다 다르게 틀리지 않습니다.',
-                                    en: 'All three paths go through the same SurvivalPaymentSettler. Duplicate and stale-transaction guards and entry confirmation live in one place, so no path can be wrong in its own way.',
+                                    ko: '결제창에서 이탈한 건은 별도 스케줄러가 거래를 조회합니다. 노티 수신 외에도 승인 여부를 확인할 경로를 뒀습니다.',
+                                    en: 'A separate scheduler queries transactions left behind when a member exits the payment window, providing another way to check whether payment was approved.',
                                 },
                             },
                         ],
@@ -399,15 +392,15 @@ const projects: IProject[] = [
                         kind: 'bullets',
                         items: [
                             {
-                                text: {ko: '«모른다»는 «실패»가 아니다', en: '"Unknown" is not "failed"'},
+                                text: {ko: '참가비 환급과 상금 지급을 나눈다', en: 'Entry-fee refunds and prize payouts follow separate paths'},
                                 children: [
                                     {
-                                        ko: '조회 요청의 실패와 거래의 실패를 가른다 — 헥토가 잠깐 답하지 못한 것을 결제 실패로 굳히면 승인된 참가가 사라진다',
-                                        en: 'A failed inquiry and a failed transaction are kept apart — recording a moment of no answer from Hecto as a payment failure would erase an approved entry',
+                                        ko: '생존자의 참가비는 원결제 카드 승인취소로 환급합니다. 상금은 정산 후 지갑에 적립하고, 본인 계좌로 출금하도록 연결했습니다',
+                                        en: 'Survivors receive their entry fee through cancellation of the original card payment. Prizes are credited to a wallet after settlement and can be withdrawn to the member\'s bank account',
                                     },
                                     {
-                                        ko: '헥토 조회는 원거래일 전일~익일 건만 답한다. 그 창을 넘긴 건은 자동으로 실패시키지 않고 매일 운영 알림으로 넘긴다',
-                                        en: 'Hecto\'s inquiry only answers for the day before to the day after the original transaction. Anything outside that window is not failed automatically; it goes to a daily ops alert',
+                                        ko: '미완료 환급은 재시도하고, 환급됐지만 장부에 반영되지 않은 건은 별도 스케줄러가 이어 기록합니다',
+                                        en: 'Separate schedulers retry incomplete refunds and complete ledger entries when a refund has not yet been recorded',
                                     },
                                 ],
                             },
@@ -415,25 +408,17 @@ const projects: IProject[] = [
                                 text: {ko: '출금 — 예금주 조회와 지급대행', en: 'Payouts — account-holder check and transfer'},
                                 children: [
                                     {
-                                        ko: '예금주 조회 → 송금 → 결과조회 폴링. 지갑 차감 · 원장 · 실패 시 원복을 DB 원자 구간으로 묶고, 두 경로가 겹쳐도 원복은 한 번',
-                                        en: 'Account-holder check → transfer → result polling. Wallet debit, ledger entry and rollback on failure sit in one atomic DB section, and the rollback happens once even if two paths overlap',
-                                    },
-                                    {
-                                        ko: '출금 건마다 그때의 계약 · 예치금 잔액 · 응답 원문을 남긴다 — 계약을 바꿔도 지난 건을 원 계약으로 대사할 수 있게. 조회에 실패한 잔액은 0 이 아니라 빈 칸',
-                                        en: 'Each payout records the contract, deposit balance and raw response at that moment, so past transfers reconcile against their original contract after a switch. A balance that could not be read is stored empty, not as 0',
-                                    },
-                                    {
-                                        ko: '헥토 호출 실패와 계약 거절 응답은 운영 알림으로 — 알림에는 응답 원문을 싣지 않는다(예금주 이름 노출 방지)',
-                                        en: 'Hecto call failures and contract rejections raise ops alerts — without the raw response, so account-holder names never appear in them',
+                                        ko: '송금 전에 예금주를 조회하고, 이름이 맞지 않거나 조회에 실패하면 송금을 막습니다. 송금 요청 뒤에는 결과조회 스케줄러로 처리 상태를 확인합니다',
+                                        en: 'Transfers are blocked if the account-holder check fails or the name does not match. After a transfer request, a scheduler queries its processing status',
                                     },
                                 ],
                             },
                             {
-                                text: {ko: '상금풀 — 실제 입금과 맞춘다', en: 'Prize pool — matched to what actually arrived'},
+                                text: {ko: '상금 계산 — 건별 반올림을 맞춘다', en: 'Prize calculation — round each transaction'},
                                 children: [
                                     {
-                                        ko: 'PG 수수료는 거래 한 건마다 원 단위로 끊어 공제된다. 합계에 요율을 한 번 곱하던 산식은 상금풀이 실입금보다 커졌다(탈락 7건에서 1원) — 정산 내역과 대조해 건마다 끊어 더하도록 고쳤다',
-                                        en: 'The PG fee is deducted per transaction and rounded to the won. Applying the rate once to the total made the prize pool larger than the money received (by 1 won across 7 eliminations) — after reconciling with the settlement statement, fees are now rounded per transaction and summed',
+                                        ko: '2026-08-27~09-04 PG 정산 내역에서 거래별 원 단위 반올림을 확인했습니다. 탈락 7건의 산식 비교에서 합계에 한 번 적용하면 상금 재원이 1원 많아져, 거래별 수수료를 반올림한 뒤 더하도록 고쳤습니다',
+                                        en: 'PG settlement records for 2026-08-27 through 09-04 showed fees rounded to the nearest won per transaction. Comparing the formulas for 7 eliminated entries, applying the rate to the total overstated the prize amount by 1 won. I changed the calculation to sum individually rounded fees',
                                     },
                                 ],
                             },
@@ -441,29 +426,28 @@ const projects: IProject[] = [
                     },
                     {
                         kind: 'metrics',
-                        label: {ko: '돈이 지나는 길의 테스트', en: 'Tests on the money paths'},
+                        label: {ko: '상용 대사와 코드 테스트 — 확인한 범위', en: 'Production reconciliation and code tests — scope of evidence'},
                         items: [
-                            {value: '24', label: {ko: '노티 검증 — 실인스턴스 (해시 · 거절 · 금액 · 복귀)', en: 'Notification checks on a real instance (hash, rejection, amount, return)'}},
-                            {value: '14', label: {ko: '출금 · 결제 확정 원자 구간 — 실제 MySQL', en: 'Payout and payment-confirm atomic sections on real MySQL'}},
-                            {value: '42', label: {ko: '1회차 생존 환급 (9/22) — 전부 성공 · 대사 불일치 0', en: 'Round-1 survivor refunds (9/22) — all succeeded, zero reconciliation gaps'}},
+                            {value: '42', label: {ko: '환급 건수 — 2026-09-22 상용 첫 회차 · 미션 3개. PG 전건 성공, 대상·처리 수 일치', en: 'Refunds — first production round, 3 missions, 2026-09-22. PG success for every refund; expected and processed counts matched'}},
+                            {value: '24', label: {ko: '노티 검증 테스트 — 2026-11-06 dev/main · 실제 서비스 객체 사용. 상용 거래 건수 아님', en: 'Notification tests — 2026-11-06, dev/main, using a real service instance. A test count, not a production transaction count'}},
                         ],
                     },
                 ],
                 aside: [
                     {
                         kind: 'note',
-                        title: {ko: '트랜잭션에서 배운 것', en: 'What the transaction taught me'},
+                        title: {ko: '아직 개발 브랜치', en: 'Still on the development branch'},
                         desc: {
-                            ko: '결제 확정 트랜잭션 안에서 부른 «늦은 합류»가 예외를 던지면, 호출부가 삼켜도 rollback-only 표시가 남아 확정 전체가 되돌아갔고 노티는 500 이 되어 헥토가 재전송을 반복했습니다. REQUIRES_NEW 는 같은 행의 잠금을 기다려 쓸 수 없어, 합류를 커밋 뒤 이벤트로 미뤘습니다. 실패를 삼키는 방어는 바깥에 트랜잭션이 없을 때만 성립합니다.',
-                            en: 'When the "late join" called inside the payment-confirm transaction threw, the caller swallowed it but the rollback-only mark stayed, so the whole confirmation rolled back and the notification returned 500, making Hecto resend again and again. REQUIRES_NEW would wait on the same row lock, so the join moved to an after-commit event. Swallowing a failure only works when there is no outer transaction.',
+                            ko: '결제 확정 UPDATE 의 출발 상태를 요청·확인중으로 제한한 보강은 2026-10-31 개발 브랜치에만 있습니다. 확인한 상용 태그 20261029 에는 포함되지 않았습니다.',
+                            en: 'The 2026-10-31 change restricting payment-confirmation updates to requested or confirming states is still on the development branch. It is absent from the verified production tag, 20261029.',
                         },
                     },
                     {
                         kind: 'note',
-                        title: {ko: '목이 가리던 것', en: 'What the mocks were hiding'},
+                        title: {ko: '검증한 범위', en: 'What the checks establish'},
                         desc: {
-                            ko: '노티 검증을 거치는 테스트가 전부 목이라 해시 검증과 금액 복호화가 한 번도 실제로 돌지 않았습니다. 상용 결제가 지나는 길이라 실인스턴스로 바꿨고, DB 가 지키는 조건은 실제 MySQL 에서 잽니다.',
-                            en: 'Every test around notification checks used mocks, so hash verification and amount decryption had never actually run. That is the path live payments take, so the tests now use a real instance, and conditions the database enforces are measured on real MySQL.',
+                            ko: '상용 환급 결과는 2026-09-22 대사한 첫 회차 범위입니다. 노티 검증은 개발 브랜치의 코드 테스트입니다. 이 결과만으로 PG 실거래 전 구간이나 모든 장애 상황의 복구를 검증했다고 말할 수는 없습니다.',
+                            en: 'The production refund result covers the first round reconciled on 2026-09-22. Notification checks are code tests from the development branch. These results do not establish end-to-end validation with the live PG or recovery from every failure scenario.',
                         },
                     },
                 ],
