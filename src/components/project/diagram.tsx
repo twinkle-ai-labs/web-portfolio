@@ -282,11 +282,12 @@ export const DomainContextDiagram = () => (
 );
 
 /** 통합통계: 로그 수집 → 지표 표출 파이프라인 */
+/* 근거: navi.md §0·§1.1·§2 — server-united-navi-stats 00dc6ca */
 export const StatisticsPipelineDiagram = () => (
     <PipelineDiagram
         caption={{
-            ko: '원시 로그 인입부터 경영 지표 표출까지의 데이터 흐름',
-            en: 'Data flow from raw log ingestion to business metric reporting',
+            ko: 'AIR·Toyota 로그 집계·조회 경로 — 원격 main 코드 기준',
+            en: 'AIR and Toyota aggregation and reporting path — implementation on remote main',
         }}
         stages={[
             {

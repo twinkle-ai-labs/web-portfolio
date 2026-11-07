@@ -1134,37 +1134,34 @@ const projects: IProject[] = [
             },
         ],
     },
+    /* 근거: navi.md §0·§1.1·§1.3·§2·§5 — server-united-navi-stats 00dc6ca · 7b91866 · 09646a5 · 2bb439d · 197308d; server-toyota-hbnavi 60d1494; air 9ea9e41 · 76fde0b · de5db1f */
     {
         id: 'navigation-statistics',
         title: {ko: '내비게이션 서버 유지보수 & 통합통계 시스템', en: 'Navigation server maintenance & unified statistics system'},
         period: {ko: '2025.01 - 현재', en: '2025.01 - Present'},
         role: {ko: 'Backend Engineer · 통계 Owner', en: 'Backend Engineer · stats owner'},
         summary: {
-            ko: 'AIR·Toyota의 총계·CTR·재탐색 통계를 Kotlin 서버의 정기 집계 잡으로 옮겼습니다.',
-            en: 'Moved AIR and Toyota totals, click-through rates and rerouting statistics into scheduled jobs on a Kotlin server.',
+            ko: 'AIR·Toyota 통계 서버를 설계하고 총계·CTR·재탐색을 정기 집계로 옮겼습니다.',
+            en: 'Designed the AIR and Toyota statistics server and moved totals, click-through rates and rerouting metrics into scheduled aggregation.',
         },
         metrics: [
+            {value: '22', label: {ko: '정기 집계 잡 — 원격 main 코드 기준', en: 'Scheduled jobs — counted in remote main code'}},
+            {value: '4', label: {ko: 'Grafana 대시보드 — 원격 main · AIR·Toyota × 일간·월간', en: 'Grafana dashboards — remote main · daily and monthly for AIR and Toyota'}},
+            {value: '35', label: {ko: 'BigQuery 원천 테이블 — 원격 main 쿼리 · 3 데이터셋', en: 'BigQuery source tables — referenced by remote main queries · 3 datasets'}},
             {value: '2', label: {ko: '유지보수 참여 서비스 (AIR · Toyota)', en: 'Services I helped maintain (AIR · Toyota)'}},
-            {value: '35', label: {ko: 'BigQuery 원천 테이블 · 3 데이터셋', en: 'BigQuery source tables · 3 datasets'}},
-            {value: '22', label: {ko: '@Scheduled 집계 잡 · MySQL 테이블', en: '@Scheduled jobs · MySQL tables'}},
-            {value: '4', label: {ko: 'Grafana 대시보드', en: 'Grafana dashboards'}},
         ],
         impact: [
             {
-                ko: 'AIR·Toyota 서버 유지보수 참여 — 탐색 규격 대응, 로그 API 연동, 길찾기 오류 수정, 거래 ID 기준 오퍼월 중복지급 차단',
-                en: 'Contributed to AIR and Toyota server maintenance — routing protocol updates, log API integration, a routing bug fix and duplicate offerwall payout checks by transaction ID',
+                ko: '총계·CTR·재탐색을 Kotlin 잡으로 이관 — 원격 main의 집계 잡 22개가 MySQL 집계 테이블 22개로 연결',
+                en: 'Ported totals, click-through rates and rerouting metrics to Kotlin jobs — remote main contains 22 scheduled jobs feeding 22 MySQL aggregate tables',
             },
             {
-                ko: 'Toyota API 로그 → BigQuery 적재 경로 구축 — 응답 AOP 가 JSON 한 줄로 남기고, 새벽 cron 이 GCS 를 거쳐 bq load. 날짜를 주면 재적재',
-                en: 'Built the Toyota API log path into BigQuery: a response AOP writes one JSON line per call, a nightly cron loads it through GCS with bq load, and a date argument reloads a day',
+                ko: 'Toyota API 로그의 파일 → GCS → BigQuery 적재 경로 구축 — 새벽 예약 실행·날짜 지정 재적재',
+                en: 'Built the Toyota API log path from files through GCS into BigQuery, with nightly loading and reloads for a specified date',
             },
             {
-                ko: 'Kotlin 통계 서버에 헥사고날 계층과 AIR·Toyota 모듈을 설계 — 도메인 디렉터리 6개 중 rank는 포트만 남아 구현·잡 없음',
-                en: 'Designed hexagonal layers and AIR/Toyota modules for the Kotlin statistics server — six domain directories, with only ports remaining in rank and no implementation or jobs',
-            },
-            {
-                ko: '원격 main의 집계 경로 — BigQuery 35 테이블 → @Scheduled 잡 22개 → MySQL 집계 22 테이블 → Grafana 대시보드 4개·운영 대시보드',
-                en: 'Aggregation code on remote main: 35 BigQuery tables → 22 @Scheduled jobs → 22 MySQL aggregate tables → 4 Grafana dashboards and an ops dashboard',
+                ko: 'AIR·Toyota 서버 유지보수 참여 — 탐색 규격 대응·로그 API 연동·길찾기 오류 수정',
+                en: 'Contributed to AIR and Toyota server maintenance — routing protocol updates, log API integration and a routing bug fix',
             },
             {
                 ko: 'MCP 도구 6개·배치 실행 기록·운영 화면 재작성은 Claude와 공동 구현 — 아직 로컬 개발 브랜치, 원격 반영·배포 미확인',
@@ -1173,16 +1170,16 @@ const projects: IProject[] = [
         ],
         story: {
             problem: {
-                ko: 'AIR·Toyota 로그가 BigQuery 프로젝트 둘에 흩어져 있었다. 통계 서버에는 Python 수집기 7개가 참고 자료로 남아 있다.',
-                en: 'AIR and Toyota logs were spread across two BigQuery projects. The statistics repository retains seven Python collectors as reference code.',
+                ko: 'AIR·Toyota 로그가 별도 BigQuery 프로젝트에 나뉘어 있었다.',
+                en: 'AIR and Toyota logs were held in separate BigQuery projects.',
             },
             action: {
-                ko: '총계·CTR·재탐색 기능을 Kotlin 집계 잡으로 옮겼다. AIR·Toyota 모듈을 나누고 BigQuery → MySQL → Grafana로 이었다.',
-                en: 'Ported totals, click-through rates and rerouting statistics to Kotlin jobs, with separate AIR and Toyota modules connecting BigQuery to MySQL and Grafana.',
+                ko: '서비스별 Kotlin 집계 잡을 두고 BigQuery → MySQL → Grafana를 연결했다.',
+                en: 'Built Kotlin aggregation jobs for each service, connecting BigQuery to MySQL and Grafana.',
             },
             result: {
-                ko: '늦은 로그를 반영하는 월간 재적재를 구현했다. 기존 Python 수집기의 운영 중단 여부는 확인하지 않았다. 실행 기록·MCP·날짜 없는 파티션 경보는 Claude와 공동 구현한 로컬 개발 브랜치에 있다 — 원격 반영·배포 미확인.',
-                en: 'Implemented monthly reloads to include late logs. Whether the Python collectors were retired from production is unverified. Run history, MCP and undated-partition alerts were co-developed with Claude on a local development branch; remote integration and deployment are unverified.',
+                ko: '일간 집계·월간 재적재를 매일 예약 실행하도록 구현했다 — 원격 main 기준. 수작업 감소·유지보수 비용 절감·의사결정 시간 단축은 검증하지 않았다.',
+                en: 'Remote main schedules daily aggregation and monthly reloads to run every day. Reductions in manual work, maintenance costs and decision-making time are unverified.',
             },
         },
         stacks: ['Kotlin', 'Spring Boot', 'BigQuery', 'MySQL', 'Grafana', 'GCP'],
@@ -1360,8 +1357,8 @@ const projects: IProject[] = [
                 title: {ko: '로그 수집부터 지표 표출까지', en: 'From log collection to metric reporting'},
                 icon: <FaDatabase/>,
                 lead: {
-                    ko: '원시 데이터 유입에서 경영 지표까지 하나의 선으로 이어지는 파이프라인을 구현했습니다.',
-                    en: 'I built a pipeline that runs as one line from raw data intake to business metrics.',
+                    ko: 'AIR·Toyota 로그의 집계·저장·조회 경로를 구현했습니다. 아래 집계 구조의 수는 원격 main 코드 기준입니다.',
+                    en: 'Built the aggregation, storage and reporting path for AIR and Toyota logs. The counts below describe the implementation on remote main.',
                 },
                 blocks: [
                     {
@@ -1397,8 +1394,8 @@ const projects: IProject[] = [
                             {
                                 title: {ko: '3. @Scheduled 잡 22개', en: '3. 22 @Scheduled jobs'},
                                 desc: {
-                                    ko: 'AIR 일간 9개(06:10) · Toyota 일간 9개(06:30) · 월간 4개(07:00). 월간 잡은 매일 그 달 전체를 다시 적재해 늦게 온 로그를 반영합니다. 배치 실행 기록은 개발 브랜치의 추가 구현입니다 — 원격 반영·배포 미확인.',
-                                    en: 'Nine AIR daily jobs (06:10), nine Toyota daily jobs (06:30), four monthly jobs (07:00). Monthly jobs reload the whole month daily to include late logs. Batch run history is an addition on the development branch — remote integration and deployment are unverified.',
+                                    ko: '원격 main 코드 기준, AIR 일간 9개(06:10) · Toyota 일간 9개(06:30) · 월간 4개(07:00). 월간 잡은 매일 어제가 속한 달 전체를 다시 적재해 늦게 온 로그를 반영하도록 했습니다. 배치 실행 기록은 개발 브랜치의 추가 구현입니다 — 원격 반영·배포 미확인.',
+                                    en: 'Remote main defines nine AIR daily jobs (06:10), nine Toyota daily jobs (06:30) and four monthly jobs (07:00). Each day, the monthly jobs reload the month containing the previous day to include late logs. Batch run history is an addition on the development branch — remote integration and deployment are unverified.',
                                 },
                             },
                             {
@@ -1477,25 +1474,34 @@ const projects: IProject[] = [
                 ],
             },
             {
-                /* 근거: navi.md §1.1·§2·§5 — server-united-navi-stats 904683b · 3ba96cb · 8320b45 · 0700693 · 7b91866 · 00dc6ca · e518800 */
+                /* 근거: navi.md §0·§1.1·§2·§5 — server-united-navi-stats 904683b · 3ba96cb · 8320b45 · 0700693 · 7b91866 · 80ed1de · 339ce93 · fc328f9 · dce3f41 · 00dc6ca · e518800 */
                 id: 'result',
                 label: {ko: '성과', en: 'Outcome'},
-                title: {ko: '운영 관점에서의 변화', en: 'What changed operationally'},
+                title: {ko: '정기 집계로 옮긴 범위', en: 'What moved into scheduled aggregation'},
                 icon: <FaTableColumns/>,
                 blocks: [
                     {
                         kind: 'bullets',
                         items: [
                             {
-                                text: {ko: '수작업 집계 제거', en: 'Manual aggregation eliminated'},
+                                text: {ko: '매일 실행하는 집계 — 원격 main 코드 기준', en: 'Daily aggregation — implemented on remote main'},
                                 children: [
                                     {
-                                        ko: '서비스별로 흩어져 있던 로그를 단일 파이프라인으로 통합',
-                                        en: 'Logs scattered across services now flow through one pipeline'
+                                        ko: 'AIR 일간 9개는 06:10, Toyota 일간 9개는 06:30, 월간 4개는 07:00에 실행하도록 구성했다 — @Scheduled 잡 22개',
+                                        en: 'Configured 22 @Scheduled jobs: nine AIR daily jobs at 06:10, nine Toyota daily jobs at 06:30 and four monthly jobs at 07:00'
                                     },
                                     {
-                                        ko: '지표 요청이 올 때마다 반복하던 추출 작업을 자동화로 대체',
-                                        en: 'The extraction repeated on every metric request is now automated'
+                                        ko: '월간 잡도 매일 실행해 어제가 속한 달 전체를 다시 적재하도록 했다 — 늦게 들어온 로그를 집계에 반영하기 위해서다',
+                                        en: 'Monthly jobs also run every day, reloading the month containing the previous day so late-arriving logs can enter the aggregates'
+                                    },
+                                ],
+                            },
+                            {
+                                text: {ko: '저장된 집계 조회 — 원격 main 기준', en: 'Reporting from stored aggregates — remote main'},
+                                children: [
+                                    {
+                                        ko: 'MySQL 집계 테이블은 22개다. 저장된 집계를 Grafana 대시보드 4개에서 조회하도록 구성했다 — AIR·Toyota 각각 일간·월간',
+                                        en: 'The implementation has 22 MySQL aggregate tables. Built four Grafana dashboards to query stored aggregates — daily and monthly views for AIR and Toyota'
                                     },
                                 ],
                             },
@@ -1526,16 +1532,15 @@ const projects: IProject[] = [
                                     },
                                 ],
                             },
-                            {
-                                text: {ko: '의사결정 속도 개선', en: 'Faster decision-making'},
-                                children: [
-                                    {
-                                        ko: '경영 지표를 대시보드에서 상시 확인 가능한 상태로 전환',
-                                        en: 'Business metrics became continuously visible on a dashboard'
-                                    },
-                                ],
-                            },
                         ],
+                    },
+                    {
+                        kind: 'note',
+                        title: {ko: '검증하지 않은 효과', en: 'Effects not verified'},
+                        desc: {
+                            ko: '수작업 감소량·유지보수 비용·의사결정 시간의 전후 측정값은 없습니다. 확인한 성과는 정기 집계와 조회 경로의 구현까지입니다. 비용 절감이나 속도 개선은 검증하지 않았습니다.',
+                            en: 'There are no before-and-after measurements of manual effort, maintenance costs or decision-making time. The evidence establishes the scheduled aggregation and reporting implementation. Cost savings and speed improvements are unverified.',
+                        },
                     },
                 ],
             },

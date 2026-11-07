@@ -21,7 +21,7 @@ const LOG_LINES: ILogLine[] = [
     {tag: 'orda', level: 'INFO', text: 'stamp-book SQL per request 7 → 4 · code tests for production release 20261029 · not measured latency'},
     {tag: 'orda', level: 'INFO', text: '2026-11-01 midnight monitoring · RDS writer CPU max 19.4% · temporary scale-up: 4 WAS, writer 8 vCPU · no load test'},
     {tag: 'orda', level: 'INFO', text: '2026-09-22 prod · round 1, 3 missions · 42 refunds: all PG success, counts matched'},
-    {tag: 'navi', level: 'INFO', text: 'AIR + Toyota logs → bigquery 35 tables → 22 @Scheduled jobs → grafana'},
+    {tag: 'navi', level: 'INFO', text: 'remote main code · AIR + Toyota · 35 BigQuery source tables → 22 @Scheduled jobs → 22 MySQL aggregate tables → 4 Grafana dashboards'},
 ];
 
 const LEVEL_CLASS: Record<ILogLine['level'], string> = {
