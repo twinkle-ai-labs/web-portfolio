@@ -3,6 +3,7 @@ import {SiDocker, SiKotlin} from "react-icons/si";
 import {
     FaChartLine,
     FaCloud,
+    FaCreditCard,
     FaDatabase,
     FaDiagramProject,
     FaGaugeHigh,
@@ -144,7 +145,7 @@ const projects: IProject[] = [
             {value: {ko: '7.1만', en: '71K'}, label: {ko: '가입 회원', en: 'Registered members'}},
             {value: {ko: '21.6만', en: '216K'}, label: {ko: '누적 투어 · 미션 참여', en: 'Tour & mission participations'}},
             {value: {ko: '3.6만/월', en: '36K/mo'}, label: {ko: '월 최대 미션 참여', en: 'Peak monthly participants'}},
-            {value: '1,632', label: {ko: '단독 커밋 (전체 1,693)', en: 'Own commits (of 1,693)'}},
+            {value: '1,903', label: {ko: '단독 커밋 (전체 1,965)', en: 'Own commits (of 1,965)'}},
         ],
         impact: [
             {
@@ -156,12 +157,20 @@ const projects: IProject[] = [
                 en: 'Concurrency control: FOR UPDATE on reward stock with separate claim rows, conditional UPDATE plus unique keys for tour capacity, lock plus unique key against duplicate stamps',
             },
             {
-                ko: '3 스키마 133 테이블을 MyBatis 로 설계, 컨트롤러 53개 · 엔드포인트 211개, 테스트 1,431건(Testcontainers · 동시성 통합 테스트 포함)',
-                en: 'Designed 133 tables across 3 schemas on MyBatis, 53 controllers and 211 endpoints, 1,431 tests including Testcontainers and concurrency integration tests',
+                ko: '3 스키마 133 테이블을 MyBatis 로 설계, 컨트롤러 53개 · 엔드포인트 211개, 테스트 2,513건(Testcontainers · 동시성 통합 테스트 포함)',
+                en: 'Designed 133 tables across 3 schemas on MyBatis, 53 controllers and 211 endpoints, 2,513 tests including Testcontainers and concurrency integration tests',
             },
             {
                 ko: '장애 둘을 원인부터 닫음 — 3/1 RDS 포화(쿼리 208ms → 30ms, 푸시 분할 발송), 10/1 자정 커넥션 풀 소진(1초 캐시, 데드락 제거, DB 타임아웃 4단계)',
                 en: 'Closed two outages from the root cause: RDS saturation on 3/1 (query 208ms → 30ms, split push delivery) and midnight pool exhaustion on 10/1 (1-second caches, deadlock removal, four-tier DB timeouts)',
+            },
+            {
+                ko: '10/1 뒤 회원과 무관한 조회는 캐시로, 회원의 값만 SQL 로 갈랐다 — 11/1 자정 같은 화성시 미션 오픈(1시간 42.4만 요청, 평소 자정의 약 5.8배)에서 RDS writer CPU 최대 19.4%. 임시 증설(WAS 4대) 중의 값',
+                en: 'After 10/1, member-independent reads moved into caches and only member data stays in SQL — at the 11/1 midnight launch of the same Hwaseong mission (424K requests in an hour, about 5.8x a normal midnight) the RDS writer peaked at 19.4% CPU, measured during a temporary scale-up (4 app servers)',
+            },
+            {
+                ko: '참가비를 내는 «생존미션»에 헥토파이낸셜 PG 결제 · 지급대행(출금) · 예금주 조회를 연동 — 노티가 유실돼도 거래조회 스케줄러가 확정하고, 답을 못 받은 조회는 실패로 굳히지 않는다',
+                en: 'Integrated Hecto Financial PG payments, payouts and account-holder checks for the entry-fee "Survival Mission" — a transaction-inquiry scheduler settles payments whose notification was lost, and an unanswered inquiry is never recorded as a failure',
             },
             {
                 ko: 'AWS 인프라 · Jenkins/Harbor 배포 · Prometheus/Grafana 관측을 혼자 세우고 상용 2대를 운영',
@@ -178,11 +187,11 @@ const projects: IProject[] = [
                 en: 'Designed the backend alone: GPS, course, NFC and QR verification, concurrency control with FOR UPDATE plus unique keys, and the AWS infrastructure, delivery and observability on top.',
             },
             result: {
-                ko: '회원 7.1만 · 누적 참여 21.6만 회. 장애 둘을 원인부터 닫았다 — 쿼리 208ms → 30ms, 데드락 제거, DB 타임아웃 4단계.',
-                en: '71K members, 216K participations. Two outages closed from the root cause: query 208ms → 30ms, deadlock removed, four-tier DB timeouts.',
+                ko: '회원 7.1만 · 누적 참여 21.6만 회. 장애 둘을 원인부터 닫았다 — 쿼리 208ms → 30ms, 데드락 제거, DB 타임아웃 4단계. 11/1 자정 미션 오픈은 RDS CPU 최대 19.4% 로 지났다(임시 증설 중).',
+                en: '71K members, 216K participations. Two outages closed from the root cause: query 208ms → 30ms, deadlock removed, four-tier DB timeouts. The 11/1 midnight launch passed with RDS CPU peaking at 19.4% (during a temporary scale-up).',
             },
         },
-        stacks: ['Kotlin', 'Spring Boot', 'MyBatis', 'MySQL · RDS', 'AWS', 'Prometheus · Grafana'],
+        stacks: ['Kotlin', 'Spring Boot', 'MyBatis', 'MySQL · RDS', 'Caffeine', 'AWS', 'Prometheus · Grafana'],
         icon: <SiKotlin/>,
         chapters: [
             {
@@ -335,9 +344,126 @@ const projects: IProject[] = [
                         items: [
                             {value: '133', label: {ko: '테이블 · 3 스키마', en: 'Tables · 3 schemas'}},
                             {value: '211', label: {ko: 'API 엔드포인트', en: 'API endpoints'}},
-                            {value: '1,431', label: {ko: '테스트', en: 'Tests'}},
+                            {value: '2,513', label: {ko: '테스트', en: 'Tests'}},
                             {value: '21', label: {ko: 'Caffeine 캐시', en: 'Caffeine caches'}},
                         ],
+                    },
+                ],
+            },
+            {
+                /* 근거: server-orda-stamp — 21e221d7 · ce6694aa · 260f338c · 70467729 · 45f7f9d5 · 57c8d6c6 · decd0c56 · e2f67012 · 261ffdaf · 3980af9a · 31ca2dfc. 계약 조건(수수료율 · MID)은 싣지 않는다. */
+                id: 'payment',
+                label: {ko: '결제', en: 'Payments'},
+                title: {ko: '생존미션 — 참가비 결제와 상금 출금', en: 'Survival Mission — entry-fee payments and prize payouts'},
+                icon: <FaCreditCard/>,
+                lead: {
+                    ko: '참가비를 내고 주 단위 미션을 이어 가는 생존미션에 헥토파이낸셜 PG 를 붙였습니다. 결제 · 지급대행(출금) · 예금주 조회 세 갈래이고, 지키는 것은 하나 — 돈은 나갔는데 참가가 확정되지 않은 상태를 남기지 않는다.',
+                    en: 'I connected Hecto Financial PG to the Survival Mission, where members pay an entry fee and keep up weekly missions. Three flows — payment, payout and account-holder check — and one rule: never leave a state where money has left but the entry is not confirmed.',
+                },
+                blocks: [
+                    {
+                        kind: 'flow',
+                        label: {ko: '결제 확정 — 세 길, 한 관문', en: 'Confirming a payment — three paths, one gate'},
+                        steps: [
+                            {
+                                title: {ko: '노티', en: 'Notification'},
+                                desc: {
+                                    ko: '결제창 승인 뒤 헥토가 보내는 노티를 해시로 검증해 확정. 거래는 요청 → 확인중 → 완료 · 실패이고, UPDATE 의 출발 상태 조건(요청 · 확인중)이 역행을 막는다.',
+                                    en: 'The notification Hecto sends after approval is verified by hash and confirms the payment. A transaction moves request → confirming → done or failed, and the UPDATE only accepts request or confirming as the starting state, so it never moves backwards.',
+                                },
+                            },
+                            {
+                                title: {ko: '노티 유실 — 거래조회', en: 'Lost notification — inquiry'},
+                                desc: {
+                                    ko: '노티는 배포 · 재기동 · 네트워크 단절 어느 것으로도 유실됩니다. 매분 도는 스케줄러가 확인중에 들어선 지 60초 지난 건을 헥토 거래조회로 확정합니다.',
+                                    en: 'A notification can be lost to a deploy, a restart or a network drop. A scheduler running every minute settles transactions that have been confirming for over 60 seconds through Hecto\'s transaction inquiry.',
+                                },
+                            },
+                            {
+                                title: {ko: '창에서 끊긴 결제', en: 'Payments cut off in the window'},
+                                desc: {
+                                    ko: '승인 직후 앱이 죽어 요청 상태에 멈춘 건도 10분 유예 뒤 조회합니다. 승인일 때만 완료로 잇고, 실패 · 취소 답으로는 닫지 않습니다 — 이어서 결제할 사람의 거래를 끊지 않게.',
+                                    en: 'Transactions stuck in request because the app died right after approval are queried after a 10-minute grace period. Only an approval completes them; a failed or cancelled answer does not close them, so someone still paying is not cut off.',
+                                },
+                            },
+                            {
+                                title: {ko: '한 관문', en: 'One gate'},
+                                desc: {
+                                    ko: '세 길 모두 같은 SurvivalPaymentSettler 를 지납니다. 중복 수신 · 옛 거래 방어와 참가 확정이 한 곳에 있어야 길마다 다르게 틀리지 않습니다.',
+                                    en: 'All three paths go through the same SurvivalPaymentSettler. Duplicate and stale-transaction guards and entry confirmation live in one place, so no path can be wrong in its own way.',
+                                },
+                            },
+                        ],
+                    },
+                    {
+                        kind: 'bullets',
+                        items: [
+                            {
+                                text: {ko: '«모른다»는 «실패»가 아니다', en: '"Unknown" is not "failed"'},
+                                children: [
+                                    {
+                                        ko: '조회 요청의 실패와 거래의 실패를 가른다 — 헥토가 잠깐 답하지 못한 것을 결제 실패로 굳히면 승인된 참가가 사라진다',
+                                        en: 'A failed inquiry and a failed transaction are kept apart — recording a moment of no answer from Hecto as a payment failure would erase an approved entry',
+                                    },
+                                    {
+                                        ko: '헥토 조회는 원거래일 전일~익일 건만 답한다. 그 창을 넘긴 건은 자동으로 실패시키지 않고 매일 운영 알림으로 넘긴다',
+                                        en: 'Hecto\'s inquiry only answers for the day before to the day after the original transaction. Anything outside that window is not failed automatically; it goes to a daily ops alert',
+                                    },
+                                ],
+                            },
+                            {
+                                text: {ko: '출금 — 예금주 조회와 지급대행', en: 'Payouts — account-holder check and transfer'},
+                                children: [
+                                    {
+                                        ko: '예금주 조회 → 송금 → 결과조회 폴링. 지갑 차감 · 원장 · 실패 시 원복을 DB 원자 구간으로 묶고, 두 경로가 겹쳐도 원복은 한 번',
+                                        en: 'Account-holder check → transfer → result polling. Wallet debit, ledger entry and rollback on failure sit in one atomic DB section, and the rollback happens once even if two paths overlap',
+                                    },
+                                    {
+                                        ko: '출금 건마다 그때의 계약 · 예치금 잔액 · 응답 원문을 남긴다 — 계약을 바꿔도 지난 건을 원 계약으로 대사할 수 있게. 조회에 실패한 잔액은 0 이 아니라 빈 칸',
+                                        en: 'Each payout records the contract, deposit balance and raw response at that moment, so past transfers reconcile against their original contract after a switch. A balance that could not be read is stored empty, not as 0',
+                                    },
+                                    {
+                                        ko: '헥토 호출 실패와 계약 거절 응답은 운영 알림으로 — 알림에는 응답 원문을 싣지 않는다(예금주 이름 노출 방지)',
+                                        en: 'Hecto call failures and contract rejections raise ops alerts — without the raw response, so account-holder names never appear in them',
+                                    },
+                                ],
+                            },
+                            {
+                                text: {ko: '상금풀 — 실제 입금과 맞춘다', en: 'Prize pool — matched to what actually arrived'},
+                                children: [
+                                    {
+                                        ko: 'PG 수수료는 거래 한 건마다 원 단위로 끊어 공제된다. 합계에 요율을 한 번 곱하던 산식은 상금풀이 실입금보다 커졌다(탈락 7건에서 1원) — 정산 내역과 대조해 건마다 끊어 더하도록 고쳤다',
+                                        en: 'The PG fee is deducted per transaction and rounded to the won. Applying the rate once to the total made the prize pool larger than the money received (by 1 won across 7 eliminations) — after reconciling with the settlement statement, fees are now rounded per transaction and summed',
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        kind: 'metrics',
+                        label: {ko: '돈이 지나는 길의 테스트', en: 'Tests on the money paths'},
+                        items: [
+                            {value: '24', label: {ko: '노티 검증 — 실인스턴스 (해시 · 거절 · 금액 · 복귀)', en: 'Notification checks on a real instance (hash, rejection, amount, return)'}},
+                            {value: '14', label: {ko: '출금 · 결제 확정 원자 구간 — 실제 MySQL', en: 'Payout and payment-confirm atomic sections on real MySQL'}},
+                        ],
+                    },
+                ],
+                aside: [
+                    {
+                        kind: 'note',
+                        title: {ko: '트랜잭션에서 배운 것', en: 'What the transaction taught me'},
+                        desc: {
+                            ko: '결제 확정 트랜잭션 안에서 부른 «늦은 합류»가 예외를 던지면, 호출부가 삼켜도 rollback-only 표시가 남아 확정 전체가 되돌아갔고 노티는 500 이 되어 헥토가 재전송을 반복했습니다. REQUIRES_NEW 는 같은 행의 잠금을 기다려 쓸 수 없어, 합류를 커밋 뒤 이벤트로 미뤘습니다. 실패를 삼키는 방어는 바깥에 트랜잭션이 없을 때만 성립합니다.',
+                            en: 'When the "late join" called inside the payment-confirm transaction threw, the caller swallowed it but the rollback-only mark stayed, so the whole confirmation rolled back and the notification returned 500, making Hecto resend again and again. REQUIRES_NEW would wait on the same row lock, so the join moved to an after-commit event. Swallowing a failure only works when there is no outer transaction.',
+                        },
+                    },
+                    {
+                        kind: 'note',
+                        title: {ko: '목이 가리던 것', en: 'What the mocks were hiding'},
+                        desc: {
+                            ko: '노티 검증을 거치는 테스트가 전부 목이라 해시 검증과 금액 복호화가 한 번도 실제로 돌지 않았습니다. 상용 결제가 지나는 길이라 실인스턴스로 바꿨고, DB 가 지키는 조건은 실제 MySQL 에서 잽니다.',
+                            en: 'Every test around notification checks used mocks, so hash verification and amount decryption had never actually run. That is the path live payments take, so the tests now use a real instance, and conditions the database enforces are measured on real MySQL.',
+                        },
                     },
                 ],
             },
@@ -504,6 +630,101 @@ const projects: IProject[] = [
                         desc: {
                             ko: '화성시 미션이 자정에 열리자 /init 회원이 전날 102명에서 5,895명으로 뛰었고, 커넥션 획득 실패 59만 건 · 데드락 15건 · 동시 요청 4,075건으로 Tomcat 스레드 상한(4,096)에 닿아 OOM 이 났습니다. 조치는 회원 무관 조회의 1초 캐시(투어 전체 1.1ms + 지역 0.6ms + 집계 3.6ms), 같은 키에 몰린 요청이 한 번의 적재를 나눠 받는 SharedLoadCaffeineCache, 투어 시작의 데드락 제거, (회원, 일시) 인덱스, DB 타임아웃 4단계(잠금 10초 < 문장 15초 < 소켓 30초 < 트랜잭션 60초). 부하 재현 검증은 아직 하지 않았습니다 — 그래서 «검증 완료»라고 적지 않습니다.',
                             en: 'When a Hwaseong mission opened at midnight, /init members jumped from 102 the day before to 5,895; 599,987 connection acquisition failures, 15 deadlocks and 4,075 concurrent requests hit the Tomcat thread cap (4,096) and the JVM ran out of memory. Fixes: 1-second caches for member-independent reads (all tours 1.1ms + regions 0.6ms + aggregates 3.6ms), a SharedLoadCaffeineCache so requests piling onto one key share a single load, the start-tour deadlock removal, a (member, timestamp) index, and four-tier DB timeouts (lock 10s < statement 15s < socket 30s < transaction 60s). Load reproduction has not been run yet — which is why this is not marked verified.',
+                        },
+                    },
+                ],
+            },
+            {
+                /* 근거: server-orda-stamp — ecabf793 · c9b52024 · 877e71eb · 20d23ff7 · d35d5dff · b63f136e · 9805eea0 · 5e17b794 · 0367ac1d · a1aa48e2 · 24ce221b, ops/monitoring/reports/2026-11-01/README.md */
+                id: 'performance',
+                label: {ko: '성능', en: 'Performance'},
+                title: {ko: '10/1 이후 — 요청마다 돌던 SQL 을 걷다', en: 'After 10/1 — removing the SQL that ran on every request'},
+                icon: <FaGaugeHigh/>,
+                lead: {
+                    ko: '10/1 자정 장애 때 쓰기 DB 의 1위 쿼리는 투어 목록이 요청마다 모든 투어의 스탬프를 다시 세는 집계였습니다(초당 98회). 10월 한 달 동안 화면마다 회원과 무관한 값은 캐시로, 회원의 값만 SQL 로 갈랐습니다.',
+                    en: 'During the 10/1 midnight outage, the top query on the writer was the tour list recounting every tour\'s stamps on every request (98 per second). Through October I went screen by screen, moving member-independent values into caches and keeping only member data in SQL.',
+                },
+                blocks: [
+                    {
+                        kind: 'metrics',
+                        label: {ko: '요청 한 번의 SQL 수', en: 'SQL statements per request'},
+                        items: [
+                            {value: '3', label: {ko: '스탬프북', en: 'Stamp book'}, delta: '7 → 4 → 3'},
+                            {value: '4', label: {ko: '생존미션 상세 (로그인)', en: 'Survival detail (signed in)'}, delta: '8 → 4'},
+                            {value: '0', label: {ko: '생존미션 상세 (비로그인)', en: 'Survival detail (signed out)'}, delta: '5 → 0'},
+                            {value: '1', label: {ko: '비속어 검사', en: 'Profanity check'}, delta: '5 → 1'},
+                        ],
+                    },
+                    {
+                        kind: 'bullets',
+                        items: [
+                            {
+                                text: {ko: '회원과 무관한 값은 캐시, 회원의 값만 SQL', en: 'Member-independent values in caches, only member data in SQL'},
+                                children: [
+                                    {
+                                        ko: '투어 · 유형별 스탬프 수와 점수는 따로 세어 캐시하고, SQL 은 회원의 참여 · 획득 행만 읽는다',
+                                        en: 'Stamp counts and scores per tour and type are counted separately and cached; SQL reads only the member\'s participation and earned rows',
+                                    },
+                                    {
+                                        ko: '지도 반경 조회 — 앱이 늘 반경 1,000km 로 불러 ST_Distance_Sphere 가 아무것도 거르지 못하면서 요청마다 30ms 안팎을 쓰던 SQL 을 걷고, 전체 스탬프 캐시를 코드에서 거리로 거른다',
+                                        en: 'Map radius search — the app always asked for a 1,000km radius, so ST_Distance_Sphere filtered nothing while costing about 30ms per request; the SQL is gone and the cached stamp list is filtered by distance in code',
+                                    },
+                                    {
+                                        ko: '메인 산 목록의 거리 쿼리와 지역 필터 CTE 는 투어 원본 캐시의 좌표 · 지역 코드로 대신했다',
+                                        en: 'The main mountain list\'s distance query and region-filter CTE were replaced by coordinates and region codes from the tour catalog cache',
+                                    },
+                                ],
+                            },
+                            {
+                                text: {ko: '만료 순간에 몰리지 않게', en: 'No stampede at expiry'},
+                                children: [
+                                    {
+                                        ko: '같은 키에 몰린 요청은 한 번의 적재를 함께 기다린다 (sync 적재 · SharedLoadCaffeineCache)',
+                                        en: 'Requests piling onto one key wait on a single load together (sync loading, SharedLoadCaffeineCache)',
+                                    },
+                                    {
+                                        ko: '투어 원본 · 스탬프 집계는 Caffeine refreshAfterWrite — 1초 지난 조회는 옛 값을 바로 받고, 다시 읽기는 데몬 스레드 하나가 뒤에서 한다',
+                                        en: 'The tour catalog and stamp aggregates use Caffeine refreshAfterWrite — a read after one second gets the previous value at once while a single daemon thread reloads in the background',
+                                    },
+                                ],
+                            },
+                            {
+                                text: {ko: '응답이 같은지는 옛 SQL 로 잰다', en: 'Old SQL proves the responses did not change'},
+                                children: [
+                                    {
+                                        ko: '걷은 SQL 은 테스트 기준본으로 남겨 새 구현과 대조한다 — 스탬프북은 회원 상태 7 × 투어 선택 6 × 획득만 2 = 84가지에서 집합과 순서가 같았다',
+                                        en: 'Removed SQL stays as a test baseline compared against the new code — for the stamp book, 7 member states × 6 tour selections × 2 earned-only flags = 84 cases matched in set and order',
+                                    },
+                                    {
+                                        ko: '새 인덱스는 매퍼의 실제 문장을 EXPLAIN 해 그 인덱스를 타는지 보는 통합 테스트 8건으로 묶었다 — 인덱스를 빼면 8건 모두 깨진다',
+                                        en: 'New indexes are pinned by 8 integration tests that EXPLAIN the mappers\' real statements — drop an index and all 8 fail',
+                                    },
+                                    {
+                                        ko: '대가 — 어드민이 바꾼 스탬프 · 종목은 캐시 주기만큼 늦게 앱에 보인다',
+                                        en: 'The cost — stamp and activity changes made in the admin reach the app only after the cache period',
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        kind: 'metrics',
+                        label: {ko: '11/1 자정 — 임시 증설 중에 잰 값', en: '11/1 midnight — measured during a temporary scale-up'},
+                        items: [
+                            {value: {ko: '42.4만', en: '424K'}, label: {ko: '1시간 요청 (23:50 ~ 00:50)', en: 'Requests in the hour (23:50 – 00:50)'}, delta: {ko: '평소 자정의 약 5.8배', en: 'about 5.8x a normal midnight'}},
+                            {value: {ko: '700건/초', en: '700/s'}, label: {ko: '최대 처리량 (00:10, 1분 평균)', en: 'Peak throughput (00:10, 1-min average)'}},
+                            {value: '19.4%', label: {ko: 'RDS writer CPU 최대', en: 'RDS writer CPU peak'}},
+                            {value: '61.5%', label: {ko: 'WAS 서버 CPU 최대 (4대 중)', en: 'App server CPU peak (of 4)'}},
+                        ],
+                    },
+                ],
+                aside: [
+                    {
+                        kind: 'note',
+                        title: {ko: '견줄 때 조심할 것', en: 'A caution on comparing'},
+                        desc: {
+                            ko: '11/1 은 WAS 4대 · RDS writer 8 vCPU 로 임시 증설한 상태였고, 10/1 은 WAS 2대였습니다. 조건이 달라 «10/1 대비 몇 배»라고 적지 않습니다. 원복한 뒤 같은 시간대를 다시 재는 것이 남은 일입니다.',
+                            en: 'On 11/1 the service was temporarily scaled up to 4 app servers and an 8-vCPU RDS writer; on 10/1 it had 2 app servers. Because the conditions differ, I do not claim "N times better than 10/1". Measuring the same window again after scaling back is still to do.',
                         },
                     },
                 ],
@@ -1408,7 +1629,7 @@ const projects: IProject[] = [
             {
                 id: 'search',
                 label: {ko: '검색 성능', en: 'Search performance'},
-                title: {ko: '고도화 사례 2 — 검색 구조 및 성능 혁신', en: 'Case 2 — Rebuilding search structure and performance'},
+                title: {ko: '고도화 사례 2 — 검색 구조와 성능 개선', en: 'Case 2 — Rebuilding search structure and performance'},
                 icon: <FaGaugeHigh/>,
                 lead: {
                     ko: '기존 미들웨어 병목을 진단하고 직접 DB 라우팅 구조로 전환한 과정을 STAR로 정리했습니다.',

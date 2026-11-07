@@ -19,6 +19,8 @@ const LOG_LINES: ILogLine[] = [
     {tag: 'orda', level: 'DEPLOY', text: 'orda-api → AWS · 2 prod servers · jenkins → harbor'},
     {tag: 'orda', level: 'WARN', text: '03-01 09:00 mission open — 700 req/min, RDS saturated'},
     {tag: 'orda', level: 'OK', text: 'tour-list query 208ms → 30ms · push split delivery · 71K members'},
+    {tag: 'orda', level: 'OK', text: '11-01 00:10 mission open — 700 req/s · RDS writer CPU 19.4% (scaled up)'},
+    {tag: 'orda', level: 'INFO', text: 'hecto noti lost → trade inquiry settles · unknown ≠ failed'},
     {tag: 'navi', level: 'INFO', text: 'AIR + Toyota logs → bigquery 35 tables → 22 @Scheduled jobs → grafana'},
 ];
 
