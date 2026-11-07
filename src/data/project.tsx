@@ -1205,8 +1205,8 @@ const projects: IProject[] = [
                             {
                                 title: {ko: '1. 로그 인입 — 원천 35 테이블', en: '1. Log intake — 35 source tables'},
                                 desc: {
-                                    ko: 'AIR 앱·SDK 로그는 데이터셋 둘(13 + 13 테이블). Toyota 는 API 응답 AOP 가 JSON 한 줄로 남기고 새벽 3:35 cron 이 GCS 를 거쳐 bq load 로 9 테이블에 적재 — 이 경로를 직접 세웠습니다. 테이블 이름은 event_<op>_a / _x 로 같은 꼴.',
-                                    en: 'AIR app and SDK logs live in two datasets (13 + 13 tables). For Toyota, a response AOP writes one JSON line per call and a 03:35 cron loads it via GCS with bq load into 9 tables — a path I built. Tables share the event_<op>_a / _x naming.',
+                                    ko: 'AIR 앱·SDK 로그는 데이터셋 둘(13 + 13 테이블). Toyota 는 API 응답 AOP 가 JSON 한 줄로 남기고 새벽 3:35 cron 이 GCS 를 거쳐 bq load 로 API 로그 테이블에 적재 — 이 경로를 직접 세웠습니다. 나머지 Toyota 8 테이블은 LogAPI 경로로 들어옵니다.',
+                                    en: 'AIR app and SDK logs live in two datasets (13 + 13 tables). For Toyota, a response AOP writes one JSON line per call and a 03:35 cron loads it via GCS with bq load into the API log table — a path I built. The other 8 Toyota tables arrive through the LogAPI path.',
                                 },
                             },
                             {
@@ -1276,8 +1276,8 @@ const projects: IProject[] = [
                                 text: {ko: 'Toyota · 교통 · 통합', en: 'Toyota, traffic and unification'},
                                 children: [
                                     {
-                                        ko: 'Toyota: API 로그 → BigQuery 적재 경로, 헬스체크 저장소(최근 100건 윈도우 · 실패 코드 집계 — 동료와 함께), CALC_ROUTE_X 신규 규격, CCTV 처리 리팩토링',
-                                        en: 'Toyota: API log path into BigQuery, a health-status store (100-sample window, failure-code tally — with a colleague), the new CALC_ROUTE_X spec, CCTV processing refactor',
+                                        ko: 'Toyota: API 로그 → BigQuery 적재 경로, 헬스체크 저장소(최근 100건 윈도우 · 실패 코드 집계 — 동료와 함께), 경로 탐색 신규 규격 대응, CCTV 처리 리팩토링',
+                                        en: 'Toyota: API log path into BigQuery, a health-status store (100-sample window, failure-code tally — with a colleague), the new route-search spec, CCTV processing refactor',
                                     },
                                     {
                                         ko: '교통정보 배포 서버: CDN FTP 설정 구조 정리, SKB CDN 로그인 실패 수정',
