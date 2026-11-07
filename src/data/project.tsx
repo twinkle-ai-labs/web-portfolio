@@ -1552,11 +1552,17 @@ const projects: IProject[] = [
         period: {ko: '2021.01 - 2022.06', en: '2021.01 - 2022.06'},
         role: {ko: 'Full-Stack Engineer', en: 'Full-Stack Engineer'},
         summary: {
-            ko: '검색페이지와 모바일 앱 고도화를 담당 — 검색 미들웨어를 걷어 유지보수 프로그램을 3개에서 1개로 줄였습니다.',
-            en: 'Upgraded the search page and mobile app — removing the search middleware reduced the programs to maintain from three to one.',
+            ko: '검색과 앱을 각각 1인 과제로 담당 — 검색 미들웨어를 걷고 앱의 화면 분기·웹뷰 로딩을 정리했습니다.',
+            en: 'I was the sole developer on each upgrade — removing search middleware and refining the app’s navigation and loading screens.',
         },
         metrics: [
-            {value: '3 → 1', label: {ko: '검색 유지보수 프로그램', en: 'Search programs to maintain'}},
+            {
+                value: '3 → 1',
+                label: {
+                    ko: '검색 유지보수 프로그램 · 당시 포트폴리오의 2021.01–02 과제 기록',
+                    en: 'Search programs to maintain · Jan–Feb 2021 project, per my earlier portfolio',
+                },
+            },
             {
                 value: '93ms',
                 label: {
@@ -1567,37 +1573,33 @@ const projects: IProject[] = [
             {
                 value: '2',
                 label: {
-                    ko: '앱 배포 스토어 · 본인 자료 기준 · 출시일·현재 등록 상태 미확인',
-                    en: 'App stores released to · personal records · release dates and current listings unverified',
+                    ko: '앱 배포 스토어 · 이력서·당시 포트폴리오 기준 · 출시일·현재 등록 상태 미확인',
+                    en: 'Stores released to · per my resume and earlier portfolio · release dates and current listings unverified',
                 },
             },
         ],
         impact: [
             {
-                ko: '검색페이지 고도화를 1인 과제로 담당 — 여러 기기의 도서 목록을 한 화면에서 조회',
-                en: 'Sole developer for the search-page upgrade — queried book catalogs across kiosks from one screen',
+                ko: '검색 — 구조·종속성·보안성 검토 후 RoutingDataSource로 기기 DB 직접 조회',
+                en: 'Search — reviewed architecture, dependencies and security, then used RoutingDataSource to query kiosk databases directly',
             },
             {
-                ko: '구조·종속성·보안성을 검토한 뒤 기기 DB 직접 조회로 전환 — 검색 유지보수 프로그램 3 → 1',
-                en: 'Reviewed the architecture, dependencies and security before switching to direct kiosk DB access — search programs to maintain: 3 → 1',
-            },
-            {
-                ko: '모바일 앱 고도화는 별도 1인 과제로 담당 — 화면 분기·도서 추천 메뉴·웹뷰 표시 개선',
-                en: 'Handled the mobile app upgrade as a separate sole-developer task — simplified screen flows, consolidated book recommendations and improved WebView presentation',
+                ko: '앱 — 화면 분기·추천 메뉴 통합, 웹뷰 로딩에 스플래시 적용',
+                en: 'App — consolidated screens and recommendation menus; added a splash screen during WebView loading',
             },
         ],
         story: {
             problem: {
-                ko: '여러 기기의 도서 목록을 한 화면에서 조회해야 했다. 소켓 미들웨어를 거치는 검색에서 실패와 지연이 발생했다.',
-                en: 'The search page needed to query catalogs across kiosks. Requests through the socket middleware suffered failures and delays.',
+                ko: '검색은 소켓 통신에서 실패·지연이 발생했다. 앱은 기존 개발자 퇴사 후 유지보수가 어려웠다.',
+                en: 'Socket communication caused search failures and delays. The app was hard to maintain after its previous developer left.',
             },
             action: {
-                ko: '구조·종속성·보안성을 검토한 뒤 미들웨어를 걷고 기기 DB에 직접 연결했다. 별도 앱 과제에서는 화면 분기를 정리하고 웹뷰 표시를 개선했다.',
-                en: 'After reviewing the architecture, dependencies and security, I removed the middleware and connected directly to kiosk databases. In the separate app upgrade, I simplified screen flows and improved WebView presentation.',
+                ko: '검색은 검토 후 기기 DB 직접 조회로 전환했다. 앱은 익숙한 스택으로 옮기고 화면·웹뷰 처리를 정리했다.',
+                en: 'After reviewing the search architecture, I switched to direct kiosk DB queries. I moved the app to a familiar stack and simplified its screens and WebView handling.',
             },
             result: {
-                ko: '검색 유지보수 프로그램 3 → 1. 앱 동선 단축률은 검증하지 않았다. Artillery 기록은 부하 조건이 달라 동일 부하의 성능 개선율은 검증하지 않았다.',
-                en: 'Search programs to maintain: 3 → 1. The reduction in app navigation steps has not been verified. The Artillery runs used different loads, so no performance gain at matched load has been verified.',
+                ko: '당시 포트폴리오 기준 검색 유지보수 프로그램 3 → 1. 같은 부하의 검색 성능 개선율과 앱 동선 단축률은 검증하지 않았다.',
+                en: 'Search programs to maintain: 3 → 1, per my earlier portfolio. Performance gains at matched load and reductions in app navigation steps remain unverified.',
             },
         },
         stacks: ['Java', 'Spring MVC', 'MyBatis', 'PostgreSQL · MS-SQL', 'Kotlin · Swift'],
@@ -1630,8 +1632,8 @@ const projects: IProject[] = [
                                         en: 'Reviewed the architecture, dependencies and security to assess whether the middleware could be removed'
                                     },
                                     {
-                                        ko: '기기 DB 직접 조회로 전환해 검색 유지보수 프로그램을 3개에서 1개로 축소',
-                                        en: 'Switched to direct kiosk DB queries, reducing the search programs to maintain from three to one'
+                                        ko: '기기 DB 직접 조회로 전환 — 당시 포트폴리오의 2021.01–02 과제 기록 기준 유지보수 프로그램 3 → 1',
+                                        en: 'Switched to direct kiosk DB queries — search programs to maintain: 3 → 1, per the January–February 2021 project in my earlier portfolio'
                                     },
                                 ],
                             },
@@ -1804,7 +1806,7 @@ const projects: IProject[] = [
             {
                 id: 'search',
                 label: {ko: '검색 성능', en: 'Search performance'},
-                title: {ko: '고도화 사례 2 — 검색 구조와 부하 측정', en: 'Case 2 — Search architecture and load measurements'},
+                title: {ko: '검색 — 미들웨어 제거와 부하 측정', en: 'Search — middleware removal and load measurements'},
                 icon: <FaGaugeHigh/>,
                 lead: {
                     ko: '소켓 미들웨어를 걷고 기기 DB에 직접 연결했습니다. 남아 있는 부하 측정 기록은 조건별로 나누어 적었습니다.',
@@ -1914,8 +1916,8 @@ const projects: IProject[] = [
                                                 en: 'Removed Gandalf and Frodo from the search path'
                                             },
                                             {
-                                                ko: '검색 기능에서 유지보수할 프로그램을 3개에서 1개로 줄임',
-                                                en: 'Reduced the search programs to maintain from three to one'
+                                                ko: '당시 포트폴리오의 2021.01–02 과제 기록 기준 — 검색 유지보수 프로그램 3 → 1',
+                                                en: 'Search programs to maintain: 3 → 1, per the January–February 2021 project in my earlier portfolio'
                                             },
                                             {
                                                 ko: '2021.01–02 검색페이지 고도화 기록 — 배포 단위 2 + N → 1, N은 연결할 기기 수',

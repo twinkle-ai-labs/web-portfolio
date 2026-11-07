@@ -158,13 +158,13 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         hero: {
             kicker: 'Backend Engineer',
-            desc: '위치 기반 서비스 오르다의 백엔드 설계와 서버 운영, PG 결제·환급 연동을 맡았습니다. 2026-10-01 장애에 대응했고, 후속 조치는 부하 재현으로 검증하지 않았습니다. 도서 검색에서는 미들웨어를 걷어 유지보수 프로그램을 3개에서 1개로 줄였습니다.',
+            desc: '위치 기반 서비스 오르다의 백엔드 설계와 서버 운영, PG 결제·환급 연동을 맡았습니다. 2026-10-01 장애에 대응했고, 후속 조치는 부하 재현으로 검증하지 않았습니다. 당시 포트폴리오에 기록한 도서 검색 과제에서는 미들웨어를 걷어 유지보수 프로그램을 3개에서 1개로 줄였습니다.',
             ctaProject: '프로젝트 보기 🚀',
         },
         stats: {
             years: 'YEARS · 실무 경력',
             projects: '참여 프로젝트 · 당시 포트폴리오의 이전 직장 9건 + 현 직장 2건',
-            searchPrograms: '도서 검색 · 유지보수 프로그램 수',
+            searchPrograms: '도서 검색 유지보수 프로그램 · 당시 포트폴리오의 2021.01–02 과제 기록',
             refunds: '오르다 환급 · 2026-09-22 상용 첫 회차, 미션 3개 대사 · PG 전건 성공, 대상·처리 수 일치',
         },
         language: {
@@ -334,13 +334,13 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         hero: {
             kicker: 'Backend Engineer',
-            desc: 'I am responsible for backend design, server operations and payment/refund integration for ORDA, a location-based service. I responded to the October 1, 2026 outage; the follow-up changes have not been validated by reproducing its load. For library search, I removed the middleware and reduced the programs to maintain from three to one.',
+            desc: 'I am responsible for backend design, server operations and payment/refund integration for ORDA, a location-based service. I responded to the October 1, 2026 outage; the follow-up changes have not been validated by reproducing its load. My earlier portfolio records the library search upgrade: I removed the middleware, reducing the programs to maintain from three to one.',
             ctaProject: 'View Projects 🚀',
         },
         stats: {
             years: 'YEARS OF EXPERIENCE',
             projects: 'PROJECTS CONTRIBUTED TO · 9 at my former employer, listed in my earlier portfolio, plus 2 at my current employer',
-            searchPrograms: 'Library search · programs to maintain',
+            searchPrograms: 'Library search programs to maintain · Jan–Feb 2021 project, per my earlier portfolio',
             refunds: 'ORDA refunds · first production round, 3 missions, 2026-09-22 · all PG responses successful; expected/processed counts matched',
         },
         language: {

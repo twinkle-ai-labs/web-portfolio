@@ -73,7 +73,7 @@ const HeroConsole = () => {
             <div className="hero-console-metrics">
                 <div>
                     <strong>3 → 1</strong>
-                    <span>programs to maintain · lib search</span>
+                    <span>lib search programs to maintain · Jan–Feb 2021 project, per earlier portfolio</span>
                 </div>
                 <div>
                     <strong>42</strong>
