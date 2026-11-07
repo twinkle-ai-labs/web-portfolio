@@ -8,7 +8,6 @@ import {
     SiApple,
     SiAwslambda,
     SiDocker,
-    SiElasticstack,
     SiGooglebigquery,
     SiGooglecloud,
     SiGrafana,
@@ -16,7 +15,6 @@ import {
     SiJenkins,
     SiMysql,
     SiPrometheus,
-    SiSlack,
     SiSpringboot,
 } from 'react-icons/si';
 import {
@@ -27,7 +25,6 @@ import {
     FaCube,
     FaDatabase,
     FaDesktop,
-    FaGaugeHigh,
     FaLayerGroup,
     FaMobileScreenButton,
     FaServer,
@@ -183,36 +180,37 @@ export const CicdPipelineDiagram = () => (
     />
 );
 
-/** 오르다: 로그 수집 · 관측 체계 */
+/* 근거: orda.md §0·§3.3·§5 · server-orda-stamp d39c6501(근거 확인 판) */
 export const ObservabilityDiagram = () => (
     <TierDiagram
-        caption={{ko: 'Logstash 로그 · Prometheus · Grafana 관측 체계', en: 'Observability stack on Logstash logs, Prometheus and Grafana'}}
+        caption={{
+            ko: '2026-10-31 구성 기록 — 임시 증설 WAS의 지표를 별도 서버에서 수집한다. 규칙 평가와 Grafana 표시는 가능하지만 메트릭 알림은 발송하지 않는다',
+            en: 'Configuration recorded on 2026-10-31 — a separate server collects metrics during temporary scale-up. Rules are evaluated and shown in Grafana; metric notifications are not sent',
+        }}
         tiers={[
             {
                 label: 'Collect',
-                caption: {ko: '로그 · 메트릭 수집', en: 'Log & metric collection'},
+                caption: {ko: '임시 증설 중 · 2026-10-31 기록', en: 'Temporary scale-up · recorded 2026-10-31'},
                 tone: 'blue',
                 nodes: [
-                    {label: 'Logstash', sub: {ko: '예외 로그 파일 · 시간 롤링', en: 'Exception log files, hourly rolling'}, icon: <SiElasticstack/>, tone: 'blue'},
-                    {label: 'Micrometer', sub: {ko: 'HTTP · JVM · Hikari 메트릭', en: 'HTTP, JVM and Hikari metrics'}, icon: <FaGaugeHigh/>, tone: 'blue'},
+                    {label: 'WAS', sub: {ko: '4대의 지표 수집', en: 'Metrics from 4 app servers'}, icon: <FaServer/>, tone: 'blue'},
                 ],
             },
             {
                 label: 'Store & Rule',
-                caption: {ko: '시계열 저장 · 임계치 판정', en: 'Time-series storage · threshold rules'},
+                caption: {ko: '별도 서버 · 2026-10-31 구성', en: 'Separate server · configuration on 2026-10-31'},
                 tone: 'amber',
                 nodes: [
-                    {label: 'Prometheus', sub: {ko: '15초 수집 · 규칙 4종', en: '15s scrape, four rules'}, icon: <SiPrometheus/>, tone: 'amber'},
+                    {label: 'Prometheus', sub: {ko: '보관 60일·상한 10GB · 규칙 9종', en: '60-day retention, 10GB cap · 9 rules'}, icon: <SiPrometheus/>, tone: 'amber'},
                 ],
             },
             {
                 label: 'Observe',
-                caption: {ko: '시각화 · 선제 통보', en: 'Visualization · proactive alerting'},
+                caption: {ko: '대시보드 확인 · 메트릭 알림 발송 없음', en: 'Dashboard inspection · no metric notifications'},
                 tone: 'green',
                 nodes: [
-                    {label: 'Grafana', sub: {ko: 'HTTP · JVM · Hikari · 로그', en: 'HTTP, JVM, Hikari and logs'}, icon: <SiGrafana/>, tone: 'green'},
-                    {label: 'Slack', sub: {ko: '예외 로그 채널', en: 'Exception log channel'}, icon: <SiSlack/>, tone: 'green'},
-                    {label: 'On-call', sub: {ko: 'p99 스크립트 · 원인 추적', en: 'p99 script & root cause'}, icon: <FaBell/>, tone: 'green'},
+                    {label: 'Grafana', sub: {ko: '34패널 · 발화 상태 표', en: '34 panels · firing rules table'}, icon: <SiGrafana/>, tone: 'green'},
+                    {label: 'Alertmanager', sub: {ko: '미구축 · 알림 발송 없음', en: 'Not configured · no delivery'}, icon: <FaBell/>, tone: 'neutral'},
                 ],
             },
         ]}

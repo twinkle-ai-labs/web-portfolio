@@ -71,8 +71,8 @@ const careers: ICareer[] = [
                 en: 'Contributed to AIR and Toyota server maintenance while designing and building a BigQuery-based unified statistics server',
             },
             {
-                ko: 'Prometheus·Grafana 실시간 관측 체계 구축 및 장애 대응 전담',
-                en: 'Built real-time observability on Prometheus·Grafana and owned incident response',
+                ko: '오르다 Prometheus·Grafana 관측 체계 구성과 장애 대응 — 메트릭 알림 발송은 미구축',
+                en: 'Set up Prometheus and Grafana for ORDA observability and handled incidents — metric notification delivery remains unconfigured',
             },
         ],
         projects: [

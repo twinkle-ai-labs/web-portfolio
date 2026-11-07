@@ -199,7 +199,7 @@ const translations: Record<'ko' | 'en', ITranslations> = {
                 {title: '전체를 보는 시야', desc: '요구사항을 데이터 모델부터 인프라까지 하나의 흐름으로 구조화합니다. 전체가 한눈에 잡히는 설계가 복잡도를 낮춥니다.'},
                 {title: '견고한 백엔드', desc: '도메인 경계를 따라 책임을 나누고 데이터 계층을 분리합니다. 비즈니스가 커져도 흔들리지 않는 구조를 만듭니다.'},
                 {title: '개발 배포 자동화', desc: '오르다의 테스트·이미지 빌드·개발 서버 배포를 파이프라인으로 묶었습니다. 상용은 JAR를 올린 뒤 한 대씩 수동으로 재기동합니다.'},
-                {title: '운영 관측', desc: '로그·지표·알림으로 시스템과 비즈니스 상태를 항상 지켜봅니다. 관측에서 얻은 숫자는 다시 설계 개선으로 이어집니다.'},
+                {title: '운영 관측', desc: '오르다의 Prometheus·Grafana 지표로 장애를 분석합니다. 규칙의 발화 상태는 대시보드에서 확인하며, Alertmanager가 없어 메트릭 알림은 발송하지 않습니다.'},
             ],
             devopsFlow: {
                 dev: ['설계', '개발', '빌드', '테스트'],
@@ -375,7 +375,7 @@ const translations: Record<'ko' | 'en', ITranslations> = {
                 {title: 'Holistic View', desc: 'I structure requirements into one flow, from data model to infrastructure. A design you can see at a glance keeps complexity down.'},
                 {title: 'Reliable Backend', desc: 'I split responsibilities along domain boundaries and isolate the data layer — a structure that holds steady as the business grows.'},
                 {title: 'Development Delivery', desc: 'For ORDA, one pipeline connects tests, image builds and development deployments. In production, I upload the JAR and manually restart servers one at a time.'},
-                {title: 'Observability', desc: 'Logs, metrics, and alerts keep system and business health in view. What we observe feeds straight back into better design.'},
+                {title: 'Observability', desc: 'I use ORDA metrics in Prometheus and Grafana to investigate incidents. Firing rules are visible on the dashboard; metric notifications are not sent because Alertmanager is not configured.'},
             ],
             devopsFlow: {
                 dev: ['Design', 'Code', 'Build', 'Test'],

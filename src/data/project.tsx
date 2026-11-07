@@ -852,14 +852,15 @@ const projects: IProject[] = [
                     },
                 ],
             },
+            /* 근거: orda.md §0·§3.3·§5 · server-orda-stamp d39c6501(근거 확인 판) */
             {
                 id: 'observability',
                 label: {ko: '관측', en: 'Observability'},
-                title: {ko: '장애 선제 대응을 위한 관측 체계', en: 'Observability built for proactive incident response'},
+                title: {ko: '관측 도입과 알림 전달의 한계', en: 'Building observability — and the gap in alert delivery'},
                 icon: <FaTowerObservation/>,
                 lead: {
-                    ko: '예외 로그는 Logstash 파일을 거쳐 Slack 으로, 메트릭은 Prometheus 로. 10/1 자정 장애 뒤에 Prometheus·Grafana 스택을 세웠습니다.',
-                    en: 'Exception logs reach Slack through Logstash files; metrics go to Prometheus. The Prometheus and Grafana stack went up after the 10/1 midnight outage.',
+                    ko: '2026-10-01에는 Prometheus·Grafana를 로컬에 구성했습니다. 운영 기록에서 확인한 상용 수집 시작은 10-30이며, 10-31에는 수집 위치를 WAS 밖 별도 서버로 옮겼습니다.',
+                    en: 'Prometheus and Grafana were set up locally on 2026-10-01. Operations records date the start of production collection to October 30 and its move off the app servers to a separate server to October 31.',
                 },
                 blocks: [
                     {
@@ -867,8 +868,8 @@ const projects: IProject[] = [
                         media: {
                             node: <ObservabilityDiagram/>,
                             alt: {
-                                ko: 'Logstash 로그, Prometheus, Grafana 기반 관측 체계 다이어그램',
-                                en: 'Diagram of the observability stack on Logstash logs, Prometheus and Grafana',
+                                ko: '임시 증설 WAS의 지표 수집, Prometheus 규칙 평가, Grafana 표시와 알림 발송의 한계를 나타낸 도식',
+                                en: 'Diagram of metric collection during temporary scale-up, Prometheus rule evaluation, Grafana displays and the gap in alert delivery',
                             },
                             frame: 'plain',
                             size: 'full',
@@ -878,45 +879,52 @@ const projects: IProject[] = [
                         kind: 'bullets',
                         items: [
                             {
-                                text: {ko: '로그와 메트릭을 분리해 수집', en: 'Collecting logs and metrics separately'},
+                                text: {ko: '2026-10-31 구성 기록 — 수집과 보관', en: 'Collection and retention — configuration recorded on 2026-10-31'},
                                 children: [
                                     {
-                                        ko: '예외 로그는 Logstash 파일(시간 단위 롤링 · 비동기 appender)로 남겨 Slack 채널까지 흐른다',
-                                        en: 'Exception logs land in Logstash files (hourly rolling, async appender) and flow on to a Slack channel'
+                                        ko: '임시 증설 중인 WAS 4대의 지표를 별도 서버에서 수집한다. Prometheus 보관 설정은 60일·용량 상한 10GB다',
+                                        en: 'A separate server collects metrics from 4 app servers during temporary scale-up. Prometheus retention is configured for 60 days, with a 10GB size cap'
                                     },
                                     {
-                                        ko: 'Actuator + Micrometer 로 HTTP · JVM · HikariCP 메트릭을 Prometheus 가 15초마다 긁는다',
-                                        en: 'Actuator and Micrometer expose HTTP, JVM and HikariCP metrics that Prometheus scrapes every 15 seconds'
+                                        ko: 'Grafana 대시보드는 34패널로 구성하고 CPU·메모리·디스크 구획을 맨 위에 둔다',
+                                        en: 'The Grafana dashboard has 34 panels, with CPU, memory and disk sections at the top'
                                     },
                                 ],
                             },
                             {
-                                text: {ko: '임계치 규칙 4종', en: 'Four threshold rules'},
+                                text: {ko: '2026-10-31 구성 기록 — 알림 규칙 9종', en: '9 alert rules — configuration recorded on 2026-10-31'},
                                 children: [
                                     {
-                                        ko: '인스턴스 다운 2분 · 5xx 비율 5% 초과 5분 · Hikari 대기 커넥션 3분 · 힙 90% 10분',
-                                        en: 'Instance down for 2 min, 5xx ratio over 5% for 5 min, pending Hikari connections for 3 min, heap above 90% for 10 min'
+                                        ko: '인스턴스 중단·5xx 비율·DB 커넥션 획득 실패·Hikari 대기·GC 후 Old 영역·GC 정지·힙·CPU·디스크를 평가한다',
+                                        en: 'The rules cover instance availability, 5xx ratio, DB connection acquisition failures, Hikari waiters, old-generation usage after GC, GC pauses, heap usage, CPU and disk space'
                                     },
                                     {
-                                        ko: '규칙은 평가되지만 Alertmanager 는 아직 붙이지 않았다 — 발송은 다음 일이다',
-                                        en: 'The rules are evaluated, but Alertmanager is not wired yet — delivery is the next step'
-                                    },
-                                ],
-                            },
-                            {
-                                text: {ko: 'Grafana 대시보드와 지연 분석', en: 'Grafana dashboards and latency analysis'},
-                                children: [
-                                    {
-                                        ko: 'HTTP · JVM · Hikari · 로그 네 묶음의 대시보드 하나',
-                                        en: 'One dashboard in four groups: HTTP, JVM, Hikari and logs'
+                                        ko: '5xx 비율은 5분 동안 요청 100건 이상일 때 판정한다. DB 커넥션 획득 실패는 누적 증가를 보고, CPU는 5분 평균 85%를 기준으로 삼는다',
+                                        en: 'The 5xx rule requires at least 100 requests over 5 minutes. The DB connection rule checks increases in the failure counter; the CPU rule uses a 5-minute average threshold of 85%'
                                     },
                                     {
-                                        ko: '로그에서 API 별 호출 수 · 평균 · p90 · p95 · p99 · 1초 초과 건수를 표로 내는 스크립트 — 10/1 장애의 1위 쿼리를 이것으로 찾았다',
-                                        en: 'A script that tables per-API call counts, average, p90, p95, p99 and over-1s counts from logs — it found the top query of the 10/1 outage'
+                                        ko: 'promtool 규칙 검사 9건을 통과했다 — 이 결과는 장애 감지나 알림 수신까지 검증한 결과가 아니다',
+                                        en: 'All 9 rule checks passed in promtool — that result does not establish incident detection or successful notification delivery'
                                     },
                                 ],
                             },
                         ],
+                    },
+                    {
+                        kind: 'note',
+                        title: {ko: '규칙 평가와 알림 전달은 별개', en: 'Rule evaluation and notification delivery are separate'},
+                        desc: {
+                            ko: '2026-11-08 근거 확인 기준, Alertmanager는 구성하지 않았습니다. Prometheus 규칙의 발화 상태는 Grafana 표에서 확인하지만, 메트릭 알림을 Slack 등으로 발송하지는 않습니다.',
+                            en: 'As of the 2026-11-08 evidence review, Alertmanager was not configured. Firing rules can be checked in a Grafana table, but metric alerts are not sent to Slack or other notification channels.',
+                        },
+                    },
+                    {
+                        kind: 'note',
+                        title: {ko: '구성 기록의 범위', en: 'Scope of the configuration records'},
+                        desc: {
+                            ko: '이 구성은 2026-10-30~31 운영 기록 기준이며, 앱 서버의 상용 태그 20261029와 구분합니다. 2026-11-08 근거 확인 시점까지 임시 증설의 원복 완료 기록은 확인하지 못했습니다.',
+                            en: 'This configuration is documented in operations records from October 30–31, 2026, separately from the app server release tag 20261029. The evidence review on November 8 found no record confirming that the temporary scale-up had been reverted.',
+                        },
                     },
                 ],
             },
@@ -954,8 +962,8 @@ const projects: IProject[] = [
                                         en: 'The pipeline handles development deployments. In production, an operator replaces the uploaded JAR and restarts servers one at a time'
                                     },
                                     {
-                                        ko: 'Prometheus 규칙은 평가하지만 Alertmanager가 없어 메트릭 알림을 발송하지 않는다',
-                                        en: 'Prometheus evaluates alert rules, but metric alerts are not delivered because Alertmanager is not configured'
+                                        ko: 'Prometheus 규칙의 발화 상태는 Grafana에서 확인한다. Alertmanager가 없어 메트릭 알림은 발송하지 않는다',
+                                        en: 'Firing Prometheus rules are visible in Grafana. Metric notifications are not sent because Alertmanager is not configured'
                                     },
                                 ],
                             },
