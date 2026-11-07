@@ -554,7 +554,7 @@ const projects: IProject[] = [
                 ],
             },
             {
-                /* 근거: orda.md 서두·§0·§2(API 응답 관측·측정 한계)·§3.1·§4·§5 · server-orda-stamp fe3a124b · d35d5dff · 9805eea0 · c9b52024 · a1aa48e2 · b63f136e · 5e17b794 · 24ce221b */
+                /* 근거: orda.md 서두·§0·§2(API 응답·걸음수 로그 관측·이벤트 DB 왕복·측정 한계)·§3.1·§4·§5 · server-orda-stamp fe3a124b · d35d5dff · 9805eea0 · c9b52024 · a1aa48e2 · b63f136e · 5e17b794 · 24ce221b */
                 id: 'performance',
                 label: {ko: '성능', en: 'Performance'},
                 title: {ko: '10/1 이후 — 요청마다 돌던 SQL 을 걷다', en: 'After 10/1 — removing the SQL that ran on every request'},
@@ -668,6 +668,80 @@ const projects: IProject[] = [
                                     {
                                         ko: '캐시와 무관한 step/sync의 평균도 같은 관측 구간에서 짧아졌다. 여러 API에 영향을 준 공통 요인을 배제하지 못했다 — 통제 실험이 아니며, 캐시 변경만의 효과는 검증하지 않았다',
                                         en: 'Mean timings also fell for step/sync, which is unrelated to this cache change, in the same observation windows. Common factors affecting both endpoints could not be ruled out. This was not a controlled experiment, and the effect of the cache change alone has not been verified',
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        kind: 'bullets',
+                        items: [
+                            {
+                                text: {ko: '걸음수 큐 — 로그 기록량과 소비 간격 관측', en: 'Step queue — observed log volume and consumption intervals'},
+                                children: [
+                                    {
+                                        ko: '로그를 발원지별로 나눠 운동 이벤트 리스너의 반복 처리를 확인했다. 기록량은 동기화 1건당 로그 줄 수와 크기로 집계했다',
+                                        en: 'Breaking down logs by source exposed repeated work in the exercise-event listener. Log volume was measured as lines and bytes per synchronization',
+                                    },
+                                    {
+                                        ko: '2026-10-29 14시 1시간 · 상용 1호기 · 동기화 117,535건 — 건당 12.6줄 · 2.65KB',
+                                        en: '2026-10-29, one hour from 14:00 · production server 1 · 117,535 synchronizations — 12.6 lines and 2.65KB per synchronization',
+                                    },
+                                    {
+                                        ko: '2026-10-30 09시 1시간 · 상용 1·2호기 · 서버별 동기화 약 12만 건 — 건당 1.57줄 · 0.44KB',
+                                        en: '2026-10-30, one hour from 09:00 · production servers 1 and 2 · about 120,000 synchronizations per server — 1.57 lines and 0.44KB per synchronization',
+                                    },
+                                    {
+                                        ko: '같은 표본의 큐 소비 간격 p99 — 10/29 1호기 58ms, 10/30 1호기 38ms·2호기 37ms. 같은 스레드의 연속 항목 사이 간격이며, 큐 대기시간이나 반영 지연의 측정값은 아니다',
+                                        en: 'In those samples, p99 queue consumption intervals were 58ms on server 1 on October 29, and 38ms on server 1 and 37ms on server 2 on October 30. This measures the interval between consecutive items on one thread, not queue wait or time until an update takes effect',
+                                    },
+                                    {
+                                        ko: '날짜·시간대·서버 구성이 다른 관측이다. 동일 조건의 감소율은 검증하지 않았고, 로그 기록기의 CPU 사용량도 측정하지 않았다',
+                                        en: 'The dates, hours and sampled servers differ. No reduction under matched conditions has been verified, and the CPU cost of logging was not measured',
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        kind: 'bullets',
+                        items: [
+                            {
+                                text: {ko: '운동 이벤트 DB 왕복 — 코드 경로·단위 테스트로 확인', en: 'Exercise-event DB round trips — checked in code and unit tests'},
+                                children: [
+                                    {
+                                        ko: '2026-10-29 개선 기록의 이벤트당 DB 왕복은 기존 13~14회에서 완주자 경로 1회·스탬프가 없는 경로 2회로 줄었다. 코드 경로와 단위 테스트의 호출 수이며, 상용에서 센 값은 아니다',
+                                        en: 'The October 29, 2026 improvement record reports DB round trips per event reduced from 13–14 to 1 for participants who had already finished and 2 when no stamp was present. These counts come from code paths and unit tests, not production measurements',
+                                    },
+                                    {
+                                        ko: '이 변경이 상용 태그 20261029에 포함됐는지는 근거에서 확인하지 못했다. 코드 검증 결과로만 남기며, 변경만의 DB 쿼리율·CPU 감소는 측정하지 않았다',
+                                        en: 'The evidence does not confirm whether this change is included in production tag 20261029. It is reported only as a code verification result; reductions in DB query rate or CPU attributable to the change were not measured',
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        kind: 'bullets',
+                        items: [
+                            {
+                                text: {ko: 'step/sync — 평균과 p99 밖에 남은 지연', en: 'step/sync — delays beyond the mean and p99'},
+                                children: [
+                                    {
+                                        ko: '상용 로그의 각 날짜 09시 관측분 · 각각 약 24만 요청을 집계했다. 서버 내부 시간으로, 네트워크와 앱 렌더링은 포함하지 않는다',
+                                        en: 'The production-log samples were taken at 09:00 on each date, with about 240,000 requests each. Timings are server-side; network transit and app rendering are excluded',
+                                    },
+                                    {
+                                        ko: '2026-10-01 — 평균 4.96ms · p99 13ms · 200ms 초과 68건(0.03%)',
+                                        en: '2026-10-01 — mean 4.96ms · p99 13ms · 68 requests over 200ms (0.03%)',
+                                    },
+                                    {
+                                        ko: '2026-10-30 — 평균 3.74ms · p99 6ms · 200ms 초과 456건(0.19%)',
+                                        en: '2026-10-30 — mean 3.74ms · p99 6ms · 456 requests over 200ms (0.19%)',
+                                    },
+                                    {
+                                        ko: '평균과 p99가 낮은 표본에서도 200ms 초과 요청은 더 많았다. 원인은 확정하지 못했다. 날짜가 다른 관측으로 로그·DB 변경만의 효과를 분리하지 못했고, 부하 시험도 하지 않았다 — 큐 적체와 긴 지연의 해소는 검증하지 않았다',
+                                        en: 'The sample with the lower mean and p99 still had more requests over 200ms. The cause remains unconfirmed. Observations from different dates do not isolate the effects of log and DB changes, and no load test was run. Resolution of queue backlog and long delays has not been verified',
                                     },
                                 ],
                             },
