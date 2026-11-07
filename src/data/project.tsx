@@ -69,7 +69,7 @@ export interface IProjectMetric {
     /** 숫자만 있는 값은 번역이 필요 없어 문자열도 허용합니다. */
     value: LocalizedText | string;
     label: LocalizedText;
-    /** 변화량을 보여줄 때 (예: 7.5s → 93ms) */
+    /** 지표의 조건 또는 같은 조건에서 확인한 변화량을 덧붙입니다. */
     delta?: LocalizedText | string;
 }
 
@@ -1342,8 +1342,14 @@ const projects: IProject[] = [
             en: 'Modernization that tied kiosks, server and app into one platform and removed the search bottleneck.',
         },
         metrics: [
-            {value: '80x', label: {ko: '검색 응답 개선', en: 'Search response improvement'}, delta: 'p99 7.5s → 93ms'},
-            {value: '3 → 1', label: {ko: '유지보수 단위 축소', en: 'Maintenance units reduced'}},
+            {value: '3 → 1', label: {ko: '검색 유지보수 프로그램', en: 'Search programs to maintain'}},
+            {
+                value: '93ms',
+                label: {
+                    ko: '검색 p99 · Artillery 평균 100 req/s · 총 6,000 vusers · 측정 시점·서버 환경 미확인',
+                    en: 'Search p99 · Artillery avg. 100 req/s · 6,000 total vusers · test date and server environment unknown',
+                },
+            },
             {value: '4 → 2', label: {ko: '도서 조회 단계', en: 'Steps to browse books'}},
             {value: '2 Store', label: {ko: '자체 앱 정식 출시', en: 'Own app officially released'}},
         ],
@@ -1363,16 +1369,16 @@ const projects: IProject[] = [
         ],
         story: {
             problem: {
-                ko: '소켓 미들웨어 뒤에서 검색 p99 가 7.5초. 연결 유실과 스레드 락이 반복됐고 스택은 Node · Angular · Go 로 갈라져 있었다.',
-                en: 'Search p99 was 7.5s behind a socket middleware that kept dropping connections and locking threads; the stack was split across Node, Angular and Go.',
+                ko: '소켓 미들웨어 뒤에서 검색 지연이 발생했다. 연결 유실과 스레드 락이 반복됐고 스택은 Node · Angular · Go 로 갈라져 있었다.',
+                en: 'Search was slow behind a socket middleware that kept dropping connections and locking threads; the stack was split across Node, Angular and Go.',
             },
             action: {
                 ko: 'Spring RoutingDataSource 로 기기 DB 에 직접 붙여 미들웨어를 걷고, 스택을 Java/Spring 하나로 모으고, 하이브리드 앱을 두 스토어에 출시.',
                 en: 'Routed straight to kiosk databases with Spring RoutingDataSource and removed the middleware, unified the stack on Java/Spring, shipped the hybrid app to both stores.',
             },
             result: {
-                ko: 'p99 7.5s → 93ms (약 80배 · 100 vu/s 검증). 유지보수 단위 3 → 1, 조회 단계 4 → 2.',
-                en: 'p99 7.5s → 93ms (~80x, verified at 100 vu/s). Maintenance units 3 → 1, browsing steps 4 → 2.',
+                ko: '검색 유지보수 프로그램 3 → 1, 조회 단계 4 → 2. Artillery 기록은 부하 조건이 달라 동일 부하의 성능 개선율은 검증하지 않았다.',
+                en: 'Search programs to maintain: 3 → 1; browsing steps: 4 → 2. The Artillery runs used different loads, so no performance gain at matched load has been verified.',
             },
         },
         stacks: ['Java', 'Spring', 'MyBatis / JPA', 'MS-SQL', 'Android · iOS'],
@@ -1441,12 +1447,15 @@ const projects: IProject[] = [
                 aside: [
                     {
                         kind: 'metrics',
-                        label: {ko: '핵심 개선 지표', en: 'Headline improvements'},
+                        label: {ko: '성과와 관측', en: 'Outcomes and observations'},
                         items: [
                             {
-                                value: '80x',
-                                label: {ko: '검색 응답 속도', en: 'Search response speed'},
-                                delta: 'p99 7.5s → 93ms'
+                                value: '93ms',
+                                label: {ko: '검색 p99 · Artillery 관측', en: 'Search p99 · Artillery observation'},
+                                delta: {
+                                    ko: '평균 100 req/s · 총 6,000 vusers · 측정 시점·서버 환경 미확인',
+                                    en: 'Avg. 100 req/s · 6,000 total vusers · test date and server environment unknown',
+                                },
                             },
                             {value: '50%', label: {ko: '도서 조회 동선 단축', en: 'Shorter path to browse books'}},
                         ],
@@ -1606,14 +1615,15 @@ const projects: IProject[] = [
                     },
                 ],
             },
+            /* 근거: older.md §1-1·§1-2·§1-3 · S3 slide 9 · S5 (portfolio 측정 이미지) */
             {
                 id: 'search',
                 label: {ko: '검색 성능', en: 'Search performance'},
-                title: {ko: '고도화 사례 2 — 검색 구조와 성능 개선', en: 'Case 2 — Rebuilding search structure and performance'},
+                title: {ko: '고도화 사례 2 — 검색 구조와 부하 측정', en: 'Case 2 — Search architecture and load measurements'},
                 icon: <FaGaugeHigh/>,
                 lead: {
-                    ko: '기존 미들웨어 병목을 진단하고 직접 DB 라우팅 구조로 전환한 과정을 STAR로 정리했습니다.',
-                    en: 'Diagnosing the middleware bottleneck and moving to direct DB routing, told as a STAR narrative.',
+                    ko: '소켓 미들웨어를 걷고 기기 DB에 직접 연결했습니다. 남아 있는 부하 측정 기록은 조건별로 나누어 적었습니다.',
+                    en: 'I removed the socket middleware and routed directly to kiosk databases. The available load-test records are presented separately with their conditions.',
                 },
                 blocks: [
                     {
@@ -1715,21 +1725,21 @@ const projects: IProject[] = [
                                                 en: 'Removed the bidirectional Gandalf/Frodo middleware layer'
                                             },
                                             {
-                                                ko: '유지보수 단위를 3개에서 1개로 단일화',
-                                                en: 'Consolidated three maintenance units into one'
+                                                ko: '검색 기능에서 유지보수할 프로그램을 3개에서 1개로 줄임',
+                                                en: 'Reduced the search programs to maintain from three to one'
                                             },
                                         ],
                                     },
                                     {
-                                        text: {ko: '검색 응답 성능 80배 개선', en: 'Search response improved ~80x'},
+                                        text: {ko: '부하별 측정 기록', en: 'Measurements under different loads'},
                                         children: [
                                             {
-                                                ko: 'p99 응답시간을 7.5초에서 93ms로 단축',
-                                                en: 'p99 latency dropped from 7.5s to 93ms'
+                                                ko: 'Artillery 기록은 요청률과 총 가상 사용자 수가 달라 각각의 조건으로 아래에 제시',
+                                                en: 'The Artillery records below have different request rates and total virtual-user counts'
                                             },
                                             {
-                                                ko: '부하 조건을 5 vu/s에서 100 vu/s까지 확대 검증',
-                                                en: 'Verified under load from 5 vu/s up to 100 vu/s'
+                                                ko: '측정 시점·서버 환경은 확인하지 못했고, 동일 부하의 성능 개선율은 검증하지 않음',
+                                                en: 'Test dates and server environments are unknown; a performance gain at matched load has not been verified'
                                             },
                                         ],
                                     },
@@ -1738,48 +1748,42 @@ const projects: IProject[] = [
                         ],
                     },
                     {
-                        kind: 'compare',
-                        label: {ko: 'Artillery 부하 테스트 Before / After', en: 'Artillery load test — before / after'},
-                        before: {
-                            label: 'Before',
-                            media: {
-                                src: SmartLibraryArtilleryBeforeImg,
-                                alt: {
-                                    ko: 'Artillery 부하 테스트 개선 전 결과',
-                                    en: 'Artillery load test result before the change'
-                                },
-                                caption: {ko: '최대 7.5s 지연 (동시성 5 vu/s)', en: 'Up to 7.5s latency at 5 vu/s'},
-                                frame: 'light',
+                        kind: 'media',
+                        media: {
+                            src: SmartLibraryArtilleryBeforeImg,
+                            alt: {
+                                ko: 'Artillery 검색 부하 측정 — 평균 5 req/s',
+                                en: 'Artillery search load test — average 5 req/s',
                             },
-                        },
-                        after: {
-                            label: 'After',
-                            media: {
-                                src: SmartLibraryArtilleryAfterImg,
-                                alt: {
-                                    ko: 'Artillery 부하 테스트 개선 후 결과',
-                                    en: 'Artillery load test result after the change'
-                                },
-                                caption: {
-                                    ko: 'p99 93ms로 안정 수렴 (동시성 100 vu/s)',
-                                    en: 'Settles at p99 93ms under 100 vu/s'
-                                },
-                                frame: 'light',
+                            caption: {
+                                ko: 'Artillery — p99 7.5s · 평균 요청률 5 req/s · 총 가상 사용자 300명. 측정 시점·서버 환경 미확인.',
+                                en: 'Artillery — p99 7.5s · average request rate 5 req/s · 300 total virtual users. Test date and server environment unknown.',
                             },
+                            frame: 'light',
                         },
                     },
                     {
-                        kind: 'metrics',
-                        label: {ko: '성능 테스트 지표', en: 'Load test results'},
-                        items: [
-                            {value: '93ms', label: {ko: 'p99 응답시간', en: 'p99 latency'}, delta: '7.5s → 93ms'},
-                            {
-                                value: '100 vu/s',
-                                label: {ko: '검증 동시성', en: 'Verified concurrency'},
-                                delta: '5 vu/s → 100 vu/s'
+                        kind: 'media',
+                        media: {
+                            src: SmartLibraryArtilleryAfterImg,
+                            alt: {
+                                ko: 'Artillery 검색 부하 측정 — 평균 100 req/s',
+                                en: 'Artillery search load test — average 100 req/s',
                             },
-                            {value: {ko: '약 80배', en: '~80x'}, label: {ko: '검색 응답 개선', en: 'Search response gain'}},
-                        ],
+                            caption: {
+                                ko: 'Artillery — p99 93ms · 평균 요청률 100 req/s · 총 가상 사용자 6,000명. 측정 시점·서버 환경 미확인.',
+                                en: 'Artillery — p99 93ms · average request rate 100 req/s · 6,000 total virtual users. Test date and server environment unknown.',
+                            },
+                            frame: 'light',
+                        },
+                    },
+                    {
+                        kind: 'note',
+                        title: {ko: '측정 기록의 한계', en: 'Limits of these measurements'},
+                        desc: {
+                            ko: '두 기록은 부하 조건이 다르고 측정 시점·서버 환경도 확인되지 않았습니다. 같은 부하·환경의 개선율과 운영 중 응답시간은 이 자료로 검증하지 못했습니다. 요청률은 req/s, 총 가상 사용자 수는 vusers로 구분하며 동시 접속자 수로 해석하지 않습니다.',
+                            en: 'The runs used different loads, and their dates and server environments are unknown. These records do not verify a gain under matched load and environment, or production latency. Request rate (req/s) and total virtual users (vusers) are separate measures; neither is a concurrent-user count.',
+                        },
                     },
                 ],
                 aside: [

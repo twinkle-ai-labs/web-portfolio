@@ -158,7 +158,7 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         hero: {
             kicker: 'Backend Engineer',
-            desc: '내비게이션 회사에서 위치 기반 서비스의 백엔드를 혼자 세워 회원 7.1만 명까지 운영했습니다. 장애 두 번에 대응했습니다 — 10/1 장애의 후속 조치는 부하 재현으로 검증하지 않았습니다. 검색 p99 를 7.5초에서 93ms 로 내린 적이 있습니다. 여기 적힌 숫자는 전부 코드와 보고서에 있는 것입니다.',
+            desc: '내비게이션 회사에서 위치 기반 서비스의 백엔드를 혼자 세워 회원 7.1만 명까지 운영했습니다. 장애 두 번에 대응했습니다 — 10/1 장애의 후속 조치는 부하 재현으로 검증하지 않았습니다. 도서 검색에서는 미들웨어를 걷어 유지보수 프로그램을 3개에서 1개로 줄였습니다. 여기 적힌 숫자는 전부 코드와 보고서에 있는 것입니다.',
             ctaProject: '프로젝트 보기 🚀',
         },
         stats: {
@@ -334,7 +334,7 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         hero: {
             kicker: 'Backend Engineer',
-            desc: 'At a navigation company I built the backend of a location-based service alone and ran it to 71K members. I responded to two outages — the follow-up changes for the October 1 incident have not been validated by reproducing its load. I once took a search p99 from 7.5s to 93ms. Every number here comes from code or an incident report.',
+            desc: 'At a navigation company I built the backend of a location-based service alone and ran it to 71K members. I responded to two outages — the follow-up changes for the October 1 incident have not been validated by reproducing its load. For library search, I removed the middleware and reduced the programs to maintain from three to one. Every number here comes from code or an incident report.',
             ctaProject: 'View Projects 🚀',
         },
         stats: {

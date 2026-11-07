@@ -13,8 +13,8 @@ interface ILogLine {
  * 첫 화면에서 가장 구체적으로 보이는 값이 근거 없는 값이면 나머지 숫자까지 믿을 수 없게 된다.
  */
 const LOG_LINES: ILogLine[] = [
-    {tag: 'lib', level: 'WARN', text: 'search p99 7.5s — 3-tier socket middleware (Gandalf / Frodo)'},
-    {tag: 'lib', level: 'OK', text: 'RoutingDataSource → kiosk DBs direct · p99 93ms (≈80x) @ 100 vu/s'},
+    {tag: 'lib', level: 'INFO', text: 'Artillery · search p99 7.5s · avg. 5 req/s · 300 total vusers · test date/server environment unknown'},
+    {tag: 'lib', level: 'INFO', text: 'Artillery · search p99 93ms · avg. 100 req/s · 6,000 total vusers · test date/server environment unknown · no matched-load comparison'},
     {tag: 'lib', level: 'DEPLOY', text: 'hybrid app → Play Store · App Store'},
     {tag: 'orda', level: 'DEPLOY', text: 'orda-api → AWS · 2 prod servers · jenkins → harbor'},
     {tag: 'orda', level: 'WARN', text: '03-01 09:00 mission open — 700 req/min, RDS saturated'},
@@ -71,31 +71,10 @@ const HeroConsole = () => {
                 </p>
             </div>
 
-            <div className="hero-console-chart" aria-hidden="true">
-                <svg viewBox="0 0 320 72" preserveAspectRatio="none">
-                    <defs>
-                        <linearGradient id="latencyLine" x1="0" y1="0" x2="1" y2="0">
-                            <stop offset="0%" stopColor="#f0abfc"/>
-                            <stop offset="55%" stopColor="#a78bfa"/>
-                            <stop offset="100%" stopColor="#4ade80"/>
-                        </linearGradient>
-                    </defs>
-                    <polyline
-                        className="hero-console-spark"
-                        points="0,14 34,20 62,10 92,26 118,18 148,30 178,48 208,58 244,62 282,64 320,65"
-                        fill="none" stroke="url(#latencyLine)" strokeWidth="2.4" strokeLinecap="round"
-                    />
-                </svg>
-                <div className="hero-console-chart-meta">
-                    <span>lib · search p99</span>
-                    <strong>7.5s → 93ms</strong>
-                </div>
-            </div>
-
             <div className="hero-console-metrics">
                 <div>
-                    <strong>80x</strong>
-                    <span>search p99 · lib</span>
+                    <strong>3 → 1</strong>
+                    <span>programs to maintain · lib search</span>
                 </div>
                 <div>
                     <strong>71K</strong>
