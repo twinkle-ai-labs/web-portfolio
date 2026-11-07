@@ -357,8 +357,8 @@ const projects: IProject[] = [
                 title: {ko: '생존미션 — 참가비 결제와 상금 출금', en: 'Survival Mission — entry-fee payments and prize payouts'},
                 icon: <FaCreditCard/>,
                 lead: {
-                    ko: '참가비를 내고 주 단위 미션을 이어 가는 생존미션에 헥토파이낸셜 PG 를 붙였습니다. 결제 · 지급대행(출금) · 예금주 조회 세 갈래이고, 지키는 것은 하나 — 돈은 나갔는데 참가가 확정되지 않은 상태를 남기지 않는다.',
-                    en: 'I connected Hecto Financial PG to the Survival Mission, where members pay an entry fee and keep up weekly missions. Three flows — payment, payout and account-holder check — and one rule: never leave a state where money has left but the entry is not confirmed.',
+                    ko: '생존미션은 참가비를 카드로 먼저 내고 14일(7일씩 두 주) 동안 주마다 정한 횟수만큼 걷기 스탬프를 채우는 미션입니다. 두 주 모두 채우면 생존, 한 주라도 모자라면 탈락이고, 탈락자의 참가비가 생존자의 상금이 됩니다. 2026-09-14 상용에 열었습니다. 헥토파이낸셜 PG 로 결제 · 지급대행(출금) · 예금주 조회를 붙였고, 지키는 것은 하나 — 돈은 나갔는데 참가가 확정되지 않은 상태를 남기지 않는다.',
+                    en: 'In the Survival Mission, members prepay an entry fee by card and must collect a set number of walking stamps in each of two 7-day weeks. Fill both weeks and you survive; fall short in either and you are out, and the eliminated members\' fees become the survivors\' prize. It opened in production on 2026-09-14. I connected Hecto Financial PG for payments, payouts and account-holder checks, with one rule: never leave a state where money has left but the entry is not confirmed.',
                 },
                 blocks: [
                     {
@@ -445,6 +445,7 @@ const projects: IProject[] = [
                         items: [
                             {value: '24', label: {ko: '노티 검증 — 실인스턴스 (해시 · 거절 · 금액 · 복귀)', en: 'Notification checks on a real instance (hash, rejection, amount, return)'}},
                             {value: '14', label: {ko: '출금 · 결제 확정 원자 구간 — 실제 MySQL', en: 'Payout and payment-confirm atomic sections on real MySQL'}},
+                            {value: '42', label: {ko: '1회차 생존 환급 (9/22) — 전부 성공 · 대사 불일치 0', en: 'Round-1 survivor refunds (9/22) — all succeeded, zero reconciliation gaps'}},
                         ],
                     },
                 ],
@@ -647,12 +648,12 @@ const projects: IProject[] = [
                 blocks: [
                     {
                         kind: 'metrics',
-                        label: {ko: '요청 한 번의 SQL 수', en: 'SQL statements per request'},
+                        label: {ko: '요청 한 번의 SQL 수 — 10/29 상용 판, 테스트가 센 문장 수', en: 'SQL statements per request — 10/29 production release, counted by tests'},
                         items: [
-                            {value: '3', label: {ko: '스탬프북', en: 'Stamp book'}, delta: '7 → 4 → 3'},
+                            {value: '4', label: {ko: '스탬프북', en: 'Stamp book'}, delta: '7 → 4'},
                             {value: '4', label: {ko: '생존미션 상세 (로그인)', en: 'Survival detail (signed in)'}, delta: '8 → 4'},
                             {value: '0', label: {ko: '생존미션 상세 (비로그인)', en: 'Survival detail (signed out)'}, delta: '5 → 0'},
-                            {value: '1', label: {ko: '비속어 검사', en: 'Profanity check'}, delta: '5 → 1'},
+                            {value: '0', label: {ko: '지도 반경 조회 (요청마다 약 30ms 쓰던 SQL)', en: 'Map radius search (a ~30ms SQL per request)'}, delta: '1 → 0'},
                         ],
                     },
                     {
@@ -692,12 +693,8 @@ const projects: IProject[] = [
                                 text: {ko: '응답이 같은지는 옛 SQL 로 잰다', en: 'Old SQL proves the responses did not change'},
                                 children: [
                                     {
-                                        ko: '걷은 SQL 은 테스트 기준본으로 남겨 새 구현과 대조한다 — 스탬프북은 회원 상태 7 × 투어 선택 6 × 획득만 2 = 84가지에서 집합과 순서가 같았다',
-                                        en: 'Removed SQL stays as a test baseline compared against the new code — for the stamp book, 7 member states × 6 tour selections × 2 earned-only flags = 84 cases matched in set and order',
-                                    },
-                                    {
-                                        ko: '새 인덱스는 매퍼의 실제 문장을 EXPLAIN 해 그 인덱스를 타는지 보는 통합 테스트 8건으로 묶었다 — 인덱스를 빼면 8건 모두 깨진다',
-                                        en: 'New indexes are pinned by 8 integration tests that EXPLAIN the mappers\' real statements — drop an index and all 8 fail',
+                                        ko: '걷은 SQL 은 테스트 기준본으로 남겨 새 구현과 대조한다 — 투어 목록은 두 회원 · 여덟 투어로, 지역 필터는 픽스처와 개발 데이터로 같은 답을 확인했다',
+                                        en: 'Removed SQL stays as a test baseline compared against the new code — the tour list was checked with two members and eight tours, the region filter against fixtures and dev data',
                                     },
                                     {
                                         ko: '대가 — 어드민이 바꾼 스탬프 · 종목은 캐시 주기만큼 늦게 앱에 보인다',
@@ -725,6 +722,14 @@ const projects: IProject[] = [
                         desc: {
                             ko: '11/1 은 WAS 4대 · RDS writer 8 vCPU 로 임시 증설한 상태였고, 10/1 은 WAS 2대였습니다. 조건이 달라 «10/1 대비 몇 배»라고 적지 않습니다. 원복한 뒤 같은 시간대를 다시 재는 것이 남은 일입니다.',
                             en: 'On 11/1 the service was temporarily scaled up to 4 app servers and an 8-vCPU RDS writer; on 10/1 it had 2 app servers. Because the conditions differ, I do not claim "N times better than 10/1". Measuring the same window again after scaling back is still to do.',
+                        },
+                    },
+                    {
+                        kind: 'note',
+                        title: {ko: '아직 세지 않은 것', en: 'Not counted yet'},
+                        desc: {
+                            ko: '10/29 상용 판 뒤의 리팩토링 — 스탬프북 4 → 3, 비속어 검사 5 → 1, 인덱스를 EXPLAIN 으로 묶는 테스트 — 은 아직 개발 브랜치에만 있어 위 숫자에 넣지 않았습니다.',
+                            en: 'Refactoring after the 10/29 release — stamp book 4 → 3, profanity check 5 → 1, tests that pin indexes with EXPLAIN — is still only on the development branch, so it is not in the numbers above.',
                         },
                     },
                 ],
