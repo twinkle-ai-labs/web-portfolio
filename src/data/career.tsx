@@ -159,7 +159,7 @@ const careers: ICareer[] = [
             },
         ],
     },
-    /* 근거: older.md §2-4·§4 · S1·S2 · S3 slide 4·7·9–12 */
+    /* 근거: older.md §2-4·§3·§4 · S1·S2 · S3 slide 4·7·9–12 · S6 */
     {
         id: 'nicom',
         name: {ko: '(주) 앤로보틱스 (前 나이콤)', en: 'NRobotics (formerly NICOM)'},
@@ -173,24 +173,28 @@ const careers: ICareer[] = [
         position: {ko: 'Full-Stack Engineer · 대리', en: 'Full-Stack Engineer · Assistant Manager'},
         features: [
             {
-                ko: 'B2B 솔루션의 관리자·서버·미들웨어 개발에 참여 — 당시 포트폴리오에 담당 역할이 기록된 9개 과제 기준',
-                en: 'Contributed to admin applications, server APIs and middleware for B2B solutions — nine projects with documented roles in my portfolio from that period',
+                ko: 'B2B 솔루션의 관리자·서버·미들웨어 개발에 참여 — 기존 포트폴리오에 담당 역할이 기록된 9개 과제 기준',
+                en: 'Contributed to admin applications, server APIs and middleware for B2B solutions — nine projects with documented roles in my earlier portfolio',
             },
             {
-                ko: '생체인증 단말·출입 게이트 연동을 위한 ActiveMQ·Socket·WebSocket 통신 계층 개발',
-                en: 'Developed ActiveMQ, socket and WebSocket communication layers for biometric terminals and access gates',
+                ko: '도서 위치 추적 — Spring Boot·MongoDB 서버 프로젝트 초기 구성과 관리 기능 개발. 코드 기준 도서 상태·안테나·통계를 30분마다 동기화하는 배치 구현',
+                en: 'Book location tracking — initialized the Spring Boot server project with MongoDB and built admin features. The code schedules synchronization of book status, antennas and statistics every 30 minutes',
             },
             {
-                ko: '자사 웹 서버 인프라 구축 및 고객사 솔루션 배포 운영',
-                en: 'Set up in-house web server infrastructure and ran customer solution deployments',
+                ko: '얼굴인식 — 본인 포트폴리오 기준 2인 과제에서 얼굴 등록 관리자 담당. 사용자 관리와 장비 동기화를 분리하고 ActiveMQ 비동기 이벤트·WebSocket으로 화면 갱신 — 소스와 성능 효과는 재검증하지 않았다',
+                en: 'Face recognition — my earlier portfolio records a two-person project, with me responsible for the face-registration admin interface. Separated user management from device synchronization using asynchronous ActiveMQ events and WebSocket updates — source code and performance effects have not been independently verified',
+            },
+            {
+                ko: '생체인증 — 지문·지정맥 장비의 Socket 연동과 지정맥 등록·인증 REST API 개발. 본인 이력서에 기록된 범위',
+                en: 'Biometrics — integrated fingerprint and finger-vein devices over sockets and developed REST APIs for finger-vein enrollment and authentication, as documented in my résumé',
             },
             {
                 ko: '스마트도서관 검색페이지·앱 고도화를 각각 1인 개발 과제로 담당. Play Store·App Store 배포는 본인 자료 기준 — 출시일·현재 등록 상태 미확인',
                 en: 'Sole developer for the Smart Library search-page upgrade and, separately, the app upgrade. Play Store and App Store releases are documented in my own records — release dates and current listings remain unverified',
             },
             {
-                ko: '공용 Java 라이브러리 설계 및 Maven 배포 체계 운영',
-                en: 'Designed shared Java libraries and ran their Maven release process',
+                ko: '안내이송로봇 PoC — ROS Bridge 기반 Java 라이브러리와 Vert.x 이벤트 처리로 이동·충전 제어 연결. 본인 이력서·포트폴리오 기준이며 상용 출시는 확인하지 않았다',
+                en: 'Guide and transport robot PoC — built a ROS Bridge Java library and used Vert.x event handling to connect movement and charging controls. Documented in my résumé and earlier portfolio; a production release has not been verified',
             },
         ],
         projects: [
@@ -199,8 +203,24 @@ const careers: ICareer[] = [
                 projectId: 'smart-library',
                 image: SmartLibraryLogo,
             },
-            {label: {ko: '도서 위치 추적 시스템', en: 'Book location tracking system'}},
-            {label: {ko: '얼굴인식 출입통제 시스템', en: 'Face recognition access control system'}},
+            {
+                label: {
+                    ko: '도서 위치 추적 — 서버·관리 기능·동기화 배치',
+                    en: 'Book location tracking — server, admin features and sync jobs',
+                },
+            },
+            {
+                label: {
+                    ko: '생체인증 출입통제 — 얼굴 등록 관리자·지문·지정맥 연동',
+                    en: 'Biometric access control — face-registration admin and fingerprint/finger-vein integration',
+                },
+            },
+            {
+                label: {
+                    ko: '안내이송로봇 PoC — Java 미들웨어',
+                    en: 'Guide and transport robot PoC — Java middleware',
+                },
+            },
         ],
     },
     /* 근거: older.md §2-5·§3 · S3 slide 3·13 */
