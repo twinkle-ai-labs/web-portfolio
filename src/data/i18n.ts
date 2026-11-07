@@ -20,8 +20,8 @@ export interface ITranslations {
     stats: {
         years: string;
         projects: string;
-        perf: string;
-        users: string;
+        searchPrograms: string;
+        refunds: string;
     };
     language: {
         /** 셀렉트 박스에 노출되는 언어 이름 — 현재 언어 기준으로 표기합니다. */
@@ -97,7 +97,13 @@ export interface ITranslations {
         eyebrow: string;
         title: string[];
         subtitle: string;
-        groups: { title: string; summary: string }[];
+        groups: Record<'backend' | 'product' | 'data' | 'infra' | 'integration', { title: string; summary: string }>;
+        contexts: Record<
+            'naviServer' | 'biometricsApi' | 'routeClient' | 'libraryApp' | 'phpMaintenance' | 'portfolio' |
+            'naviData' | 'libraryData' | 'bookTracking' | 'archive' | 'ordaDeploy' | 'ordaMonitoring' |
+            'alm' | 'biometricsMessaging' | 'robotPoc',
+            { label: string; desc: string }
+        >;
     };
     badge: {
         twinkle: string;
@@ -158,14 +164,14 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         hero: {
             kicker: 'Backend Engineer',
-            desc: '내비게이션 회사에서 위치 기반 서비스의 백엔드를 혼자 세워 회원 7.1만 명까지 운영했습니다. 장애 두 번을 원인부터 닫았고, 검색 p99 를 7.5초에서 93ms 로 내린 적이 있습니다. 여기 적힌 숫자는 전부 코드와 보고서에 있는 것입니다.',
-            ctaProject: '프로젝트 보기 🚀',
+            desc: '위치 기반 서비스 오르다의 백엔드 설계와 서버 운영, PG 결제·환급 연동을 맡고 있습니다. 2026-10-01 장애 뒤에는 회원과 무관한 조회를 캐시로 나눠 요청당 SQL을 줄였습니다. 이전 직장의 도서 검색 과제에서는 미들웨어를 걷어 유지보수할 프로그램을 3개에서 1개로 줄였습니다.',
+            ctaProject: '프로젝트 보기',
         },
         stats: {
-            years: 'YEARS · 실무 경력',
-            projects: 'PROJECTS LED · 주도 프로젝트',
-            perf: 'PERF BOOST · 응답 속도 개선',
-            users: 'USERS SERVED · 서비스 이용자',
+            years: 'YEARS · 2026-11 기준 정규직 경력 합산',
+            projects: '참여 프로젝트 · 당시 포트폴리오의 이전 직장 9건 + 현 직장 2건',
+            searchPrograms: '도서 검색 유지보수 프로그램 · 당시 포트폴리오의 2021.01–02 과제 기록',
+            refunds: '오르다 환급 · 2026-09-22 상용 첫 회차, 미션 3개 대사 · PG 전건 성공, 대상·처리 수 일치',
         },
         language: {
             ko: 'Korean',
@@ -177,29 +183,29 @@ const translations: Record<'ko' | 'en', ITranslations> = {
             eyebrow: 'Profile',
             /* [0] 은 역할, 강조되는 이름은 config 의 프로필에서 가져옵니다. */
             title: ['백엔드 엔지니어'],
-            subtitle: '내비게이션 회사에서 위치 기반 서비스의 백엔드를 혼자 세운 5년차 백엔드 엔지니어입니다.',
+            subtitle: '내비게이션 회사에서 위치 기반 서비스의 서버 설계와 운영을 맡고 있습니다.',
             factCareer: '경력',
             factEducation: '학력',
             factCurrent: '현재',
             factScope: '도메인',
             careerValue: '만 5년',
-            careerNote: '서버 · 인프라 · 운영',
+            careerNote: '2026-11 기준 · 정규직 경력 합산',
             educationValue: '컴퓨터공학 학사',
             educationNote: '4년제 학사 학위',
             currentValue: '아이나비시스템즈',
             currentNote: 'Backend Engineer · 주임 연구원',
             scopeValue: '내비게이션 · 위치 기반',
-            scopeNote: '내비 서버 운영 · 스탬프 위치 인증 · 내비 로그 통계',
+            scopeNote: '내비 서버 유지보수 참여 · 스탬프 위치 인증 · 내비 로그 통계',
             certLabel: 'Certifications',
             certificates: ['리눅스마스터 2급', 'SQL 개발자', '정보처리기사'],
             tags: ['Backend Engineer', 'DevOps', '아키텍처 설계', 'Spring', 'Kotlin', 'AWS'],
             howEyebrow: 'How Do I Work',
-            howTitle: '설계부터 개선까지, 전 구간을 직접 맡습니다',
+            howTitle: '설계·배포·운영에서 맡은 일',
             capabilities: [
-                {title: '전체를 보는 시야', desc: '요구사항을 데이터 모델부터 인프라까지 하나의 흐름으로 구조화합니다. 전체가 한눈에 잡히는 설계가 복잡도를 낮춥니다.'},
-                {title: '견고한 백엔드', desc: '도메인 경계를 따라 책임을 나누고 데이터 계층을 분리합니다. 비즈니스가 커져도 흔들리지 않는 구조를 만듭니다.'},
-                {title: '배포 자동화', desc: '빌드·테스트·릴리즈를 파이프라인으로 묶어 손댈 일을 없앱니다. 배포가 두렵지 않아야 자주, 안전하게 내보낼 수 있습니다.'},
-                {title: '운영 관측', desc: '로그·지표·알림으로 시스템과 비즈니스 상태를 항상 지켜봅니다. 관측에서 얻은 숫자는 다시 설계 개선으로 이어집니다.'},
+                {title: '설계와 개선 결정', desc: '오르다 서버·인프라 설계와 운영을 맡습니다. 성능 작업에서는 제가 결정·배포하고, Claude Code가 분석·구현·측정했습니다.'},
+                {title: '집계 구조 설계', desc: '내비 통계 서버에서 AIR·Toyota 모듈을 나누고, 도메인 포트와 BigQuery·MySQL 접근 구현을 분리했습니다.'},
+                {title: '개발 배포 자동화', desc: '오르다 개발 배포에 Docker·Jenkins를 사용합니다. 상용은 JAR를 올린 뒤 한 대씩 수동으로 재기동합니다.'},
+                {title: '운영 관측', desc: '오르다의 Prometheus·Grafana 지표로 장애를 분석합니다. 규칙의 발화 상태는 대시보드에서 확인하며, Alertmanager가 없어 메트릭 알림은 발송하지 않습니다.'},
             ],
             devopsFlow: {
                 dev: ['설계', '개발', '빌드', '테스트'],
@@ -210,7 +216,7 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         experience: {
             eyebrow: 'Experience',
-            title: ['숫자보다 구조로 증명한', '5년의 궤적'],
+            title: ['회사·프로젝트별로 정리한', '담당 업무'],
             subtitle: '정규직과 프리랜서를 넘나들며 맡았던 회사·프로젝트별 핵심 역할을 시간순으로 정리했습니다.',
             corporate: 'Corporate Experience',
             freelance: 'Freelance & Contract Projects',
@@ -229,8 +235,8 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         project: {
             eyebrow: 'Projects',
-            title: ['직접 설계하고', '끝까지 책임진 프로젝트'],
-            subtitle: '셋 다 «문제 → 한 일 → 결과»로 적었습니다. 카드를 누르면 설계 · 장애 · 코드 근거가 열립니다.',
+            title: ['프로젝트별로 정리한', '역할과 성과'],
+            subtitle: '문제 → 한 일 → 결과로 적었습니다. 카드를 누르면 구현 방식과 판단 이유, 검증한 범위를 확인할 수 있습니다.',
             keyAchievements: 'Key Achievements',
             storyProblem: '문제',
             storyAction: '한 일',
@@ -243,15 +249,32 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         skill: {
             eyebrow: 'Skills',
-            title: ['나열이 아닌,', '맥락으로 정리한 기술'],
-            subtitle: '단순 목록이 아니라 실제 서비스 개발, 배포, 운영에서 사용한 맥락을 기준으로 분류했습니다.',
-            groups: [
-                {title: 'Backend', summary: 'Kotlin·Java와 Spring 기반으로 API, 배치, 인증, 데이터 접근 계층을 구현합니다.'},
-                {title: 'Product / Full-stack', summary: '백오피스, 하이브리드 앱, 관리자 화면, 외부 연동 API까지 서비스 흐름을 연결합니다.'},
-                {title: 'Data / Batch', summary: '운영 로그와 서비스 데이터를 수집·가공하고 정기 집계 흐름을 설계합니다.'},
-                {title: 'Infra / Operation', summary: '배포 파이프라인과 운영 관측 환경을 구성해 서비스 상태를 추적합니다.'},
-                {title: 'Collaboration', summary: 'Scrum 기반 협업에서 PM, 기획, 디자인, 앱, 어드민과 서버 개발을 조율합니다.'},
-            ],
+            title: ['프로젝트로 보는', '기술 경험'],
+            subtitle: '업무에서 쓴 기술과 개발 브랜치·PoC·개인 프로젝트의 경험 범위를 함께 적었습니다.',
+            groups: {
+                backend: {title: 'Backend', summary: '통계 서버·생체인증 API 개발과 오르다 경로 호출의 후속 구현입니다.'},
+                product: {title: 'Web / App', summary: '도서관 앱 개선, PHP 사이트 유지보수와 개인 포트폴리오 작업입니다.'},
+                data: {title: 'Data / Batch', summary: '통계 집계, 도서 조회·동기화와 보관 기록 파기 구성입니다.'},
+                infra: {title: 'Infra / Operation', summary: '개발 배포·상용 수동 절차·관측과 도구 연동 경험을 구분했습니다.'},
+                integration: {title: 'Integration / PoC', summary: '생체인증 통신과 로봇 제어 연결 — 본인 이력서·당시 포트폴리오에 기록한 경험입니다.'},
+            },
+            contexts: {
+                naviServer: {label: '내비 통계', desc: 'Kotlin·Spring Boot로 통합통계 서버를 개발했습니다. Gradle로 빌드를 구성했습니다.'},
+                biometricsApi: {label: '생체인증 API', desc: '서버 API와 관리자 대시보드를 구현했습니다. JPA·QueryDSL 사용은 이 서버의 코드로 확인했습니다.'},
+                routeClient: {label: '오르다 경로 호출', desc: 'WebFlux의 WebClient·코루틴으로 외부 호출을 전환한 구현입니다 — 아직 개발 브랜치. 실제 경로 엔진을 대상으로 검증하지 않았고 응답 시간 단축도 입증하지 않았습니다.'},
+                libraryApp: {label: '도서관 앱', desc: '웹뷰·화면 분기·추천 메뉴를 개선했습니다. 당시 포트폴리오에 기록한 경험이며 앱 소스는 재검증하지 못했습니다.'},
+                phpMaintenance: {label: '사이트 유지보수', desc: '새생명선교회 PHP 사이트의 코드 분리·예외 기록·오류 수정에 참여했습니다. 공용 계정의 개인별 기여와 변경의 배포 여부는 미확인입니다.'},
+                portfolio: {label: '개인 프로젝트', desc: '이 포트폴리오의 화면을 구성하는 기술입니다. 이 항목은 개인 프로젝트 경험으로 한정했습니다.'},
+                naviData: {label: '내비 통계', desc: 'BigQuery 조회·MySQL 집계 저장·정기 실행과 대시보드 캐시를 구현했습니다. 원격 main의 코드로 확인한 범위입니다.'},
+                libraryData: {label: '도서관 조회', desc: '검색페이지는 PostgreSQL, 앱은 MS-SQL을 사용했습니다. Spring MVC·MyBatis 사용은 당시 포트폴리오 기준이며 소스는 재검증하지 못했습니다.'},
+                bookTracking: {label: '도서 위치 추적', desc: 'MongoDB 기반 관리 기능과 정기 동기화 배치를 구현했습니다. 이 과제에서 사용한 경험으로 한정했습니다.'},
+                archive: {label: '분리보관소', desc: '오르다 보관 기록 파기 서비스의 Quartz 구성입니다. 상용 사용 여부는 확인하지 못했습니다.'},
+                ordaDeploy: {label: '오르다 배포', desc: 'AWS 서버 운영을 맡았습니다. Docker·Jenkins는 개발 배포에 사용하고, 상용은 JAR 업로드 뒤 한 대씩 수동 재기동합니다.'},
+                ordaMonitoring: {label: '오르다 관측', desc: '서버 지표 수집과 대시보드를 구성했습니다. 규칙의 발화 상태는 확인하지만 Alertmanager가 없어 메트릭 알림은 발송하지 않습니다.'},
+                alm: {label: 'ALM 도구', desc: 'KIC 인턴 때 Linux 서버 구성과 도구 연동을 맡았다고 당시 포트폴리오에 기록했습니다. 산출물은 확인하지 못했습니다.'},
+                biometricsMessaging: {label: '생체인증 통신', desc: '장비 Socket 연동과 ActiveMQ 비동기 이벤트·WebSocket 화면 갱신을 다뤘습니다. 소스와 성능 효과는 재검증하지 않았습니다.'},
+                robotPoc: {label: '로봇 PoC', desc: 'ROS Bridge 기반 Java 라이브러리와 Vert.x 이벤트 처리로 이동·충전 제어를 연결했습니다. PoC 경험이며 상용 출시는 확인하지 않았습니다.'},
+            },
         },
             badge: {
                 twinkle: 'Twinkle Space',
@@ -334,14 +357,14 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         hero: {
             kicker: 'Backend Engineer',
-            desc: 'At a navigation company I built the backend of a location-based service alone and ran it to 71K members. I closed two outages from the root cause, and once took a search p99 from 7.5s to 93ms. Every number here comes from code or an incident report.',
-            ctaProject: 'View Projects 🚀',
+            desc: 'I run backend design, server operations and payment/refund integration for ORDA, a location-based service. After the October 1, 2026 outage, I moved member-independent reads into caches and cut the SQL run per request. At my previous employer, I removed the middleware from a library search system, reducing the programs to maintain from three to one.',
+            ctaProject: 'View Projects',
         },
         stats: {
-            years: 'YEARS OF EXPERIENCE',
-            projects: 'PROJECTS LED',
-            perf: 'PERF BOOST',
-            users: 'USERS SERVED',
+            years: 'YEARS · combined full-time roles as of Nov 2026',
+            projects: 'PROJECTS CONTRIBUTED TO · 9 at my former employer, listed in my earlier portfolio, plus 2 at my current employer',
+            searchPrograms: 'Library search programs to maintain · Jan–Feb 2021 project, per my earlier portfolio',
+            refunds: 'ORDA refunds · first production round, 3 missions, 2026-09-22 · all PG responses successful; expected/processed counts matched',
         },
         language: {
             ko: 'Korean',
@@ -353,29 +376,29 @@ const translations: Record<'ko' | 'en', ITranslations> = {
             eyebrow: 'Profile',
             /* [0] 은 역할, 강조되는 이름은 config 의 프로필에서 가져옵니다. */
             title: ['Backend Engineer'],
-            subtitle: 'A backend engineer of five years who built a location-based service\'s backend alone at a navigation company.',
+            subtitle: 'Responsible for server design and operations for a location-based service at a navigation company.',
             factCareer: 'Experience',
             factEducation: 'Education',
             factCurrent: 'Current',
             factScope: 'Domain',
             careerValue: '5+ years',
-            careerNote: 'Server · Infra · Ops',
+            careerNote: 'Combined full-time roles · Nov 2026',
             educationValue: 'B.S. in Computer Science',
             educationNote: "Four-year bachelor's degree",
             currentValue: 'INAVI Systems',
             currentNote: 'Backend Engineer · Associate Researcher',
             scopeValue: 'Navigation · location-based',
-            scopeNote: 'Navi server ops · stamp location verification · navi log statistics',
+            scopeNote: 'Navigation server maintenance contributions · stamp location verification · navigation log statistics',
             certLabel: 'Certifications',
             certificates: ['Linux Master Level 2', 'SQL Developer (SQLD)', 'Engineer Information Processing'],
             tags: ['Backend Engineer', 'DevOps', 'Architecture', 'Spring', 'Kotlin', 'AWS'],
             howEyebrow: 'How Do I Work',
-            howTitle: 'From design to improvement — I own every stage',
+            howTitle: 'My work in design, deployment and operations',
             capabilities: [
-                {title: 'Holistic View', desc: 'I structure requirements into one flow, from data model to infrastructure. A design you can see at a glance keeps complexity down.'},
-                {title: 'Reliable Backend', desc: 'I split responsibilities along domain boundaries and isolate the data layer — a structure that holds steady as the business grows.'},
-                {title: 'Automated Delivery', desc: 'Build, test, and release run as one pipeline with nothing left to touch by hand. Deploys should be frequent and safe, never scary.'},
-                {title: 'Observability', desc: 'Logs, metrics, and alerts keep system and business health in view. What we observe feeds straight back into better design.'},
+                {title: 'Design and Improvement Decisions', desc: 'I own ORDA server and infrastructure design and operations. For performance work, I made decisions and deployed; Claude Code analyzed, implemented and measured.'},
+                {title: 'Aggregation Design', desc: 'In the navigation statistics server, I separated AIR and Toyota modules and kept domain ports separate from BigQuery and MySQL access implementations.'},
+                {title: 'Development Delivery', desc: 'Docker and Jenkins support ORDA development deployments. In production, I upload the JAR and manually restart servers one at a time.'},
+                {title: 'Observability', desc: 'I use ORDA metrics in Prometheus and Grafana to investigate incidents. Firing rules are visible on the dashboard; metric notifications are not sent because Alertmanager is not configured.'},
             ],
             devopsFlow: {
                 dev: ['Design', 'Code', 'Build', 'Test'],
@@ -386,7 +409,7 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         experience: {
             eyebrow: 'Career',
-            title: ['Five years proven by structure,', 'not by numbers'],
+            title: ['My responsibilities,', 'by company and project'],
             subtitle: 'The core roles I held at each company and project, across full-time and freelance work, in chronological order.',
             corporate: 'Corporate Experience',
             freelance: 'Freelance & Contract Projects',
@@ -405,8 +428,8 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         project: {
             eyebrow: 'Projects',
-            title: ['Projects I designed', 'and owned to the end'],
-            subtitle: 'Each one reads problem → what I did → result. Open a card for the design, the outages and the code behind it.',
+            title: ['Roles and results,', 'by project'],
+            subtitle: 'Each project follows problem → what I did → result. Open a card for implementation details, decisions and the scope of verification.',
             keyAchievements: 'Key Achievements',
             storyProblem: 'Problem',
             storyAction: 'What I did',
@@ -418,16 +441,33 @@ const translations: Record<'ko' | 'en', ITranslations> = {
             tableOfContents: 'Project detail contents',
         },
         skill: {
-            eyebrow: 'Tech Stack',
-            title: ['Not a list —', 'skills organized by context'],
-            subtitle: 'Grouped by the context in which I actually used them for service development, deployment and operations, rather than as a flat list.',
-            groups: [
-                {title: 'Backend', summary: 'I build API, batch, authentication and data access layers on Kotlin/Java with Spring.'},
-                {title: 'Product / Full-stack', summary: 'I connect the service flow across back office, hybrid apps, admin screens and external APIs.'},
-                {title: 'Data / Batch', summary: 'I collect and process operational logs and service data, and design scheduled aggregation flows.'},
-                {title: 'Infra / Operation', summary: 'I set up deployment pipelines and observability environments to track service health.'},
-                {title: 'Collaboration', summary: 'I coordinate server development with PM, planning, design, app and admin teams in Scrum.'},
-            ],
+            eyebrow: 'Skills',
+            title: ['Technical experience,', 'by project'],
+            subtitle: 'Each technology is tied to its use at work, on a development branch, in a proof of concept or in a personal project.',
+            groups: {
+                backend: {title: 'Backend', summary: 'Analytics and biometrics APIs, plus development work on ORDA’s outbound route calls.'},
+                product: {title: 'Web / App', summary: 'Library app improvements, PHP site maintenance and this personal portfolio.'},
+                data: {title: 'Data / Batch', summary: 'Analytics aggregation, library queries and synchronization, and retention cleanup.'},
+                infra: {title: 'Infra / Operation', summary: 'Development deployment, manual production procedures, monitoring and tool integration.'},
+                integration: {title: 'Integration / PoC', summary: 'Biometric device communication and robot controls — experience recorded in my résumé and earlier portfolio.'},
+            },
+            contexts: {
+                naviServer: {label: 'Navi analytics', desc: 'Built the integrated analytics server with Kotlin and Spring Boot, using Gradle for builds.'},
+                biometricsApi: {label: 'Biometrics API', desc: 'Implemented server APIs and an admin dashboard. JPA and QueryDSL usage is confirmed in this server’s code.'},
+                routeClient: {label: 'ORDA route calls', desc: 'Outbound calls were changed to WebFlux’s WebClient with coroutines — development branch only. Not tested against the route engine, with no demonstrated latency gain.'},
+                libraryApp: {label: 'Library app', desc: 'Improved WebView behavior, screen flow and recommendation menus. Recorded in my earlier portfolio; the app source has not been reverified.'},
+                phpMaintenance: {label: 'Site maintenance', desc: 'Contributed to code separation, exception logging and bug fixes on the New Life Mission PHP site. Individual contributions under the shared account and deployment of the changes remain unverified.'},
+                portfolio: {label: 'Personal project', desc: 'These technologies power this portfolio’s interface. This entry covers personal project experience.'},
+                naviData: {label: 'Navi analytics', desc: 'Implemented BigQuery reads, MySQL aggregate storage, scheduled jobs and dashboard caching. This scope is confirmed in the remote main branch.'},
+                libraryData: {label: 'Library queries', desc: 'The search page used PostgreSQL; the app used MS-SQL. Spring MVC and MyBatis usage is recorded in my earlier portfolio; the source has not been reverified.'},
+                bookTracking: {label: 'Book tracking', desc: 'Built MongoDB-backed admin features and scheduled synchronization. My MongoDB experience is specific to this project.'},
+                archive: {label: 'Archive service', desc: 'Quartz configuration for ORDA’s retention cleanup service. Production use has not been verified.'},
+                ordaDeploy: {label: 'ORDA deployment', desc: 'Responsible for AWS server operations. Docker and Jenkins support development deployments; production uses JAR uploads and manual restarts, one server at a time.'},
+                ordaMonitoring: {label: 'ORDA monitoring', desc: 'Set up server metric collection and dashboards. Rule firing states are visible, but no metric notifications are sent because Alertmanager is not configured.'},
+                alm: {label: 'ALM tools', desc: 'My earlier portfolio records Linux server setup and tool integration during my KIC internship. The deliverables have not been verified.'},
+                biometricsMessaging: {label: 'Biometric devices', desc: 'Worked on Socket device integration, asynchronous ActiveMQ events and WebSocket screen updates. Source code and performance effects have not been independently verified.'},
+                robotPoc: {label: 'Robot PoC', desc: 'Connected movement and charging controls through a ROS Bridge Java library and Vert.x event handling. This was a proof of concept; a production release has not been verified.'},
+            },
         },
             badge: {
                 twinkle: 'Twinkle Space',

@@ -2,33 +2,21 @@ import React, {ReactNode} from 'react';
 import {
     SiAmazonec2,
     SiAmazonrds,
-    SiAmazonroute53,
-    SiAmazons3,
-    SiAndroid,
-    SiApple,
-    SiAwslambda,
     SiDocker,
-    SiElasticstack,
     SiGooglebigquery,
     SiGooglecloud,
     SiGrafana,
-    SiHarbor,
     SiJenkins,
-    SiKotlin,
     SiMysql,
     SiPrometheus,
-    SiSlack,
     SiSpringboot,
 } from 'react-icons/si';
 import {
     FaBell,
-    FaBook,
     FaClockRotateLeft,
-    FaCodeBranch,
     FaCube,
     FaDatabase,
     FaDesktop,
-    FaGaugeHigh,
     FaLayerGroup,
     FaMobileScreenButton,
     FaServer,
@@ -127,87 +115,90 @@ export const PipelineDiagram = ({stages, caption}: { stages: IDiagramNode[]; cap
    생성 리소스 — 스크린샷이 없는 프로젝트를 위한 아키텍처 다이어그램
    ========================================================================== */
 
-/** 오르다: AWS 클라우드 인프라 토폴로지 */
+/* 근거: orda.md §2·§3.3·§5 · server-orda-stamp fe3a124b · fcde3e56 */
 export const AwsTopologyDiagram = () => (
     <TierDiagram
-        caption={{ko: 'AWS 기반 오르다 인프라 토폴로지', en: 'ORDA infrastructure topology on AWS'}}
+        caption={{
+            ko: 'NLB·WAS TLS 구성은 2026-10-31 상용 2대에서 확인. 기본 2대·11-01 임시 4대 — 2026-11-08 근거 기준 원복 완료 미확인',
+            en: 'NLB routing and TLS at the app servers were verified on two production servers on 2026-10-31. Baseline: two instances; temporarily four on 11-01. Return to baseline is unconfirmed as of the 2026-11-08 evidence review',
+        }}
         tiers={[
             {
                 label: 'Edge',
-                caption: {ko: '도메인 · 트래픽 분배', en: 'Domain · traffic distribution'},
+                caption: {ko: '트래픽 전달', en: 'Traffic forwarding'},
                 tone: 'violet',
                 nodes: [
-                    {label: 'Route 53', sub: {ko: 'DNS / 도메인', en: 'DNS / domains'}, icon: <SiAmazonroute53/>, tone: 'violet'},
-                    {label: 'ALB', sub: {ko: 'HTTPS 종단 · 라우팅', en: 'HTTPS termination · routing'}, icon: <FaTowerBroadcast/>, tone: 'violet'},
+                    {label: 'NLB', sub: {ko: 'L4 트래픽 전달', en: 'Layer 4 forwarding'}, icon: <FaTowerBroadcast/>, tone: 'violet'},
                 ],
             },
             {
                 label: 'Application',
-                caption: {ko: '컨테이너 기반 API 서버', en: 'Container-based API servers'},
+                caption: {ko: '상용 JAR · 개발 Docker', en: 'Production JAR · development Docker'},
                 tone: 'blue',
                 nodes: [
-                    {label: 'EC2', sub: {ko: '상용 2대', en: 'Two prod instances'}, icon: <SiAmazonec2/>, tone: 'blue'},
-                    {label: 'Spring Boot', sub: {ko: 'Kotlin API', en: 'Kotlin API'}, icon: <SiSpringboot/>, tone: 'blue'},
-                    {label: 'Lambda', sub: {ko: '비동기 후처리', en: 'Async post-processing'}, icon: <SiAwslambda/>, tone: 'blue'},
+                    {label: 'EC2', sub: {ko: '기본 2대 · 임시 증설 이력은 아래', en: 'Baseline: two · scaling history below'}, icon: <SiAmazonec2/>, tone: 'blue'},
+                    {label: 'Spring Boot', sub: {ko: 'Kotlin API · TLS 처리', en: 'Kotlin API · TLS termination'}, icon: <SiSpringboot/>, tone: 'blue'},
                 ],
             },
             {
                 label: 'Data',
-                caption: {ko: '영속 계층 · 정적 자산', en: 'Persistence · static assets'},
+                caption: {ko: '데이터베이스', en: 'Database'},
                 tone: 'green',
                 nodes: [
-                    {label: 'RDS', sub: {ko: '트랜잭션 DB', en: 'Transactional DB'}, icon: <SiAmazonrds/>, tone: 'green'},
-                    {label: 'S3', sub: {ko: '이미지 · 스탬프 자산', en: 'Image & stamp assets'}, icon: <SiAmazons3/>, tone: 'green'},
+                    {label: 'RDS', sub: {ko: '2026-11-01 writer 8 vCPU · 임시 증설 중', en: 'Writer: 8 vCPUs on 2026-11-01 · temporary scale-up'}, icon: <SiAmazonrds/>, tone: 'green'},
                 ],
             },
         ]}
     />
 );
 
-/** 오르다: 빌드 · 배포 자동화 파이프라인 */
+/** 상용 수동 절차를 개발 자동 배포의 다음 단계처럼 잇지 않습니다. */
+/* 근거: orda.md §5, older.md §2-1 · server-orda-stamp fe3a124b · Jenkinsfile·upload.gradle */
 export const CicdPipelineDiagram = () => (
     <PipelineDiagram
-        caption={{ko: 'Jenkins · Harbor 기반 배포 자동화 파이프라인', en: 'Deployment automation pipeline on Jenkins and Harbor'}}
+        caption={{
+            ko: '개발 서버 자동 배포 흐름. 상용은 별도로 JAR를 올리고 사람이 한 대씩 교체·재기동 — 롤링 배포 스크립트는 아직 없다',
+            en: 'Automated development delivery. Production follows a separate process: upload the JAR, then manually replace it and restart one server at a time — no rolling deployment script yet',
+        }}
         stages={[
-            {label: 'Commit', sub: {ko: '브랜치 전략 기반 형상 관리', en: 'Branch-strategy source control'}, icon: <FaCodeBranch/>, tone: 'neutral'},
-            {label: 'Jenkins', sub: {ko: '빌드 · 테스트 자동 트리거', en: 'Automated build & test triggers'}, icon: <SiJenkins/>, tone: 'blue'},
-            {label: 'Docker', sub: {ko: '이미지 빌드 · 태깅', en: 'Image build & tagging'}, icon: <SiDocker/>, tone: 'blue'},
-            {label: 'Harbor', sub: {ko: '사설 레지스트리 적재', en: 'Private registry push'}, icon: <SiHarbor/>, tone: 'violet'},
-            {label: 'Deploy', sub: {ko: '개발 서버 SSH 배포 · 상용 2대', en: 'SSH deploy to dev · two prod servers'}, icon: <SiAmazonec2/>, tone: 'green'},
+            {label: 'Jenkins', sub: {ko: '개발 배포 파이프라인', en: 'Development deployment pipeline'}, icon: <SiJenkins/>, tone: 'blue'},
+            {label: 'Docker', sub: {ko: '개발 실행 환경', en: 'Development runtime'}, icon: <SiDocker/>, tone: 'blue'},
+            {label: 'Deploy', sub: {ko: '개발 서버 배포', en: 'Development deployment'}, icon: <SiAmazonec2/>, tone: 'green'},
         ]}
     />
 );
 
-/** 오르다: 로그 수집 · 관측 체계 */
+/* 근거: orda.md §0·§3.3·§5 · server-orda-stamp d39c6501(근거 확인 판) */
 export const ObservabilityDiagram = () => (
     <TierDiagram
-        caption={{ko: 'Logstash 로그 · Prometheus · Grafana 관측 체계', en: 'Observability stack on Logstash logs, Prometheus and Grafana'}}
+        caption={{
+            ko: '2026-10-31 구성 기록 — 임시 증설 WAS의 지표를 별도 서버에서 수집한다. 규칙 평가와 Grafana 표시는 가능하지만 메트릭 알림은 발송하지 않는다',
+            en: 'Configuration recorded on 2026-10-31 — a separate server collects metrics during temporary scale-up. Rules are evaluated and shown in Grafana; metric notifications are not sent',
+        }}
         tiers={[
             {
                 label: 'Collect',
-                caption: {ko: '로그 · 메트릭 수집', en: 'Log & metric collection'},
+                caption: {ko: '임시 증설 중 · 2026-10-31 기록', en: 'Temporary scale-up · recorded 2026-10-31'},
                 tone: 'blue',
                 nodes: [
-                    {label: 'Logstash', sub: {ko: '예외 로그 파일 · 시간 롤링', en: 'Exception log files, hourly rolling'}, icon: <SiElasticstack/>, tone: 'blue'},
-                    {label: 'Micrometer', sub: {ko: 'HTTP · JVM · Hikari 메트릭', en: 'HTTP, JVM and Hikari metrics'}, icon: <FaGaugeHigh/>, tone: 'blue'},
+                    {label: 'WAS', sub: {ko: '4대의 지표 수집', en: 'Metrics from 4 app servers'}, icon: <FaServer/>, tone: 'blue'},
                 ],
             },
             {
                 label: 'Store & Rule',
-                caption: {ko: '시계열 저장 · 임계치 판정', en: 'Time-series storage · threshold rules'},
+                caption: {ko: '별도 서버 · 2026-10-31 구성', en: 'Separate server · configuration on 2026-10-31'},
                 tone: 'amber',
                 nodes: [
-                    {label: 'Prometheus', sub: {ko: '15초 수집 · 규칙 4종', en: '15s scrape, four rules'}, icon: <SiPrometheus/>, tone: 'amber'},
+                    {label: 'Prometheus', sub: {ko: '보관 60일·상한 10GB · 규칙 9종', en: '60-day retention, 10GB cap · 9 rules'}, icon: <SiPrometheus/>, tone: 'amber'},
                 ],
             },
             {
                 label: 'Observe',
-                caption: {ko: '시각화 · 선제 통보', en: 'Visualization · proactive alerting'},
+                caption: {ko: '대시보드 확인 · 메트릭 알림 발송 없음', en: 'Dashboard inspection · no metric notifications'},
                 tone: 'green',
                 nodes: [
-                    {label: 'Grafana', sub: {ko: 'HTTP · JVM · Hikari · 로그', en: 'HTTP, JVM, Hikari and logs'}, icon: <SiGrafana/>, tone: 'green'},
-                    {label: 'Slack', sub: {ko: '예외 로그 채널', en: 'Exception log channel'}, icon: <SiSlack/>, tone: 'green'},
-                    {label: 'On-call', sub: {ko: 'p99 스크립트 · 원인 추적', en: 'p99 script & root cause'}, icon: <FaBell/>, tone: 'green'},
+                    {label: 'Grafana', sub: {ko: '34패널 · 발화 상태 표', en: '34 panels · firing rules table'}, icon: <SiGrafana/>, tone: 'green'},
+                    {label: 'Alertmanager', sub: {ko: '미구축 · 알림 발송 없음', en: 'Not configured · no delivery'}, icon: <FaBell/>, tone: 'neutral'},
                 ],
             },
         ]}
@@ -215,9 +206,13 @@ export const ObservabilityDiagram = () => (
 );
 
 /** 통합통계: 도메인 분리(DDD) 구조 */
+/* 근거: navi.md §0·§1.1·§2 — server-united-navi-stats 4d2c45a · 7b91866 · 00dc6ca · 09646a5 · 2bb439d · 197308d */
 export const DomainContextDiagram = () => (
     <TierDiagram
-        caption={{ko: '헥사고날 계층 위의 AIR · Toyota 모듈', en: 'AIR and Toyota modules on hexagonal layers'}}
+        caption={{
+            ko: '원격 main 코드 기준의 계층·잡·대시보드 — MCP·실행 기록·화면 재작성은 Claude와 공동 구현한 로컬 개발 브랜치, 원격 반영·배포 미확인',
+            en: 'Layers, jobs and dashboards in remote main code — MCP, run history and the UI rewrite were co-developed with Claude on a local development branch; remote integration and deployment are unverified',
+        }}
         tiers={[
             {
                 label: 'System modules',
@@ -238,7 +233,7 @@ export const DomainContextDiagram = () => (
                     },
                     {
                         label: {ko: 'batch · center · mcp', en: 'batch · center · mcp'},
-                        sub: {ko: '러너 · 운영 대시보드 · MCP', en: 'Runner, ops dashboard, MCP'},
+                        sub: {ko: '러너 · 운영 대시보드 / MCP는 개발 브랜치', en: 'Runner, ops dashboard / MCP on development branch'},
                         icon: <FaServer/>,
                         tone: 'blue',
                     },
@@ -246,12 +241,12 @@ export const DomainContextDiagram = () => (
             },
             {
                 label: 'Domain · Application',
-                caption: {ko: '도메인 6개는 포트만 안다', en: 'Six domains that know only their ports'},
+                caption: {ko: '포트와 데이터 접근 구현의 분리', en: 'Ports separated from data access implementations'},
                 tone: 'amber',
                 nodes: [
                     {
-                        label: {ko: '도메인 6', en: '6 domains'},
-                        sub: {ko: 'lifecycle · map · rank · route · search · service', en: 'lifecycle · map · rank · route · search · service'},
+                        label: {ko: '도메인 디렉터리 6', en: '6 domain directories'},
+                        sub: {ko: 'rank는 포트만 — 구현·잡 없음', en: 'rank: ports only — no implementation or jobs'},
                         icon: <FaLayerGroup/>,
                         tone: 'amber',
                     },
@@ -278,11 +273,12 @@ export const DomainContextDiagram = () => (
 );
 
 /** 통합통계: 로그 수집 → 지표 표출 파이프라인 */
+/* 근거: navi.md §0·§1.1·§2 — server-united-navi-stats 00dc6ca */
 export const StatisticsPipelineDiagram = () => (
     <PipelineDiagram
         caption={{
-            ko: '원시 로그 인입부터 경영 지표 표출까지의 데이터 흐름',
-            en: 'Data flow from raw log ingestion to business metric reporting',
+            ko: 'AIR·Toyota 로그 집계·조회 경로 — 원격 main 코드 기준',
+            en: 'AIR and Toyota aggregation and reporting path — implementation on remote main',
         }}
         stages={[
             {
@@ -319,51 +315,51 @@ export const StatisticsPipelineDiagram = () => (
     />
 );
 
-/** 통합통계: 운영·유지보수 대상 서비스 범위 */
+/* 근거: navi.md §1.2·§1.3·§1.4·§2 — air 76fde0b · 9ea9e41 · de5db1f; server-routelib2 298e661; server-toyota-hbnavi 60d1494 · fe7ce92 · 7cfbc62 */
 export const OperationScopeDiagram = () => (
     <TierDiagram
-        caption={{ko: '운영 · 유지보수 전담 서비스 범위', en: 'Services under my direct operations ownership'}}
+        caption={{ko: 'AIR·Toyota 서버 유지보수 참여 — 배포·릴리즈 담당 범위 미확인', en: 'Maintenance contributions to AIR and Toyota — deployment and release responsibilities are unverified'}}
         tiers={[
             {
                 label: 'Service',
-                caption: {ko: '운영 대상 내비게이션 서비스', en: 'Navigation services in operation'},
+                caption: {ko: '유지보수에 참여한 서비스', en: 'Services I helped maintain'},
                 tone: 'blue',
                 nodes: [
                     {
                         label: {ko: '아이나비 에어', en: 'INAVI AIR'},
-                        sub: {ko: '커넥티드 내비게이션', en: 'Connected navigation'},
+                        sub: {ko: '탐색 규격 · 로그 API', en: 'Routing protocols · log APIs'},
                         icon: <FaMobileScreenButton/>,
                         tone: 'blue',
                     },
                     {
-                        label: {ko: '토요타 하이브리드', en: 'Toyota hybrid'},
-                        sub: {ko: '차량 임베디드 연동', en: 'Embedded in-vehicle integration'},
+                        label: 'Toyota',
+                        sub: {ko: '로그 적재 · 헬스체크', en: 'Log loading · health checks'},
                         icon: <FaCube/>,
                         tone: 'blue',
                     },
                 ],
             },
             {
-                label: 'Ownership',
-                caption: {ko: '전담 운영 범위', en: 'Scope I own'},
+                label: 'Contribution',
+                caption: {ko: '확인된 유지보수 기여', en: 'Documented maintenance contributions'},
                 tone: 'violet',
                 nodes: [
                     {
-                        label: {ko: '서버 운영', en: 'Server operations'},
-                        sub: {ko: '배포 · 릴리즈 관리', en: 'Deployment & release management'},
+                        label: {ko: '규격 연동', en: 'Protocol integration'},
+                        sub: {ko: '탐색 · 로그 API', en: 'Routing · log APIs'},
                         icon: <SiSpringboot/>,
                         tone: 'violet',
                     },
                     {
-                        label: {ko: '장애 대응', en: 'Incident response'},
-                        sub: {ko: '원인 추적 · 핫픽스', en: 'Root cause analysis & hotfixes'},
+                        label: {ko: '오류 수정', en: 'Bug fixes'},
+                        sub: {ko: '패킷 플래그 · 길찾기', en: 'Packet flags · routing'},
                         icon: <FaShieldHalved/>,
                         tone: 'violet',
                     },
                     {
-                        label: {ko: '기능 유지보수', en: 'Feature maintenance'},
-                        sub: {ko: '레거시 개선 · 확장', en: 'Legacy improvement & extension'},
-                        icon: <SiKotlin/>,
+                        label: {ko: '헬스체크 개선', en: 'Health checks'},
+                        sub: {ko: '동료와 함께 개선', en: 'Improved with a colleague'},
+                        icon: <FaShieldHalved/>,
                         tone: 'violet',
                     },
                 ],
@@ -372,72 +368,31 @@ export const OperationScopeDiagram = () => (
     />
 );
 
-/** 스마트도서관: 기기 ↔ 중앙 서버 ↔ 채널 구조 */
+/* 근거: older.md §1-2·§1-3·§1-4 · S3 slide 9 */
 export const SmartLibraryTopologyDiagram = () => (
-    <TierDiagram
+    <PipelineDiagram
         caption={{
-            ko: '무인 기기 · 중앙 서버 · 서비스 채널 연결 구조',
-            en: 'How kiosks, the central server and service channels connect',
+            ko: '검색페이지 고도화 — 미들웨어 제거 후의 조회 경로. 당시 포트폴리오 기록 기준이며 소스 코드 재검증은 하지 못했다',
+            en: 'Search-page upgrade — query path after middleware removal, based on the portfolio from that period. The source code has not been reverified',
         }}
-        tiers={[
+        stages={[
             {
-                label: 'Device',
-                caption: {ko: '현장 무인 대출 · 반납 기기', en: 'On-site self-service kiosks'},
+                label: {ko: '검색페이지', en: 'Search page'},
+                sub: {ko: '여러 기기의 도서 목록 조회', en: 'Queries catalogs across kiosks'},
+                icon: <FaDesktop/>,
                 tone: 'blue',
-                nodes: [
-                    {
-                        label: {ko: '무인 기기', en: 'Kiosk'},
-                        sub: {ko: '지하철역 등 물리 분산 설치', en: 'Distributed across subway stations'},
-                        icon: <FaBook/>,
-                        tone: 'blue',
-                    },
-                    {
-                        label: {ko: '로컬 DB', en: 'Local DB'},
-                        sub: {ko: '기기별 대출 이력 보관', en: 'Per-device loan history'},
-                        icon: <FaDatabase/>,
-                        tone: 'blue',
-                    },
-                ],
             },
             {
-                label: 'Central',
-                caption: {ko: '중앙 서버 · 외부 연계', en: 'Central server & external integrations'},
+                label: 'RoutingDataSource',
+                sub: {ko: '실행 중 조회할 DB 선택', en: 'Selects the database at runtime'},
+                icon: <FaLayerGroup/>,
                 tone: 'violet',
-                nodes: [
-                    {
-                        label: {ko: '동기화 API', en: 'Sync API'},
-                        sub: {ko: 'HTTPS 이벤트 수신', en: 'Receives events over HTTPS'},
-                        icon: <FaServer/>,
-                        tone: 'violet',
-                    },
-                    {
-                        label: {ko: '라우팅 계층', en: 'Routing layer'},
-                        sub: {ko: '다중 기기 DB 동적 조회', en: 'Dynamic multi-device DB queries'},
-                        icon: <FaLayerGroup/>,
-                        tone: 'violet',
-                    },
-                    {
-                        label: {ko: '외부 도서 API', en: 'External book APIs'},
-                        sub: {ko: '카카오 · 인터파크 · 정보나루', en: 'Kakao · Interpark · Data4Library'},
-                        icon: <FaCube/>,
-                        tone: 'violet',
-                    },
-                ],
             },
             {
-                label: 'Channel',
-                caption: {ko: '이용자 · 운영자 접점', en: 'User & operator touchpoints'},
+                label: {ko: '기기 DB', en: 'Kiosk databases'},
+                sub: {ko: '미들웨어 없이 직접 연결', en: 'Direct access without middleware'},
+                icon: <FaDatabase/>,
                 tone: 'green',
-                nodes: [
-                    {
-                        label: {ko: '검색 웹앱', en: 'Search web app'},
-                        sub: {ko: '통합 도서 검색', en: 'Unified book search'},
-                        icon: <FaDesktop/>,
-                        tone: 'green',
-                    },
-                    {label: 'Android', sub: {ko: 'Play Store 배포', en: 'Play Store release'}, icon: <SiAndroid/>, tone: 'green'},
-                    {label: 'iOS', sub: {ko: 'App Store 배포', en: 'App Store release'}, icon: <SiApple/>, tone: 'green'},
-                ],
             },
         ]}
     />

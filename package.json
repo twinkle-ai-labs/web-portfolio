@@ -45,7 +45,8 @@
     "predeploy": "npm run build",
     "build": "webpack --mode=production",
     "start": "webpack serve --mode=development --open --hot --progress",
-    "deploy": "gh-pages -d dist --cname "
+    "deploy": "gh-pages -d dist --cname ",
+    "check:copy": "node scripts/check-copy.mjs"
   },
   "eslintConfig": {
     "extends": [
