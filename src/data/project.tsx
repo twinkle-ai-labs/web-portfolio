@@ -996,8 +996,12 @@ const projects: IProject[] = [
                 en: 'Designed the unified statistics server in Kotlin: hexagonal layers (domain, application, infrastructure, presentation) with AIR and Toyota modules over six domains',
             },
             {
-                ko: 'BigQuery 35 테이블 → @Scheduled 잡 22개 → MySQL 집계 22 테이블 → Grafana 대시보드 4개 + 운영 대시보드 + MCP 서버(도구 6)',
-                en: '35 BigQuery tables → 22 @Scheduled jobs → 22 MySQL aggregate tables → 4 Grafana dashboards, an ops dashboard and an MCP server with 6 tools',
+                ko: '원격 main의 집계 경로 — BigQuery 35 테이블 → @Scheduled 잡 22개 → MySQL 집계 22 테이블 → Grafana 대시보드 4개·운영 대시보드',
+                en: 'Aggregation code on remote main: 35 BigQuery tables → 22 @Scheduled jobs → 22 MySQL aggregate tables → 4 Grafana dashboards and an ops dashboard',
+            },
+            {
+                ko: 'MCP 도구 6개·배치 실행 기록·운영 화면 재작성은 Claude와 공동 구현 — 아직 로컬 개발 브랜치, 원격 반영·배포 미확인',
+                en: 'Co-developed 6 MCP tools, batch run history and an ops UI rewrite with Claude — still on a local development branch; remote integration and deployment are unverified',
             },
         ],
         story: {
@@ -1010,14 +1014,15 @@ const projects: IProject[] = [
                 en: 'A new Kotlin statistics server: AIR and Toyota modules on hexagonal layers, 35 BigQuery tables → 22 @Scheduled jobs → MySQL → 4 Grafana boards.',
             },
             result: {
-                ko: '수집기 일곱을 서버 하나로. 늦은 로그는 월간 재적재로, 날짜 없는 행은 경보로. 내비 서버 운영은 그 옆에서 계속.',
-                en: 'Seven collectors became one server. Late logs are caught by monthly reloads, dateless rows by an alert. Navigation server ops continued alongside.',
+                ko: '늦은 로그를 반영하는 월간 재적재를 구현했다. 실행 기록·MCP·날짜 없는 파티션 경보는 Claude와 공동 구현한 로컬 개발 브랜치에 있다 — 원격 반영·배포는 확인하지 않았다.',
+                en: 'Implemented monthly reloads to include late logs. Run history, MCP and alerts for undated partitions were co-developed with Claude and remain on a local development branch; remote integration and deployment are unverified.',
             },
         },
         stacks: ['Kotlin', 'Spring Boot', 'BigQuery', 'MySQL', 'Grafana', 'GCP'],
         icon: <FaChartLine/>,
         chapters: [
             {
+                /* 근거: navi.md §0·§1.1·§2 — server-united-navi-stats 00dc6ca · e518800 · 09646a5 · 2bb439d · 197308d · efcf999 · 81bc0d9 */
                 id: 'overview',
                 label: {ko: '개요', en: 'Overview'},
                 title: {ko: '운영 전담과 신규 개발의 병행', en: 'Running operations while building something new'},
@@ -1069,8 +1074,8 @@ const projects: IProject[] = [
                                         en: 'Unified logs arriving from several services into a single analytics base'
                                     },
                                     {
-                                        ko: '원시 로그부터 경영 지표 표출까지 전 구간 직접 구현',
-                                        en: 'Implemented every stage from raw logs to business metric reporting'
+                                        ko: '로그 적재·집계·지표 조회를 설계·개발. 2026-09 후속 구현은 Claude와 공동 작업',
+                                        en: 'Designed and developed log loading, aggregation and metric reporting; the September 2026 follow-up work was co-developed with Claude'
                                     },
                                 ],
                             },
@@ -1078,6 +1083,14 @@ const projects: IProject[] = [
                     },
                 ],
                 aside: [
+                    {
+                        kind: 'note',
+                        title: {ko: '후속 구현 — 아직 개발 브랜치', en: 'Follow-up work — still on a development branch'},
+                        desc: {
+                            ko: '2026-11-08 근거 확인 기준, 운영 화면 재작성·배치 실행 기록·MCP·날짜 없는 파티션 경보·동기화 순서 변경·Testcontainers 테스트 추가는 로컬 develop에서만 확인했습니다. 해당 후속 커밋에는 모두 Claude 공동저자 표기가 있습니다. 원격 반영·배포와 테스트 실행 결과는 확인하지 않았습니다.',
+                            en: 'As of the 2026-11-08 evidence review, the ops UI rewrite, run history, MCP, undated-partition alerts, sync ordering change and added Testcontainers tests were found only on local develop. Every follow-up commit credits Claude as co-author. Remote integration, deployment and test execution results are unverified.',
+                        },
+                    },
                     {
                         kind: 'note',
                         title: {ko: '해결해야 했던 문제', en: 'The problem I had to solve'},
@@ -1089,6 +1102,7 @@ const projects: IProject[] = [
                 ],
             },
             {
+                /* 근거: navi.md §0·§1.1·§2 — server-united-navi-stats 00dc6ca · e518800 · 09646a5 · 2bb439d · 197308d */
                 id: 'domain',
                 label: {ko: '구조', en: 'Structure'},
                 title: {ko: '헥사고날 계층과 시스템 모듈', en: 'Hexagonal layers and system modules'},
@@ -1134,8 +1148,12 @@ const projects: IProject[] = [
                                         en: 'BigQuery is read in six-month windows and MySQL written in 500-row chunks; a failed chunk does not stop the next',
                                     },
                                     {
-                                        ko: '전체 동기화는 범위 검증 뒤에야 TRUNCATE 한다 — 조회가 실패해도 테이블이 빈 채로 남지 않게. 실행 결과는 batch_run 에 남긴다',
-                                        en: 'A full sync TRUNCATEs only after the range is validated, so a failed read never leaves an empty table. Every run is recorded in batch_run',
+                                        ko: '개발 브랜치에서 범위 조회·검증을 TRUNCATE 앞으로 옮겼다. 범위 조회 실패 시 기존 데이터를 보존하지만, 비운 뒤 집계 조회가 실패하면 여전히 빈 테이블이 될 수 있다 — 원격 반영·배포 미확인',
+                                        en: 'On the development branch, range lookup and validation now precede TRUNCATE. A failed range lookup preserves existing data, but a failed aggregate read after TRUNCATE can still leave an empty table — remote integration and deployment are unverified',
+                                    },
+                                    {
+                                        ko: '배치 실행 기록(batch_run)은 개발 브랜치에 추가했다 — 원격 반영·배포 미확인',
+                                        en: 'Batch run history (batch_run) was added on the development branch — remote integration and deployment are unverified',
                                     },
                                 ],
                             },
@@ -1147,8 +1165,12 @@ const projects: IProject[] = [
                                         en: 'Each system has its own BigQuery client and Readers (separate service accounts); persistence is JPA. Daily tables key on the date, so a reload is a merge',
                                     },
                                     {
-                                        ko: 'Thymeleaf 운영 대시보드(Caffeine 1시간 캐시)와 Spring AI MCP 서버 — 토큰 해시로 인증하는 도구 6개(목록 · 조회 · 요약 · 동기화 상태 · 동기화 실행)',
-                                        en: 'A Thymeleaf ops dashboard (1-hour Caffeine cache) and a Spring AI MCP server with six token-authenticated tools (list, read, summary, sync status, run sync)',
+                                        ko: 'Thymeleaf 운영 대시보드와 Caffeine 1시간 캐시는 원격 main에도 있다. 화면 재작성은 개발 브랜치에만 있다 — 원격 반영·배포 미확인',
+                                        en: 'The Thymeleaf ops dashboard and its one-hour Caffeine cache are also on remote main. The UI rewrite is only on the development branch — remote integration and deployment are unverified',
+                                    },
+                                    {
+                                        ko: 'Spring AI MCP 도구 6개는 개발 브랜치에 구현 — 토큰 해시 인증, 현재 사용자 확인(whoami)·목록·조회·요약·동기화 상태·동기화 실행. 원격 반영·배포 미확인',
+                                        en: 'Six Spring AI MCP tools were implemented on the development branch with token-hash authentication: identity (whoami), list, read, summary, sync status and run sync. Remote integration and deployment are unverified',
                                     },
                                 ],
                             },
@@ -1165,6 +1187,7 @@ const projects: IProject[] = [
                 ],
             },
             {
+                /* 근거: navi.md §0·§1.1·§1.3·§2 — server-united-navi-stats 00dc6ca · 09646a5 · 2bb439d · 197308d · efcf999; server-toyota-hbnavi 60d1494 */
                 id: 'pipeline',
                 label: {ko: '파이프라인', en: 'Pipeline'},
                 title: {ko: '로그 수집부터 지표 표출까지', en: 'From log collection to metric reporting'},
@@ -1200,15 +1223,15 @@ const projects: IProject[] = [
                             {
                                 title: {ko: '2. 파티션 범위 — INFORMATION_SCHEMA', en: '2. Partition range — INFORMATION_SCHEMA'},
                                 desc: {
-                                    ko: 'INFORMATION_SCHEMA.PARTITIONS 에서 min/max 날짜를 읽어 동기화 범위를 정하고, 모든 쿼리는 log_dt BETWEEN 으로 파티션만 훑습니다. 날짜 없이 쌓인 __NULL__ 파티션이 범위를 무너뜨린 적이 있어 그 행은 경보로 잡습니다.',
-                                    en: 'The sync window comes from min/max dates in INFORMATION_SCHEMA.PARTITIONS, and every query scans only partitions via log_dt BETWEEN. A __NULL__ partition once broke the window, so rows without a date now raise an alert.',
+                                    ko: 'INFORMATION_SCHEMA.PARTITIONS의 min/max 날짜로 동기화 범위를 정하고, log_dt BETWEEN으로 파티션만 읽습니다. 날짜 없는 __NULL__ 파티션이 범위를 무너뜨리는 문제의 수정·경보는 개발 브랜치에 구현했습니다 — 원격 반영·배포 미확인.',
+                                    en: 'The sync window uses min/max dates from INFORMATION_SCHEMA.PARTITIONS, with log_dt BETWEEN limiting reads to partitions. The fix and alert for __NULL__ partitions disrupting that window are implemented on the development branch — remote integration and deployment are unverified.',
                                 },
                             },
                             {
                                 title: {ko: '3. @Scheduled 잡 22개', en: '3. 22 @Scheduled jobs'},
                                 desc: {
-                                    ko: 'AIR 일간 9개(06:10) · Toyota 일간 9개(06:30) · 월간 4개(07:00). 월간 잡은 매일 그 달 전체를 다시 적재해 늦게 온 로그를 반영합니다. 실행 결과는 batch_run 에.',
-                                    en: 'Nine AIR daily jobs (06:10), nine Toyota daily jobs (06:30), four monthly jobs (07:00). Monthly jobs reload the whole month every day so late logs are counted. Runs are logged to batch_run.',
+                                    ko: 'AIR 일간 9개(06:10) · Toyota 일간 9개(06:30) · 월간 4개(07:00). 월간 잡은 매일 그 달 전체를 다시 적재해 늦게 온 로그를 반영합니다. 배치 실행 기록은 개발 브랜치의 추가 구현입니다 — 원격 반영·배포 미확인.',
+                                    en: 'Nine AIR daily jobs (06:10), nine Toyota daily jobs (06:30), four monthly jobs (07:00). Monthly jobs reload the whole month daily to include late logs. Batch run history is an addition on the development branch — remote integration and deployment are unverified.',
                                 },
                             },
                             {
@@ -1219,10 +1242,10 @@ const projects: IProject[] = [
                                 },
                             },
                             {
-                                title: {ko: '5. Grafana 4 · 운영 대시보드 · MCP', en: '5. Four Grafana boards, an ops dashboard and MCP'},
+                                title: {ko: '5. 지표 조회 — MCP는 개발 브랜치', en: '5. Metric reporting — MCP is on the development branch'},
                                 desc: {
-                                    ko: 'AIR·Toyota 일간·월간 대시보드 넷이 MySQL 을 직접 봅니다. 자체 운영 대시보드는 1시간 캐시, MCP 서버는 토큰 인증 도구 6개로 동기화 상태를 묻고 실행합니다.',
-                                    en: 'Four AIR and Toyota daily and monthly boards read MySQL directly. The ops dashboard caches for an hour, and the MCP server exposes six token-authenticated tools to query sync status and trigger runs.',
+                                    ko: '원격 main에는 MySQL을 읽는 AIR·Toyota 일간·월간 Grafana 대시보드 4개와 1시간 캐시의 운영 대시보드가 있습니다. 운영 화면 재작성과 MCP 도구 6개는 Claude와 공동 구현한 개발 브랜치에 있습니다 — 원격 반영·배포 미확인.',
+                                    en: 'Remote main has four AIR and Toyota daily and monthly Grafana dashboards reading MySQL, plus an ops dashboard with a one-hour cache. The ops UI rewrite and six MCP tools were co-developed with Claude on the development branch — remote integration and deployment are unverified.',
                                 },
                             },
                         ],
@@ -1274,6 +1297,7 @@ const projects: IProject[] = [
                 ],
             },
             {
+                /* 근거: navi.md §2·§5 — server-united-navi-stats 00dc6ca · e518800 */
                 id: 'result',
                 label: {ko: '성과', en: 'Outcome'},
                 title: {ko: '운영 관점에서의 변화', en: 'What changed operationally'},
@@ -1312,8 +1336,8 @@ const projects: IProject[] = [
                                 text: {ko: '남은 것', en: 'What remains'},
                                 children: [
                                     {
-                                        ko: 'BigQuery 예외를 삼켜 «성공 0행»으로 보이는 자리와 전체 동기화 실패 시 빈 테이블 — 알고 있고 아직 안 고쳤다',
-                                        en: 'A swallowed BigQuery exception that reads as "0 rows, success", and an empty table if a full sync fails — known, not yet fixed'
+                                        ko: 'BigQuery 조회 예외가 빈 결과로 바뀌어 «성공 0행»으로 보일 수 있다. 개발 브랜치의 순서 변경은 범위 조회 실패 때 데이터를 보존하는 데 그친다 — TRUNCATE 뒤 집계 조회가 실패하면 빈 테이블이 될 수 있고, 이 한계는 아직 고치지 않았다',
+                                        en: 'A BigQuery read exception can become an empty result and appear as "0 rows, success". The development-branch ordering change preserves data when range lookup fails; an aggregate read failure after TRUNCATE can still leave an empty table. This remains unresolved'
                                     },
                                 ],
                             },

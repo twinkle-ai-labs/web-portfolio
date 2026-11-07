@@ -215,9 +215,13 @@ export const ObservabilityDiagram = () => (
 );
 
 /** 통합통계: 도메인 분리(DDD) 구조 */
+/* 근거: navi.md §0·§1.1·§2 — server-united-navi-stats 00dc6ca · 09646a5 · 2bb439d · 197308d */
 export const DomainContextDiagram = () => (
     <TierDiagram
-        caption={{ko: '헥사고날 계층 위의 AIR · Toyota 모듈', en: 'AIR and Toyota modules on hexagonal layers'}}
+        caption={{
+            ko: '헥사고날 계층 위의 AIR · Toyota 모듈 — MCP·실행 기록·화면 재작성은 Claude와 공동 구현한 로컬 개발 브랜치, 원격 반영·배포 미확인',
+            en: 'AIR and Toyota modules on hexagonal layers — MCP, run history and the UI rewrite were co-developed with Claude on a local development branch; remote integration and deployment are unverified',
+        }}
         tiers={[
             {
                 label: 'System modules',
@@ -238,7 +242,7 @@ export const DomainContextDiagram = () => (
                     },
                     {
                         label: {ko: 'batch · center · mcp', en: 'batch · center · mcp'},
-                        sub: {ko: '러너 · 운영 대시보드 · MCP', en: 'Runner, ops dashboard, MCP'},
+                        sub: {ko: '러너 · 운영 대시보드 / MCP는 개발 브랜치', en: 'Runner, ops dashboard / MCP on development branch'},
                         icon: <FaServer/>,
                         tone: 'blue',
                     },
