@@ -31,7 +31,6 @@ import {LocalizedText} from "@Utils/i18n";
 import SmartLibraryDeviceImg from '@Images/smart_library.png';
 import SmartLibraryAppImg from '@Images/smart_library_app.png';
 import SmartLibrarySearchImg from '@Images/smart_library_search.png';
-import SmartLibraryArchitectureImg from '@Images/smart_library_architecture.png';
 import SmartLibrarySearchBeforeImg from '@Images/smart_library_search_before.png';
 import SmartLibrarySearchAfterImg from '@Images/smart_library_search_after.png';
 import SmartLibraryArtilleryBeforeImg from '@Images/smart_library_search_artillery_before.png';
@@ -1328,12 +1327,12 @@ const projects: IProject[] = [
     },
     {
         id: 'smart-library',
-        title: {ko: '스마트도서관 시스템 고도화', en: 'Smart Library system modernization'},
+        title: {ko: '스마트도서관 검색·앱 고도화', en: 'Smart Library search and app upgrades'},
         period: {ko: '2021.01 - 2022.06', en: '2021.01 - 2022.06'},
         role: {ko: 'Full-Stack Engineer', en: 'Full-Stack Engineer'},
         summary: {
-            ko: '무인 도서관 기기 · 서버 · 앱을 한 플랫폼으로 묶고 검색 병목을 걷어낸 고도화.',
-            en: 'Modernization that tied kiosks, server and app into one platform and removed the search bottleneck.',
+            ko: '검색페이지와 모바일 앱 고도화를 담당 — 검색 미들웨어를 걷어 유지보수 프로그램을 3개에서 1개로 줄였습니다.',
+            en: 'Upgraded the search page and mobile app — removing the search middleware reduced the programs to maintain from three to one.',
         },
         metrics: [
             {value: '3 → 1', label: {ko: '검색 유지보수 프로그램', en: 'Search programs to maintain'}},
@@ -1349,33 +1348,33 @@ const projects: IProject[] = [
         ],
         impact: [
             {
-                ko: '무인 대출·반납 기기와 중앙 서버를 연결하는 스마트도서관 운영 플랫폼 고도화',
-                en: 'Modernized the operating platform linking self-service kiosks to the central server',
+                ko: '검색페이지 고도화를 1인 과제로 담당 — 여러 기기의 도서 목록을 한 화면에서 조회',
+                en: 'Sole developer for the search-page upgrade — queried book catalogs across kiosks from one screen',
             },
             {
-                ko: '도서 검색, 실시간 동기화, 외부 도서 API 연계를 하나의 서비스 흐름으로 통합',
-                en: 'Unified book search, real-time sync and external book APIs into a single service flow',
+                ko: '구조·종속성·보안성을 검토한 뒤 기기 DB 직접 조회로 전환 — 검색 유지보수 프로그램 3 → 1',
+                en: 'Reviewed the architecture, dependencies and security before switching to direct kiosk DB access — search programs to maintain: 3 → 1',
             },
             {
-                ko: '관리자 운영 도구와 모바일 하이브리드 앱을 개선해 현장 운영성과 사용자 접근성 강화',
-                en: 'Improved admin tooling and the hybrid mobile app to strengthen field operations and user access',
+                ko: '모바일 앱 고도화는 별도 1인 과제로 담당 — 관리자페이지와 도서 관련 API도 개발',
+                en: 'Handled the mobile app upgrade as a separate sole-developer task; also developed the admin page and book-related APIs',
             },
         ],
         story: {
             problem: {
-                ko: '소켓 미들웨어 뒤에서 검색 지연이 발생했다. 연결 유실과 스레드 락이 반복됐고 스택은 Node · Angular · Go 로 갈라져 있었다.',
-                en: 'Search was slow behind a socket middleware that kept dropping connections and locking threads; the stack was split across Node, Angular and Go.',
+                ko: '여러 기기의 도서 목록을 한 화면에서 조회해야 했다. 소켓 미들웨어를 거치는 검색에서 실패와 지연이 발생했다.',
+                en: 'The search page needed to query catalogs across kiosks. Requests through the socket middleware suffered failures and delays.',
             },
             action: {
-                ko: 'Spring RoutingDataSource 로 기기 DB 에 직접 붙여 미들웨어를 걷고, 스택을 Java/Spring 하나로 모으고, 하이브리드 앱을 두 스토어에 출시.',
-                en: 'Routed straight to kiosk databases with Spring RoutingDataSource and removed the middleware, unified the stack on Java/Spring, shipped the hybrid app to both stores.',
+                ko: '구조·종속성·보안성을 검토한 뒤 미들웨어를 걷고 기기 DB에 직접 연결했다. 앱은 별도 과제로 고도화했다.',
+                en: 'After reviewing the architecture, dependencies and security, I removed the middleware and connected directly to kiosk databases. The app upgrade was a separate task.',
             },
             result: {
                 ko: '검색 유지보수 프로그램 3 → 1, 조회 단계 4 → 2. Artillery 기록은 부하 조건이 달라 동일 부하의 성능 개선율은 검증하지 않았다.',
                 en: 'Search programs to maintain: 3 → 1; browsing steps: 4 → 2. The Artillery runs used different loads, so no performance gain at matched load has been verified.',
             },
         },
-        stacks: ['Java', 'Spring', 'MyBatis / JPA', 'MS-SQL', 'Android · iOS'],
+        stacks: ['Java', 'Spring MVC', 'MyBatis', 'PostgreSQL · MS-SQL', 'Kotlin · Swift'],
         icon: <FaMobileScreenButton/>,
         thumbnail: {
             src: SmartLibraryDeviceImg,
@@ -1383,55 +1382,56 @@ const projects: IProject[] = [
             frame: 'plain',
         },
         chapters: [
+            /* 근거: older.md §1-1·§1-2·§1-3·§1-4 · S3 slide 6–9 */
             {
                 id: 'overview',
                 label: {ko: '개요', en: 'Overview'},
-                title: {ko: '흩어진 시스템을 하나의 플랫폼으로', en: 'Turning scattered systems into one platform'},
+                title: {ko: '검색페이지와 앱 — 과제별로 맡은 일', en: 'My work on the search page and app'},
                 icon: <FaRocket/>,
                 lead: {
-                    ko: '기기·서버·관리자 도구·모바일 앱이 따로 놀던 구조를 하나의 운영 흐름으로 묶었습니다.',
-                    en: 'Kiosks, server, admin tools and the mobile app had been running apart; I tied them into one operating flow.',
+                    ko: '검색페이지와 모바일 앱 고도화를 각각 1인 과제로 맡았습니다. 관리자페이지와 도서 관련 부가 애플리케이션도 개발했습니다.',
+                    en: 'I was the sole developer for the search-page upgrade and, separately, the mobile app upgrade. I also developed the admin page and supporting book applications.',
                 },
                 blocks: [
                     {
                         kind: 'bullets',
                         items: [
                             {
-                                text: {ko: '플랫폼 통합', en: 'Platform unification'},
+                                text: {ko: '검색페이지 — 조회 경로 단순화', en: 'Search page — simplifying the query path'},
                                 children: [
                                     {
-                                        ko: '무인 대출·반납 기기와 중앙 서버를 표준 연동 규격으로 연결',
-                                        en: 'Connected kiosks to the central server through a standard integration spec'
+                                        ko: '미들웨어 제거 가능성을 구조·종속성·보안성 관점에서 검토',
+                                        en: 'Reviewed the architecture, dependencies and security to assess whether the middleware could be removed'
                                     },
                                     {
-                                        ko: '관리자 프로그램에서 현장 상태를 일괄 확인 가능하도록 개선',
-                                        en: 'Made field status visible in one place from the admin program'
+                                        ko: '기기 DB 직접 조회로 전환해 검색 유지보수 프로그램을 3개에서 1개로 축소',
+                                        en: 'Switched to direct kiosk DB queries, reducing the search programs to maintain from three to one'
                                     },
                                 ],
                             },
                             {
-                                text: {ko: '레거시 스택 정리', en: 'Cleaning up the legacy stack'},
+                                text: {ko: '모바일 앱 — 유지보수할 기술 구성 정리', en: 'Mobile app — updating the stack for maintenance'},
                                 children: [
                                     {
-                                        ko: 'Node.js, Angular, Go 등 파편화된 스택을 Java/Spring 기반으로 통합',
-                                        en: 'Consolidated a fragmented Node.js/Angular/Go stack onto Java/Spring'
+                                        ko: '기존 개발자 퇴사로 유지보수가 어려워져 주로 쓰던 기술로 전환',
+                                        en: 'After the previous developer left, moved the app to a familiar stack to support ongoing maintenance'
                                     },
                                     {
-                                        ko: '기술 스택 단일화로 인수인계와 유지보수 난이도 완화',
-                                        en: 'A single stack made handover and maintenance markedly easier'
+                                        ko: 'Java·Spring MVC 기반 웹앱과 Kotlin·Swift 네이티브 영역을 다루고 두 스토어에 배포',
+                                        en: 'Worked on the Java/Spring MVC web app and Kotlin/Swift native components, and deployed to both app stores'
                                     },
                                 ],
                             },
                             {
-                                text: {ko: '이용자 접점 강화', en: 'Strengthening user touchpoints'},
+                                text: {ko: '부가 애플리케이션 개발', en: 'Supporting applications'},
                                 children: [
                                     {
-                                        ko: '자체 하이브리드 앱을 Play Store · App Store에 정식 출시',
-                                        en: 'Released our own hybrid app on the Play Store and App Store'
+                                        ko: '관리자페이지·스케줄러 API·도서 상세정보 배치와 API 개발',
+                                        en: 'Developed the admin page, scheduler API, and book-detail batch processing and API'
                                     },
                                     {
-                                        ko: '외부 도서 API를 연계해 검색 결과의 정보량 확대',
-                                        en: 'Enriched search results by integrating external book APIs'
+                                        ko: '타사 연계용 도서 검색 API와 납품용 검색페이지 개발',
+                                        en: 'Developed a book-search API for third-party integration and a search page for customer installations'
                                     },
                                 ],
                             },
@@ -1456,14 +1456,15 @@ const projects: IProject[] = [
                     },
                 ],
             },
+            /* 근거: older.md §1-1·§1-2·§1-3·§4 · S1 · S3 slide 7·9 */
             {
                 id: 'platform',
-                label: {ko: '시스템 구조', en: 'Architecture'},
-                title: {ko: '전체 시스템 및 데이터 동기화 흐름', en: 'System structure and data synchronization flow'},
+                label: {ko: '조회 구조', en: 'Query path'},
+                title: {ko: '검색페이지에서 기기 DB까지', en: 'From the search page to kiosk databases'},
                 icon: <FaLayerGroup/>,
                 lead: {
-                    ko: '물리적으로 분산된 기기의 데이터가 중앙을 거쳐 이용자 화면까지 도달하는 경로입니다.',
-                    en: 'How data from physically distributed kiosks travels through the center to the user screen.',
+                    ko: '하나의 검색페이지가 여러 기기의 DB를 조회하도록 연결했습니다. 아래 도식은 검색페이지 고도화에서 바꾼 조회 경로입니다.',
+                    en: 'I connected one search page to multiple kiosk databases. The diagram shows the query path introduced in the search-page upgrade.',
                 },
                 blocks: [
                     {
@@ -1471,56 +1472,32 @@ const projects: IProject[] = [
                         media: {
                             node: <SmartLibraryTopologyDiagram/>,
                             alt: {
-                                ko: '무인 기기, 중앙 서버, 서비스 채널 연결 구조 다이어그램',
-                                en: 'Diagram connecting kiosks, the central server and service channels',
+                                ko: '검색페이지에서 RoutingDataSource를 거쳐 기기 DB로 직접 연결하는 도식',
+                                en: 'Search page connecting directly to kiosk databases through RoutingDataSource',
                             },
                             frame: 'plain',
                             size: 'full',
                         },
                     },
                     {
-                        kind: 'flow',
-                        label: {ko: '실시간 데이터 동기화 플로우', en: 'Real-time synchronization flow'},
-                        steps: [
+                        kind: 'bullets',
+                        items: [
                             {
-                                title: {ko: '1. [로컬 기기] 대출 · 반납 발생', en: '1. [Kiosk] A loan or return happens'},
-                                desc: {
-                                    ko: '지하철역 등에 설치된 물리 기기에서 대출·반납이 발생하면 기기 로컬 DB를 즉시 갱신하고 보관합니다.',
-                                    en: 'When a loan or return occurs at a kiosk in a subway station, the local DB updates and stores it immediately.',
-                                },
+                                text: {ko: '검색페이지의 기술 구성', en: 'Search-page stack'},
+                                children: [{ko: 'Spring MVC·MyBatis·PostgreSQL — RoutingDataSource로 실행 중 조회할 DB 선택', en: 'Spring MVC, MyBatis and PostgreSQL — RoutingDataSource selects the database at runtime'}],
                             },
                             {
-                                title: {ko: '2. [스케줄러] 중앙 서버 동기화', en: '2. [Scheduler] Sync to the central server'},
-                                desc: {
-                                    ko: '기기 내 동기화 데몬이 수집한 이벤트를 중앙 API 수신기로 HTTPS 통신을 통해 전송합니다.',
-                                    en: 'A sync daemon on the device sends collected events to the central API receiver over HTTPS.',
-                                },
-                            },
-                            {
-                                title: {ko: '3. [외부 API] 도서 메타 수집', en: '3. [External APIs] Gathering book metadata'},
-                                desc: {
-                                    ko: '중앙 서버가 카카오·인터파크·도서관정보나루 등 외부 검색 API를 제어해 도서 정보를 가공·수렴합니다.',
-                                    en: 'The central server calls external search APIs such as Kakao, Interpark and Data4Library to enrich book data.',
-                                },
-                            },
-                            {
-                                title: {ko: '4. [웹 · 앱] 실시간 표출', en: '4. [Web & app] Real-time display'},
-                                desc: {
-                                    ko: '모바일 하이브리드 앱, 백오피스, 도서 검색 페이지에 실시간 도서 정보를 제공합니다.',
-                                    en: 'Live book information reaches the hybrid app, the back office and the book search page.',
-                                },
+                                text: {ko: '별도 앱 과제의 기술 구성', en: 'Stack for the separate app upgrade'},
+                                children: [{ko: 'Java·Spring MVC·JSP·MyBatis·MS-SQL, Android는 Kotlin·iOS는 Swift', en: 'Java, Spring MVC, JSP, MyBatis and MS-SQL, with Kotlin for Android and Swift for iOS'}],
                             },
                         ],
                     },
-                ],
-                aside: [
                     {
-                        kind: 'media',
-                        media: {
-                            src: SmartLibraryArchitectureImg,
-                            alt: {ko: '스마트도서관 전체 플랫폼 시스템 아키텍처', en: 'Smart Library full platform system architecture'},
-                            caption: {ko: '실제 플랫폼 아키텍처 산출물', en: 'The actual platform architecture deliverable'},
-                            frame: 'light',
+                        kind: 'note',
+                        title: {ko: '확인 범위', en: 'Evidence limits'},
+                        desc: {
+                            ko: '구조와 기술 구성은 당시 작성한 포트폴리오의 과제별 기록을 따릅니다. 소스 코드를 확보하지 못해 구현 세부는 다시 검증하지 않았습니다. JPA 사용 범위는 자료가 엇갈려 확인하지 못했습니다.',
+                            en: 'The architecture and stacks follow the project records in my portfolio from that period. The source code was unavailable, so implementation details have not been reverified. The documents disagree on JPA usage, and its scope remains unconfirmed.',
                         },
                     },
                 ],
@@ -1609,7 +1586,7 @@ const projects: IProject[] = [
                     },
                 ],
             },
-            /* 근거: older.md §1-1·§1-2·§1-3 · S3 slide 9 · S5 (portfolio 측정 이미지) */
+            /* 근거: older.md §1-1·§1-2·§1-3·§1-4 · S3 slide 9 · S5 (portfolio 측정 이미지) */
             {
                 id: 'search',
                 label: {ko: '검색 성능', en: 'Search performance'},
@@ -1668,12 +1645,12 @@ const projects: IProject[] = [
                                         },
                                         children: [
                                             {
-                                                ko: '서버(Gandalf) - 장비(Frodo) 간 양방향 통신 의존',
-                                                en: 'Everything depended on bidirectional server (Gandalf) to device (Frodo) traffic'
+                                                ko: '서버 미들웨어(Gandalf)와 클라이언트 미들웨어(Frodo)를 거쳐 기기 DB 조회',
+                                                en: 'Kiosk DB queries went through server middleware (Gandalf) and client middleware (Frodo)'
                                             },
                                             {
-                                                ko: '연결 유실, 스레드 락킹, 검색 지연이 반복 발생',
-                                                en: 'Dropped connections, thread locking and search latency recurred'
+                                                ko: '소켓 통신에서 검색 실패·지연이 발생했고, 콘솔 창을 닫으면 프로그램도 종료',
+                                                en: 'Socket communication caused search failures and delays; closing the console window also stopped the program'
                                             },
                                         ],
                                     },
@@ -1684,10 +1661,10 @@ const projects: IProject[] = [
                                 label: 'Action',
                                 media: {
                                     src: SmartLibrarySearchAfterImg,
-                                    alt: {ko: '개선된 1-Tier 라우팅 구조도', en: 'Diagram of the improved single-tier routing'},
+                                    alt: {ko: '미들웨어 제거 후 기기 DB 직접 조회 구조도', en: 'Direct kiosk DB queries after middleware removal'},
                                     caption: {
-                                        ko: '개선 후 1-Tier RoutingDataSource 동적 다중 DB 라우팅',
-                                        en: 'After: single-tier dynamic multi-DB routing via RoutingDataSource',
+                                        ko: '미들웨어 제거 후 — RoutingDataSource로 기기 DB 직접 조회',
+                                        en: 'After middleware removal — direct kiosk DB queries via RoutingDataSource',
                                     },
                                     frame: 'light',
                                 },
@@ -1695,6 +1672,10 @@ const projects: IProject[] = [
                                     {
                                         text: {ko: '기기 DB 직접 라우팅 적용', en: 'Routed straight to the kiosk databases'},
                                         children: [
+                                            {
+                                                ko: '구조·종속성·보안성을 검토해 미들웨어 제거 가능성을 확인',
+                                                en: 'Reviewed the architecture, dependencies and security to establish whether the middleware could be removed'
+                                            },
                                             {
                                                 ko: 'Spring RoutingDataSource 기반 동적 DB 라우팅 구현',
                                                 en: 'Implemented dynamic DB routing with Spring RoutingDataSource'
@@ -1715,12 +1696,16 @@ const projects: IProject[] = [
                                         text: {ko: '운영 · 배포 구조 단순화', en: 'Simpler operations and deployment'},
                                         children: [
                                             {
-                                                ko: 'Gandalf/Frodo 양방향 미들웨어 레이어 제거',
-                                                en: 'Removed the bidirectional Gandalf/Frodo middleware layer'
+                                                ko: '검색 경로에서 Gandalf·Frodo 미들웨어 제거',
+                                                en: 'Removed Gandalf and Frodo from the search path'
                                             },
                                             {
                                                 ko: '검색 기능에서 유지보수할 프로그램을 3개에서 1개로 줄임',
                                                 en: 'Reduced the search programs to maintain from three to one'
+                                            },
+                                            {
+                                                ko: '2021.01–02 검색페이지 고도화 기록 — 배포 단위 2 + N → 1, N은 연결할 기기 수',
+                                                en: 'The January–February 2021 search-page upgrade record lists deployment units as 2 + N → 1, where N is the number of connected kiosks'
                                             },
                                         ],
                                     },

@@ -4,8 +4,6 @@ import {
     SiAmazonrds,
     SiAmazonroute53,
     SiAmazons3,
-    SiAndroid,
-    SiApple,
     SiAwslambda,
     SiDocker,
     SiGooglebigquery,
@@ -19,7 +17,6 @@ import {
 } from 'react-icons/si';
 import {
     FaBell,
-    FaBook,
     FaClockRotateLeft,
     FaCodeBranch,
     FaCube,
@@ -379,72 +376,31 @@ export const OperationScopeDiagram = () => (
     />
 );
 
-/** 스마트도서관: 기기 ↔ 중앙 서버 ↔ 채널 구조 */
+/* 근거: older.md §1-2·§1-3·§1-4 · S3 slide 9 */
 export const SmartLibraryTopologyDiagram = () => (
-    <TierDiagram
+    <PipelineDiagram
         caption={{
-            ko: '무인 기기 · 중앙 서버 · 서비스 채널 연결 구조',
-            en: 'How kiosks, the central server and service channels connect',
+            ko: '검색페이지 고도화 — 미들웨어 제거 후의 조회 경로. 당시 포트폴리오 기록 기준이며 소스 코드 재검증은 하지 못했다',
+            en: 'Search-page upgrade — query path after middleware removal, based on the portfolio from that period. The source code has not been reverified',
         }}
-        tiers={[
+        stages={[
             {
-                label: 'Device',
-                caption: {ko: '현장 무인 대출 · 반납 기기', en: 'On-site self-service kiosks'},
+                label: {ko: '검색페이지', en: 'Search page'},
+                sub: {ko: '여러 기기의 도서 목록 조회', en: 'Queries catalogs across kiosks'},
+                icon: <FaDesktop/>,
                 tone: 'blue',
-                nodes: [
-                    {
-                        label: {ko: '무인 기기', en: 'Kiosk'},
-                        sub: {ko: '지하철역 등 물리 분산 설치', en: 'Distributed across subway stations'},
-                        icon: <FaBook/>,
-                        tone: 'blue',
-                    },
-                    {
-                        label: {ko: '로컬 DB', en: 'Local DB'},
-                        sub: {ko: '기기별 대출 이력 보관', en: 'Per-device loan history'},
-                        icon: <FaDatabase/>,
-                        tone: 'blue',
-                    },
-                ],
             },
             {
-                label: 'Central',
-                caption: {ko: '중앙 서버 · 외부 연계', en: 'Central server & external integrations'},
+                label: 'RoutingDataSource',
+                sub: {ko: '실행 중 조회할 DB 선택', en: 'Selects the database at runtime'},
+                icon: <FaLayerGroup/>,
                 tone: 'violet',
-                nodes: [
-                    {
-                        label: {ko: '동기화 API', en: 'Sync API'},
-                        sub: {ko: 'HTTPS 이벤트 수신', en: 'Receives events over HTTPS'},
-                        icon: <FaServer/>,
-                        tone: 'violet',
-                    },
-                    {
-                        label: {ko: '라우팅 계층', en: 'Routing layer'},
-                        sub: {ko: '다중 기기 DB 동적 조회', en: 'Dynamic multi-device DB queries'},
-                        icon: <FaLayerGroup/>,
-                        tone: 'violet',
-                    },
-                    {
-                        label: {ko: '외부 도서 API', en: 'External book APIs'},
-                        sub: {ko: '카카오 · 인터파크 · 정보나루', en: 'Kakao · Interpark · Data4Library'},
-                        icon: <FaCube/>,
-                        tone: 'violet',
-                    },
-                ],
             },
             {
-                label: 'Channel',
-                caption: {ko: '이용자 · 운영자 접점', en: 'User & operator touchpoints'},
+                label: {ko: '기기 DB', en: 'Kiosk databases'},
+                sub: {ko: '미들웨어 없이 직접 연결', en: 'Direct access without middleware'},
+                icon: <FaDatabase/>,
                 tone: 'green',
-                nodes: [
-                    {
-                        label: {ko: '검색 웹앱', en: 'Search web app'},
-                        sub: {ko: '통합 도서 검색', en: 'Unified book search'},
-                        icon: <FaDesktop/>,
-                        tone: 'green',
-                    },
-                    {label: 'Android', sub: {ko: 'Play Store 배포', en: 'Play Store release'}, icon: <SiAndroid/>, tone: 'green'},
-                    {label: 'iOS', sub: {ko: 'App Store 배포', en: 'App Store release'}, icon: <SiApple/>, tone: 'green'},
-                ],
             },
         ]}
     />
