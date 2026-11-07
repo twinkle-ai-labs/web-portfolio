@@ -1343,8 +1343,13 @@ const projects: IProject[] = [
                     en: 'Search p99 · Artillery avg. 100 req/s · 6,000 total vusers · test date and server environment unknown',
                 },
             },
-            {value: '4 → 2', label: {ko: '도서 조회 단계', en: 'Steps to browse books'}},
-            {value: '2 Store', label: {ko: '자체 앱 정식 출시', en: 'Own app officially released'}},
+            {
+                value: '2',
+                label: {
+                    ko: '앱 배포 스토어 · 본인 자료 기준 · 출시일·현재 등록 상태 미확인',
+                    en: 'App stores released to · personal records · release dates and current listings unverified',
+                },
+            },
         ],
         impact: [
             {
@@ -1356,8 +1361,8 @@ const projects: IProject[] = [
                 en: 'Reviewed the architecture, dependencies and security before switching to direct kiosk DB access — search programs to maintain: 3 → 1',
             },
             {
-                ko: '모바일 앱 고도화는 별도 1인 과제로 담당 — 관리자페이지와 도서 관련 API도 개발',
-                en: 'Handled the mobile app upgrade as a separate sole-developer task; also developed the admin page and book-related APIs',
+                ko: '모바일 앱 고도화는 별도 1인 과제로 담당 — 화면 분기·도서 추천 메뉴·웹뷰 표시 개선',
+                en: 'Handled the mobile app upgrade as a separate sole-developer task — simplified screen flows, consolidated book recommendations and improved WebView presentation',
             },
         ],
         story: {
@@ -1366,12 +1371,12 @@ const projects: IProject[] = [
                 en: 'The search page needed to query catalogs across kiosks. Requests through the socket middleware suffered failures and delays.',
             },
             action: {
-                ko: '구조·종속성·보안성을 검토한 뒤 미들웨어를 걷고 기기 DB에 직접 연결했다. 앱은 별도 과제로 고도화했다.',
-                en: 'After reviewing the architecture, dependencies and security, I removed the middleware and connected directly to kiosk databases. The app upgrade was a separate task.',
+                ko: '구조·종속성·보안성을 검토한 뒤 미들웨어를 걷고 기기 DB에 직접 연결했다. 별도 앱 과제에서는 화면 분기를 정리하고 웹뷰 표시를 개선했다.',
+                en: 'After reviewing the architecture, dependencies and security, I removed the middleware and connected directly to kiosk databases. In the separate app upgrade, I simplified screen flows and improved WebView presentation.',
             },
             result: {
-                ko: '검색 유지보수 프로그램 3 → 1, 조회 단계 4 → 2. Artillery 기록은 부하 조건이 달라 동일 부하의 성능 개선율은 검증하지 않았다.',
-                en: 'Search programs to maintain: 3 → 1; browsing steps: 4 → 2. The Artillery runs used different loads, so no performance gain at matched load has been verified.',
+                ko: '검색 유지보수 프로그램 3 → 1. 앱 동선 단축률은 검증하지 않았다. Artillery 기록은 부하 조건이 달라 동일 부하의 성능 개선율은 검증하지 않았다.',
+                en: 'Search programs to maintain: 3 → 1. The reduction in app navigation steps has not been verified. The Artillery runs used different loads, so no performance gain at matched load has been verified.',
             },
         },
         stacks: ['Java', 'Spring MVC', 'MyBatis', 'PostgreSQL · MS-SQL', 'Kotlin · Swift'],
@@ -1382,7 +1387,7 @@ const projects: IProject[] = [
             frame: 'plain',
         },
         chapters: [
-            /* 근거: older.md §1-1·§1-2·§1-3·§1-4 · S3 slide 6–9 */
+            /* 근거: older.md §1-1·§1-2·§1-3·§1-4 · S1 · S3 slide 6–9 */
             {
                 id: 'overview',
                 label: {ko: '개요', en: 'Overview'},
@@ -1417,8 +1422,12 @@ const projects: IProject[] = [
                                         en: 'After the previous developer left, moved the app to a familiar stack to support ongoing maintenance'
                                     },
                                     {
-                                        ko: 'Java·Spring MVC 기반 웹앱과 Kotlin·Swift 네이티브 영역을 다루고 두 스토어에 배포',
-                                        en: 'Worked on the Java/Spring MVC web app and Kotlin/Swift native components, and deployed to both app stores'
+                                        ko: 'Java·Spring MVC 기반 웹앱과 Kotlin·Swift 네이티브 영역의 화면·웹뷰 처리 개선',
+                                        en: 'Improved screens and WebView handling across the Java/Spring MVC web app and Kotlin/Swift native components'
+                                    },
+                                    {
+                                        ko: 'Play Store·App Store 배포는 이력서·당시 포트폴리오 기준 — 출시일·현재 등록 상태는 미확인',
+                                        en: 'Play Store and App Store releases are documented in my resume and earlier portfolio — release dates and current listings remain unverified'
                                     },
                                 ],
                             },
@@ -1451,7 +1460,6 @@ const projects: IProject[] = [
                                     en: 'Avg. 100 req/s · 6,000 total vusers · test date and server environment unknown',
                                 },
                             },
-                            {value: '50%', label: {ko: '도서 조회 동선 단축', en: 'Shorter path to browse books'}},
                         ],
                     },
                 ],
@@ -1502,76 +1510,61 @@ const projects: IProject[] = [
                     },
                 ],
             },
+            /* 근거: older.md §1-1·§1-3·§1-4 · S1 · S3 slide 7·8 */
             {
                 id: 'app',
                 label: {ko: '모바일 앱', en: 'Mobile app'},
-                title: {ko: '고도화 사례 1 — 하이브리드 앱 정식 출시', en: 'Case 1 — Releasing the hybrid app'},
+                title: {ko: '하이브리드 앱 — 화면과 웹뷰 개선', en: 'Hybrid app — screen flow and WebView improvements'},
                 icon: <FaMobileScreenButton/>,
                 lead: {
-                    ko: '웹뷰 기반의 한계를 보완해 네이티브에 가까운 사용성을 확보했습니다.',
-                    en: 'I compensated for the limits of a WebView shell to get close to native usability.',
+                    ko: '앱 고도화를 1인 과제로 맡았습니다. 불필요한 화면 분기를 걷고, 웹뷰 로딩 화면과 네이티브 영역의 화면 처리를 다듬었습니다.',
+                    en: 'I was the sole developer for the app upgrade. I removed unnecessary screen branches and improved the WebView loading screen and native UI handling.',
                 },
                 blocks: [
                     {
                         kind: 'bullets',
                         items: [
                             {
-                                text: {ko: '자체 하이브리드 앱 정식 출시', en: 'Official release of our own hybrid app'},
+                                text: {ko: '화면 분기와 도서 추천 메뉴 정리', en: 'Simplifying screen flows and book recommendations'},
                                 children: [
+                                    {ko: '불필요하게 나뉜 화면을 합쳐 탐색 흐름 정리', en: 'Consolidated unnecessarily separate screens to simplify navigation'},
                                     {
-                                        ko: 'Google Play Store 및 Apple App Store 런칭',
-                                        en: 'Launched on the Google Play Store and Apple App Store'
-                                    },
-                                    {
-                                        ko: '모바일 서비스 운영·배포 체계 구축',
-                                        en: 'Established a mobile release and operations process'
+                                        ko: '인기 대출도서 메뉴를 도서 추천 기능에 합치고, 상세 화면에 유사도서 추천 제공',
+                                        en: 'Folded the popular-loans menu into book recommendations and offered similar titles on the book-detail screen'
                                     },
                                 ],
                             },
                             {
-                                text: {ko: '도서 검색 동선 50% 단축', en: 'Halved the path to search for a book'},
-                                children: [
-                                    {ko: '불필요한 화면 분기 제거', en: 'Removed unnecessary screen branches'},
-                                    {ko: '도서 목록 조회 단계를 4단계에서 2단계로 축소', en: 'Cut browsing from four steps to two'},
-                                ],
-                            },
-                            {
-                                text: {ko: '검색 기반 추천 경험 강화', en: 'Stronger search-driven recommendations'},
+                                text: {ko: '웹뷰 로딩과 네이티브 화면 처리 개선', en: 'Improving WebView loading and native UI handling'},
                                 children: [
                                     {
-                                        ko: '파편화된 인기도서 메뉴를 인기·연관 도서 추천 엔진으로 결합',
-                                        en: 'Merged scattered popular-book menus into a popularity and relatedness engine'
+                                        ko: '웹뷰 로딩 중 흰 화면이 보이는 구간에 스플래시 화면 적용',
+                                        en: 'Added a splash screen to cover the blank white screen during WebView loading'
                                     },
                                     {
-                                        ko: '검색 컨텍스트 안에서 추천 도서 접근성 개선',
-                                        en: 'Made recommendations reachable within the search context'
+                                        ko: '전체 화면 표시·스와이프 제스처·알림 창 처리 개선',
+                                        en: 'Improved full-screen display, swipe gestures and alert dialogs'
                                     },
                                 ],
                             },
                             {
-                                text: {ko: '모바일 앱 사용성 최적화', en: 'Mobile usability tuning'},
+                                text: {ko: '앱 배포 경험', en: 'App release experience'},
                                 children: [
                                     {
-                                        ko: '웹뷰 로딩 중 흰 화면 깜빡임을 스플래시 동기화로 개선',
-                                        en: 'Removed the white flash during WebView load by syncing the splash screen'
+                                        ko: 'Google Play Store·Apple App Store 배포 — 이력서와 당시 포트폴리오에 기록한 경험이며, 출시일·현재 등록 상태는 확인하지 않았다',
+                                        en: 'Released to the Google Play Store and Apple App Store, as documented in my resume and earlier portfolio. Release dates and current listings have not been verified'
                                     },
-                                    {
-                                        ko: '하이브리드 제스처 브릿지로 네이티브 수준의 인터랙션 제공',
-                                        en: 'Delivered native-level interaction through a hybrid gesture bridge'
-                                    },
-                                ],
-                            },
-                            {
-                                text: {ko: 'iOS 환경 대응 강화', en: 'Better iOS support'},
-                                children: [
-                                    {
-                                        ko: '아이폰 노치 영역 대응 풀스크린 최적화',
-                                        en: 'Full-screen optimization around the iPhone notch'
-                                    },
-                                    {ko: '뒤로가기 스와이프 제스처 브릿지 연동', en: 'Bridged the back-swipe gesture'},
                                 ],
                             },
                         ],
+                    },
+                    {
+                        kind: 'note',
+                        title: {ko: '확인 범위', en: 'Evidence limits'},
+                        desc: {
+                            ko: '화면·웹뷰 변경은 당시 포트폴리오의 기록을 따릅니다. 소스 코드를 확보하지 못해 구현 세부는 다시 검증하지 않았습니다. 동선 단계 수와 단축률도 검증하지 않았습니다.',
+                            en: 'The screen and WebView changes follow my portfolio records from that period. The source code was unavailable, so implementation details have not been reverified. Navigation step counts and the percentage reduction have not been verified either.',
+                        },
                     },
                 ],
                 aside: [

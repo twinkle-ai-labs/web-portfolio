@@ -160,8 +160,8 @@ const careers: ICareer[] = [
                 en: 'Set up in-house web server infrastructure and ran customer solution deployments',
             },
             {
-                ko: '스마트도서관 검색페이지·앱 고도화를 각각 1인 개발 과제로 담당 — 앱은 Play Store·App Store에 배포',
-                en: 'Sole developer for the Smart Library search-page upgrade and, separately, the app upgrade — deployed the app to the Play Store and App Store',
+                ko: '스마트도서관 검색페이지·앱 고도화를 각각 1인 개발 과제로 담당. Play Store·App Store 배포는 본인 자료 기준 — 출시일·현재 등록 상태 미확인',
+                en: 'Sole developer for the Smart Library search-page upgrade and, separately, the app upgrade. Play Store and App Store releases are documented in my own records — release dates and current listings remain unverified',
             },
             {
                 ko: '공용 Java 라이브러리 설계 및 Maven 배포 체계 운영',
