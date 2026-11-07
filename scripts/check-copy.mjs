@@ -23,6 +23,7 @@ const projectFiles = ['src/data/project.tsx', ...projectModules];
 const files = [
     ...['config.tsx', 'career.tsx', 'project.tsx', 'link.tsx', 'files.ts', 'i18n.ts'].map(f => join('src/data', f)),
     ...projectModules,
+    'src/components/project/diagram.tsx',
     'src/pages/main/components/console/index.tsx',
     ...readdirSync(join(root, 'src/pages/main/section')).filter(f => /\.tsx?$/.test(f)).map(f => join('src/pages/main/section', f)),
 ];
@@ -60,7 +61,7 @@ for (const word of HYPE) {
 
 // 2. ko/en 짝 — 데이터 파일에서 ko: 와 en: 의 수가 같아야 한다. 한쪽만 고친 흔적을 잡는다
 // 기존 진입점 규칙은 전체 프로젝트를 세고, 파일별 검사도 더해 서로의 누락을 상쇄하지 못하게 한다.
-for (const f of ['src/data/project.tsx', 'src/data/career.tsx', 'src/data/config.tsx', 'src/data/files.ts', 'src/pages/main/components/console/index.tsx', ...projectModules]) {
+for (const f of ['src/data/project.tsx', 'src/data/career.tsx', 'src/data/config.tsx', 'src/data/files.ts', 'src/pages/main/components/console/index.tsx', 'src/components/project/diagram.tsx', ...projectModules]) {
     const t = f === 'src/data/project.tsx' ? projectText : text[f];
     const ko = (t.match(/\bko:\s/g) || []).length;
     const en = (t.match(/\ben:\s/g) || []).length;

@@ -199,7 +199,7 @@ const careers: ICareer[] = [
         ],
         projects: [
             {
-                label: {ko: '스마트도서관 시스템', en: 'Smart Library system'},
+                label: {ko: '스마트도서관 검색·앱 고도화', en: 'Smart Library search and app upgrades'},
                 projectId: 'smart-library',
                 image: SmartLibraryLogo,
             },

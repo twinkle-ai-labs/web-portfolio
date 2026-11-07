@@ -178,8 +178,8 @@ const navigationStatistics: IProject = {
                                     en: 'The directories are lifecycle, map, rank, route, search and service. The rank implementation and ranking jobs were removed, leaving only ports. The directory count is not a count of implemented aggregations',
                                 },
                                 {
-                                    ko: '경로 도메인의 재탐색 판정은 BigQuery Geography 로 — ST_DISTANCE 가 100m 를 넘고 앞뒤 300초가 떨어진 점을 이탈로 센다. 출퇴근 피크(07–09 · 16–19시)를 따로 가른다',
-                                    en: 'Route re-search detection runs on BigQuery Geography: a point counts as a deviation when ST_DISTANCE exceeds 100m with 300s on either side; commute peaks (07–09, 16–19) are split out',
+                                    ko: '원격 main의 재탐색 판정 — ST_DISTANCE가 100m를 넘고, 경로 시작 뒤 300초 넘게 지났고 종료까지도 300초 넘게 남은 점을 이탈로 센다. 출퇴근 피크(07–09·16–19시)는 별도로 집계한다',
+                                    en: 'Rerouting logic in remote main counts a point as a deviation when ST_DISTANCE exceeds 100m, more than 300 seconds have elapsed since the route started and more than 300 seconds remain before it ends. Commute peaks (07–09 and 16–19) are aggregated separately',
                                 },
                             ],
                         },
@@ -204,8 +204,8 @@ const navigationStatistics: IProject = {
                             text: {ko: 'Infrastructure · Presentation', en: 'Infrastructure and presentation'},
                             children: [
                                 {
-                                    ko: '시스템마다 BigQuery 클라이언트와 Reader 를 따로 두고(서비스 계정이 다르다), 저장은 JPA 로. 일간 테이블의 PK 는 날짜라 재적재가 merge 가 된다',
-                                    en: 'Each system has its own BigQuery client and Readers (separate service accounts); persistence is JPA. Daily tables key on the date, so a reload is a merge',
+                                    ko: '시스템마다 BigQuery 클라이언트와 Reader를 나누고 저장은 JPA를 쓴다. 일간 테이블은 날짜 단독 키 또는 날짜·구분의 복합키를 사용해 같은 키로 재적재한다 — 원격 main 코드 기준',
+                                    en: 'Each system has its own BigQuery client and Readers, with JPA for persistence. Daily tables use either the date alone or a composite key of date and category, reusing that key on reload — based on remote main code',
                                 },
                                 {
                                     ko: 'Thymeleaf 운영 대시보드와 Caffeine 1시간 캐시는 원격 main에도 있다. 화면 재작성은 개발 브랜치에만 있다 — 원격 반영·배포 미확인',
@@ -280,8 +280,8 @@ const navigationStatistics: IProject = {
                         {
                             title: {ko: '4. MySQL 집계 — air · toyota 스키마', en: '4. MySQL aggregates — air and toyota schemas'},
                             desc: {
-                                ko: '스키마 둘에 집계 테이블 11 + 11. 기간 동기화는 그 기간을 지우고 다시 넣고, 일간 테이블은 날짜가 PK 라 재적재가 merge 입니다.',
-                                en: 'Two schemas with 11 + 11 aggregate tables. A range sync deletes and reinserts that range; daily tables key on the date, so a reload is a merge.',
+                                ko: '원격 main 코드 기준, 스키마 둘에 집계 테이블이 각각 11개입니다. 일간 테이블은 날짜 단독 키 또는 날짜·구분의 복합키를 사용하며, 재적재에도 같은 키를 씁니다.',
+                                en: 'Remote main defines 11 aggregate tables in each of two schemas. Daily tables use either the date alone or a composite key of date and category, with the same key reused on reload.',
                             },
                         },
                         {

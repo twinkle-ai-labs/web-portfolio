@@ -132,55 +132,29 @@ const orda: IProject = {
             ],
         },
         {
-            /* 근거: server-orda-stamp — StampEarnRule.kt · StampMapper.kt · RewardMapper.kt · TourMapper.kt · RewardApplyTxService.kt · TourStartService.kt · StampEarnConcurrencyTests.kt */
-            /* 근거: 테스트·구조 집계 및 배치 검증 범위 정리 — orda.md §0·§1.5·§3.2·§5·§7 · server-orda-stamp d39c6501(로컬 dev/main 기준) */
+            /* 근거: orda.md 서두·§0·§3.2·§4 · server-orda-stamp 25f136be · d39c6501(로컬 dev/main 기준) */
             id: 'design',
             label: {ko: '설계', en: 'Design'},
-            title: {ko: '위치 인증과 동시성 — 틀리면 돈이 나가는 두 규칙', en: 'Location verification and concurrency — the two rules that cost money when wrong'},
+            title: {ko: '투어 시작 — 데드락 대응에서 바꾼 처리 순서', en: 'Tour entry — changes made after a deadlock'},
             icon: <FaMapLocationDot/>,
             lead: {
-                ko: '스탬프는 현장에서만 찍혀야 하고, 선착순 리워드는 재고보다 한 장도 더 나가면 안 됩니다. 둘 다 DB 가 마지막 방어선입니다.',
-                en: 'A stamp must only be earned on site, and a first-come reward must never exceed its stock by a single unit. For both, the database is the last line of defense.',
+                ko: '투어 시작의 데드락 대응에서는 잠금 읽기를 제거하고, 유니크 키로 중복 참여를 처리했습니다. 횟수 갱신은 뒤로 옮겼습니다.',
+                en: 'The tour-entry deadlock fix removed locking reads, used the unique key to handle duplicate entries and moved the count update later in the sequence.',
             },
             blocks: [
                 {
                     kind: 'bullets',
                     items: [
                         {
-                            text: {ko: '위치 인증 네 가지 — 방식과 임계치는 스탬프마다 데이터로', en: 'Four verification methods, with method and thresholds stored per stamp'},
+                            text: {ko: '검토안과 실제 변경을 구분한다', en: 'Distinguish the proposal from the implemented change'},
                             children: [
                                 {
-                                    ko: 'GPS: MySQL ST_Distance_Sphere 로 거리를 재고 스탬프별 gps_radius 와 비교. 운영 시간은 자정 넘김까지 SQL CASE 로 판정. 앱 쪽 하버사인은 같은 반지름을 써서 SQL 결과와 맞춘다',
-                                    en: 'GPS: distance from MySQL ST_Distance_Sphere against the stamp\'s own gps_radius; operating hours judged in a SQL CASE including past-midnight windows; the app-side haversine uses the same radius so results agree',
+                                    ko: '일지에는 READ COMMITTED 전환안이 있었지만, 확인한 커밋의 변경은 잠금 읽기 제거·중복 키 처리·횟수 갱신 순서 조정입니다',
+                                    en: 'The journal proposed READ COMMITTED. The verified commit instead removes locking reads, handles duplicate keys and changes the order of the count update',
                                 },
                                 {
-                                    ko: '코스: WGS84 좌표열의 매칭률이 스탬프별 course_rate 이상일 때만. NFC·QR: 등록된 키와 일치해야 하고 QR 키는 유니크',
-                                    en: 'Course: WGS84 track match rate must reach the stamp\'s course_rate; NFC and QR: must match the registered key, QR keys unique',
-                                },
-                                {
-                                    ko: '다른 투어의 스탬프 ID 로 적립하는 경로를 쿼리 조건으로 막고, 좌표 열에는 SPATIAL INDEX',
-                                    en: 'The query itself blocks earning with another tour\'s stamp ID, and the position column carries a SPATIAL INDEX',
-                                },
-                            ],
-                        },
-                        {
-                            text: {ko: '동시성 — 잠금 하나로 끝내지 않고 유니크 키를 뒤에 세운다', en: 'Concurrency — never a lock alone; a unique key stands behind it'},
-                            children: [
-                                {
-                                    ko: '선착순 재고: 재고 행을 FOR UPDATE 로 잠가 remain_cnt 를 깎고, 신청은 복합 PK 행에 ON DUPLICATE KEY 로. 외부 결제 호출은 잠금 밖으로 — claim → 구매 → complete 세 단계',
-                                    en: 'First-come stock: lock the stock row with FOR UPDATE and decrement remain_cnt; claims go to a composite-PK row with ON DUPLICATE KEY. External payment calls stay outside the lock — claim → purchase → complete',
-                                },
-                                {
-                                    ko: '투어 정원: UPDATE … WHERE total_user_count < limit_cnt 한 문장, 0행이면 롤백. 같은 회원의 중복 참여는 유니크 키의 DuplicateKeyException 으로',
-                                    en: 'Tour capacity: a single UPDATE … WHERE total_user_count < limit_cnt, rolled back on zero rows. Duplicate participation by the same member surfaces as a unique-key DuplicateKeyException',
-                                },
-                                {
-                                    ko: '스탬프 중복: FOR UPDATE + UQ_MEMBER_TOUR_STAMP 이중 방어',
-                                    en: 'Duplicate stamps: FOR UPDATE plus UQ_MEMBER_TOUR_STAMP',
-                                },
-                                {
-                                    ko: '지갑 출금: 행 잠금 + balance ≥ amount 조건. 생존미션 배치의 선점 방식과 검증 범위는 운영 장에 설명했습니다',
-                                    en: 'Wallet withdrawals: row lock plus a balance ≥ amount guard. The Operations chapter explains how Survival Mission batches claim execution rights and what has been checked',
+                                    ko: '성능 작업의 결정·배포는 제가, 분석·구현·측정은 Claude Code가 맡았습니다. 이 변경의 상용 태그 20261029 포함 여부와 장애 부하 재현 결과는 확인하지 못했습니다',
+                                    en: 'For performance work, I made decisions and deployed; Claude Code handled analysis, implementation and measurement. Inclusion of this specific change in production tag 20261029 is unverified, and the incident load has not been reproduced',
                                 },
                             ],
                         },
@@ -190,10 +164,10 @@ const orda: IProject = {
             aside: [
                 {
                     kind: 'note',
-                    title: {ko: '잠금에서 배운 것', en: 'What the locks taught me'},
+                    title: {ko: '변경 확인과 재현 검증', en: 'Code review and incident reproduction'},
                     desc: {
-                        ko: '«투어 시작하기»의 FOR UPDATE 읽기는 첫 참여자의 빈 결과에 갭 잠금을 걸어 동시 요청에서 데드락이 났습니다(10/1). 잠금 읽기를 걷고 조건부 UPDATE 와 유니크 키만 남겼습니다 — 빈 결과를 잠그는 것은 아무것도 지키지 않습니다.',
-                        en: 'The FOR UPDATE read in "start tour" put a gap lock on a first participant\'s empty result and deadlocked under concurrent requests (10/1). I removed the locking read and kept only the conditional UPDATE and the unique key — locking an empty result protects nothing.',
+                        ko: '커밋으로 확인한 처리 순서와 장애 부하에서의 동작은 검증 범위가 다릅니다. 이번 기록에는 코드 변경까지만 적고, 데드락 재발 방지를 검증했다고 쓰지 않습니다.',
+                        en: 'Reviewing the committed sequence does not establish its behavior under the incident load. This account describes the code change; prevention of recurring deadlocks has not been verified.',
                     },
                 },
                 {
@@ -414,83 +388,52 @@ const orda: IProject = {
             ],
         },
         {
-            /* 근거: 10/1 장애 — orda.md §2·§3.3·§4·§5 · server-orda-stamp 25f136be */
+            /* 근거: orda.md 서두·§2·§3.3·§4·§5 · server-orda-stamp 25f136be · d35d5dff · 9805eea0 · fe3a124b */
             id: 'incident',
             label: {ko: '장애', en: 'Incident'},
-            title: {ko: '미션 오픈 정각의 접속 급증 — 장애 두 번', en: 'Traffic spikes at mission launch — two outages'},
+            title: {ko: '2026-10-01 — 미션 오픈과 자정 동기화가 겹친 장애', en: '2026-10-01 — mission launch overlapped with midnight synchronization'},
             icon: <FaTriangleExclamation/>,
             lead: {
-                ko: '2026-03-01 09:00, 미션 오픈과 동시에 접속이 분당 700회 이상으로 뛰며 RDS 가 포화됐습니다. 원인은 트래픽 자체가 아니라 메인 화면의 투어 목록 쿼리였습니다.',
-                en: 'At 09:00 on 2026-03-01 a mission opened and requests jumped past 700 per minute, saturating RDS. The real cause was not the traffic but the tour-list query on the main screen.',
+                ko: '자정 걸음 동기화와 00:10 KST 미션 오픈이 겹쳤습니다. 당시 기록의 커넥션 획득 실패·데드락·OOM을 확인하고, 후속 코드 변경과 부하 재현 검증을 구분했습니다.',
+                en: 'Midnight step synchronization overlapped with the 00:10 KST mission launch. The incident records document connection acquisition failures, deadlocks and OOM errors. Subsequent code changes are reported separately from validation under the incident load.',
             },
             blocks: [
                 {
-                    kind: 'flow',
-                    label: {ko: '타임라인', en: 'Timeline'},
-                    steps: [
-                        {
-                            title: {ko: '09:00 · 발생', en: '09:00 · Onset'},
-                            desc: {
-                                ko: '미션 오픈 정각에 초기 접속이 분당 700회 이상으로 급증. 앱 접속 불가, 메인 화면 투어 조회 실패. 영향 예상 대상 3,749명.',
-                                en: 'Initial requests spiked past 700 per minute at launch. The app could not connect and the main screen failed to load tours. An estimated 3,749 users were affected.',
-                            },
-                        },
-                        {
-                            title: {ko: '09:19 · 인지와 재기동', en: '09:19 · Detected, restarted'},
-                            desc: {
-                                ko: '인지 후 내부 전파와 긴급 재기동. 장애 지속. 09:47 인스턴스 1대 증설, 09:57 에도 지속 — 병목은 WAS 가 아니었습니다.',
-                                en: 'Escalated internally and restarted. Still down. Added an instance at 09:47, still down at 09:57 — the bottleneck was not the app server.',
-                            },
-                        },
-                        {
-                            title: {ko: '10:20 · RDS 증설로 복구', en: '10:20 · Recovered by scaling RDS'},
-                            desc: {
-                                ko: 'RDS 를 c2m16 → c8m64 로 올려 정상화. 11:30 트래픽이 안정된 뒤 증설한 인스턴스 제거.',
-                                en: 'Scaled RDS from c2m16 to c8m64 and the service recovered. Removed the extra instance at 11:30 once traffic settled.',
-                            },
-                        },
-                        {
-                            title: {ko: '03-03 · 원인 쿼리 튜닝', en: '03-03 · Tuned the root-cause query'},
-                            desc: {
-                                ko: '투어 목록 조회가 전체 사용자의 참여 이력을 훑고 있었습니다. UV 산정 로직을 고쳐 평균 응답 208ms → 30ms.',
-                                en: 'The tour-list query was scanning every user\'s participation history. Rewrote the UV calculation: average response 208ms → 30ms.',
-                            },
-                        },
-                        {
-                            title: {ko: '03-04 · 유입을 고르게', en: '03-04 · Flattening the inflow'},
-                            desc: {
-                                ko: '홍보 푸시가 사용자를 한 시각에 모으지 않도록 분할 발송 스케줄링을 넣고, RDS 를 c4m32 로 내렸습니다. 03-05 전체 푸시를 그 위에서 발송.',
-                                en: 'Added scheduled, split push delivery so promotions no longer herd users into one minute, then stepped RDS down to c4m32. Sent the full push on 03-05 over that setup.',
-                            },
-                        },
+                    kind: 'metrics',
+                    label: {ko: '2026-10-01 장애 기록 — 각 항목의 상세 집계 구간은 미확인', en: '2026-10-01 incident records — detailed aggregation windows for each count are unverified'},
+                    items: [
+                        {value: '599,987', label: {ko: '커넥션 획득 실패', en: 'Connection acquisition failures'}},
+                        {value: '15', label: {ko: '데드락', en: 'Deadlocks'}},
+                        {value: '4,075', label: {ko: '동시 요청 — Tomcat 상한 4,096', en: 'Concurrent requests — Tomcat limit 4,096'}},
+                        {value: '7', label: {ko: 'OOM — 1호기 00:13 KST 기록', en: 'OOM errors — server 1, recorded at 00:13 KST'}},
                     ],
                 },
                 {
-                    kind: 'metrics',
-                    label: {ko: '검증', en: 'Verified'},
+                    kind: 'bullets',
                     items: [
-                        {value: '30ms', label: {ko: '투어 목록 평균 응답', en: 'Tour-list average response'}, delta: '208ms → 30ms'},
-                        {value: {ko: '700회/분', en: '700/min'}, label: {ko: '오픈 정각 유입', en: 'Requests at launch'}},
-                        {value: 'c4m32', label: {ko: 'RDS 최종 사양', en: 'Final RDS size'}, delta: 'c2m16 → c8m64 → c4m32'},
-                        {value: '3,749', label: {ko: '영향 예상 대상', en: 'Users affected'}},
+                        {
+                            text: {ko: '후속 변경과 확인 범위', en: 'Follow-up changes and what is verified'},
+                            children: [
+                                {
+                                    ko: '회원 무관 조회를 캐시로 분리했습니다. 스탬프북·생존 상세의 SQL 감소는 20261029 상용 판 코드 테스트로 확인했고, 날짜별 응답 관측은 성능 장에 조건과 함께 적었습니다',
+                                    en: 'Separated member-independent reads into caches. Code tests for production release 20261029 verified fewer SQL statements for stamp-book and survival-detail requests. The Performance chapter reports response-time observations with their sample conditions',
+                                },
+                                {
+                                    ko: '투어 시작의 잠금 읽기를 제거하고 중복 키 처리·횟수 갱신 순서를 바꿨습니다. 2026-10-06 기록에는 DB 타임아웃 정책도 정리돼 있습니다. 두 변경의 상용 태그 포함 여부는 확인하지 못했습니다',
+                                    en: 'Removed tour-entry locking reads, handled duplicate keys and reordered the count update. The October 6, 2026 record also documents a DB timeout policy. Inclusion of these two changes in the production tag is unverified',
+                                },
+                            ],
+                        },
                     ],
                 },
             ],
             aside: [
                 {
                     kind: 'note',
-                    title: {ko: '남은 것', en: 'What remained'},
+                    title: {ko: '아직 검증하지 않은 것', en: 'What remains unverified'},
                     desc: {
-                        ko: '정합성을 위해 쓰던 FOR UPDATE 를 걷는 작업, 로그 보관 주기 90일 → 30일, 그리고 20~30초 만에 성공하는 쿼리는 알림이 울리지 않는다는 문제 — DB 타임아웃 정책이 뒤따랐습니다.',
-                        en: 'Removing the FOR UPDATE used for consistency, cutting log retention from 90 to 30 days, and the fact that a query succeeding in 20–30 seconds never fires an alert — a DB timeout policy followed.',
-                    },
-                },
-                {
-                    kind: 'note',
-                    title: {ko: '두 번째 — 2026-10-01 00:10 KST 미션 오픈', en: 'The second outage — mission launch at 2026-10-01 00:10 KST'},
-                    desc: {
-                        ko: '자정 걸음 동기화와 00:10 KST 미션 오픈이 겹친 장애입니다. 당시 기록에는 커넥션 획득 실패 599,987건·데드락 15건·동시 요청 4,075건(Tomcat 상한 4,096)이 남았고, 00:13에는 1호기에서 OOM 7건이 기록됐습니다. 이후 회원 무관 조회에 캐시를 적용하고 투어 시작의 잠금 읽기를 제거했으며 DB 타임아웃을 조정했습니다. 성능 개선의 결정·배포는 제가, 분석·구현·측정은 Claude Code가 맡았습니다. 부하 재현 검증은 아직 하지 않았습니다 — 그래서 «검증 완료»라고 적지 않습니다.',
-                        en: 'Midnight step synchronization overlapped with the 00:10 KST mission launch. Incident records show 599,987 connection acquisition failures, 15 deadlocks and 4,075 concurrent requests against a Tomcat limit of 4,096; server 1 logged 7 OOM errors at 00:13. Subsequent changes cached member-independent reads, removed locking reads from tour entry and adjusted DB timeouts. I made the performance decisions and deployed; Claude Code analyzed, implemented and measured. The incident load has not been reproduced, so the response is not marked verified.',
+                        ko: '성능 개선의 결정·배포는 제가, 분석·구현·측정은 Claude Code가 맡았습니다. 부하 재현 검증은 아직 하지 않았습니다 — 그래서 «검증 완료»라고 적지 않습니다. 11/1 관측은 임시 증설 중의 운영 기록이며, 이 장애의 재현 시험이 아닙니다.',
+                        en: 'I made the performance decisions and deployed; Claude Code analyzed, implemented and measured. The incident load has not been reproduced, so the response is not marked verified. The November 1 observations were production records during temporary scale-up, not a reproduction of this incident.',
                     },
                 },
             ],
@@ -522,16 +465,12 @@ const orda: IProject = {
                             text: {ko: '회원과 무관한 값은 캐시, 회원의 값만 SQL', en: 'Member-independent values in caches, only member data in SQL'},
                             children: [
                                 {
-                                    ko: '투어 · 유형별 스탬프 수와 점수는 따로 세어 캐시하고, SQL 은 회원의 참여 · 획득 행만 읽는다',
-                                    en: 'Stamp counts and scores per tour and type are counted separately and cached; SQL reads only the member\'s participation and earned rows',
+                                    ko: '회원과 무관한 조회를 캐시로 분리했다. 위 SQL 수는 스탬프북·생존 상세의 코드 테스트에서 확인한 요청당 문장 수다',
+                                    en: 'Separated member-independent reads into caches. The SQL counts above are statements per request verified in stamp-book and survival-detail code tests',
                                 },
                                 {
                                     ko: '지도 반경 조회 — 앱이 늘 반경 1,000km로 요청하던 ST_Contains(ST_Buffer) SQL을 걷고, 전체 스탬프 캐시를 코드에서 거리로 거른다',
                                     en: 'Map radius search — replaced the ST_Contains(ST_Buffer) SQL used for the app\'s fixed 1,000km search radius with distance filtering over the cached stamp list',
-                                },
-                                {
-                                    ko: '메인 산 목록의 거리 쿼리와 지역 필터 CTE 는 투어 원본 캐시의 좌표 · 지역 코드로 대신했다',
-                                    en: 'The main mountain list\'s distance query and region-filter CTE were replaced by coordinates and region codes from the tour catalog cache',
                                 },
                             ],
                         },
@@ -554,10 +493,6 @@ const orda: IProject = {
                                 {
                                     ko: '메인 목록은 옛 SQL을 테스트 기준본으로 남겨 새 조회 결과와 대조했다. 이 응답 비교만으로 운영 부하에서의 성능을 검증한 것은 아니다',
                                     en: 'The main list keeps the old SQL as a test baseline for comparing query results. Matching responses does not establish performance under production load',
-                                },
-                                {
-                                    ko: '대가 — 어드민이 바꾼 스탬프 · 종목은 캐시 주기만큼 늦게 앱에 보인다',
-                                    en: 'The cost — stamp and activity changes made in the admin reach the app only after the cache period',
                                 },
                             ],
                         },
@@ -763,7 +698,7 @@ const orda: IProject = {
                 },
             ],
         },
-        /* 근거: orda.md §0·§3.3·§5 · server-orda-stamp fe3a124b(상용 태그 기준)·fcde3e56(증설 설정) */
+        /* 근거: orda.md §0·§2·§3.3·§5, older.md §2-1 · server-orda-stamp fe3a124b(상용 태그 기준)·fcde3e56(증설 설정) */
         {
             id: 'infra',
             label: {ko: '인프라', en: 'Infra'},
@@ -790,12 +725,8 @@ const orda: IProject = {
                     kind: 'bullets',
                     items: [
                         {
-                            text: {ko: 'Edge — 도메인과 트래픽 진입 정리', en: 'Edge — organizing domains and traffic entry'},
+                            text: {ko: '요청 진입과 TLS 처리', en: 'Request routing and TLS termination'},
                             children: [
-                                {
-                                    ko: 'Route 53으로 서비스 도메인과 환경별 레코드 관리',
-                                    en: 'Managed service domains and per-environment records in Route 53'
-                                },
                                 {
                                     ko: 'NLB는 L4 트래픽을 전달하고 WAS가 TLS를 처리 — 2026-10-31 상용 서버 2대에서 확인',
                                     en: 'The NLB forwards Layer 4 traffic; TLS terminates at the app servers — verified on two production servers on 2026-10-31'
@@ -812,25 +743,17 @@ const orda: IProject = {
                                     ko: '상용 API는 JAR로 실행하고 개발 서버는 Docker 이미지로 실행',
                                     en: 'The production API runs from a JAR; the development server runs a Docker image'
                                 },
-                                {
-                                    ko: '이미지 리사이징 등 비동기 후처리는 Lambda로 분리',
-                                    en: 'Split async post-processing such as image resizing into Lambda'
-                                },
                             ],
                         },
                         {
                             text: {
-                                ko: 'Data — 영속 계층과 정적 자산 분리',
-                                en: 'Data — separating persistence from static assets'
+                                ko: 'RDS writer — 관측 당시의 조건',
+                                en: 'RDS writer — capacity during the observation'
                             },
                             children: [
                                 {
-                                    ko: 'RDS에 트랜잭션 데이터, S3에 스탬프·이미지 자산 적재',
-                                    en: 'Transactional data in RDS, stamp and image assets in S3'
-                                },
-                                {
-                                    ko: 'RDS 는 Aurora 클러스터 — 3/1 장애 뒤 c2m16 → c4m32, 10/1 뒤 DB 타임아웃 4단계(잠금 10초 < 문장 15초 < 소켓 30초 < 트랜잭션 60초)',
-                                    en: 'RDS is an Aurora cluster — c2m16 → c4m32 after the 3/1 outage, four-tier DB timeouts after 10/1 (lock 10s < statement 15s < socket 30s < transaction 60s)'
+                                    ko: '2026-11-01 자정 관측은 RDS writer 8 vCPU 임시 증설 중의 값입니다. 해당 수치와 비교 한계는 성능 장에 적었습니다',
+                                    en: 'The midnight observations on 2026-11-01 used an RDS writer temporarily scaled to 8 vCPUs. The Performance chapter reports the measurements and limits of comparison'
                                 },
                             ],
                         },
@@ -846,7 +769,7 @@ const orda: IProject = {
                 },
             ],
         },
-        /* 근거: orda.md §0·§5 · server-orda-stamp fe3a124b(상용 태그 기준) · Jenkinsfile·upload.gradle */
+        /* 근거: orda.md §0·§5, older.md §2-1 · server-orda-stamp fe3a124b(상용 태그 기준) · Jenkinsfile·upload.gradle */
         {
             id: 'cicd',
             label: {ko: '배포', en: 'Delivery'},
@@ -873,11 +796,11 @@ const orda: IProject = {
                     kind: 'bullets',
                     items: [
                         {
-                            text: {ko: '개발 — 테스트에서 서버 배포까지', en: 'Development — from tests to deployment'},
+                            text: {ko: '개발 — Jenkins 파이프라인', en: 'Development — Jenkins pipeline'},
                             children: [
                                 {
-                                    ko: '테스트 → Qodana 정적 분석 → 이미지 빌드 → 레지스트리 푸시 → 개발 서버 SSH 배포',
-                                    en: 'Tests → Qodana static analysis → image build → registry push → SSH deployment to the development server'
+                                    ko: 'Docker·Jenkins를 개발 배포에 사용합니다. 상용 배포와 절차를 구분합니다',
+                                    en: 'Docker and Jenkins support development deployments. Production follows a separate procedure'
                                 },
                             ],
                         },
@@ -974,7 +897,7 @@ const orda: IProject = {
                 },
             ],
         },
-        /* 근거: orda.md §0·§3.3·§5 · server-orda-stamp fe3a124b(상용 태그 기준) · Jenkinsfile·upload.gradle·ops/monitoring/README.md */
+        /* 근거: orda.md 서두·§0·§1.3·§2·§3.3·§5 · server-orda-stamp fe3a124b · d35d5dff · 9805eea0 */
         {
             id: 'result',
             label: {ko: '성과', en: 'Outcome'},
@@ -985,15 +908,15 @@ const orda: IProject = {
                     kind: 'bullets',
                     items: [
                         {
-                            text: {ko: '성장 속도에 맞춰 구조를 단순하게 유지', en: 'Kept the structure simple as it grew'},
+                            text: {ko: '확인한 결과의 범위', en: 'Scope of the verified results'},
                             children: [
                                 {
-                                    ko: '과한 선반영 대신 필요한 시점에 계층을 확장하는 방식 선택',
-                                    en: 'Chose to add layers when needed instead of over-engineering upfront'
+                                    ko: '환급 결과는 첫 회차 상용 대사로 확인했습니다. 전체 기간의 처리 성공률로 넓혀 쓰지 않습니다',
+                                    en: 'Refund results were reconciled for the first production round. They do not establish a success rate across the full service history'
                                 },
                                 {
-                                    ko: '운영 인력이 적어도 이해 가능한 토폴로지 유지',
-                                    en: 'Kept a topology a small ops team can still reason about'
+                                    ko: '조회 개선은 상용 판 코드 테스트와 날짜별 운영 관측으로 나눠 적었습니다. 동일 조건의 성능 개선율과 장애 부하 재현은 검증하지 않았습니다',
+                                    en: 'Query improvements are reported as production-release code tests and dated observations. Performance gains under matched conditions and behavior under the incident load remain unverified'
                                 },
                             ],
                         },

@@ -2,9 +2,6 @@ import React, {ReactNode} from 'react';
 import {
     SiAmazonec2,
     SiAmazonrds,
-    SiAmazonroute53,
-    SiAmazons3,
-    SiAwslambda,
     SiDocker,
     SiGooglebigquery,
     SiGooglecloud,
@@ -17,7 +14,6 @@ import {
 import {
     FaBell,
     FaClockRotateLeft,
-    FaCodeBranch,
     FaCube,
     FaDatabase,
     FaDesktop,
@@ -119,7 +115,7 @@ export const PipelineDiagram = ({stages, caption}: { stages: IDiagramNode[]; cap
    생성 리소스 — 스크린샷이 없는 프로젝트를 위한 아키텍처 다이어그램
    ========================================================================== */
 
-/** 오르다: AWS 클라우드 인프라 토폴로지 */
+/* 근거: orda.md §2·§3.3·§5 · server-orda-stamp fe3a124b · fcde3e56 */
 export const AwsTopologyDiagram = () => (
     <TierDiagram
         caption={{
@@ -129,10 +125,9 @@ export const AwsTopologyDiagram = () => (
         tiers={[
             {
                 label: 'Edge',
-                caption: {ko: '도메인 · 트래픽 분배', en: 'Domain · traffic distribution'},
+                caption: {ko: '트래픽 전달', en: 'Traffic forwarding'},
                 tone: 'violet',
                 nodes: [
-                    {label: 'Route 53', sub: {ko: 'DNS / 도메인', en: 'DNS / domains'}, icon: <SiAmazonroute53/>, tone: 'violet'},
                     {label: 'NLB', sub: {ko: 'L4 트래픽 전달', en: 'Layer 4 forwarding'}, icon: <FaTowerBroadcast/>, tone: 'violet'},
                 ],
             },
@@ -143,16 +138,14 @@ export const AwsTopologyDiagram = () => (
                 nodes: [
                     {label: 'EC2', sub: {ko: '기본 2대 · 임시 증설 이력은 아래', en: 'Baseline: two · scaling history below'}, icon: <SiAmazonec2/>, tone: 'blue'},
                     {label: 'Spring Boot', sub: {ko: 'Kotlin API · TLS 처리', en: 'Kotlin API · TLS termination'}, icon: <SiSpringboot/>, tone: 'blue'},
-                    {label: 'Lambda', sub: {ko: '비동기 후처리', en: 'Async post-processing'}, icon: <SiAwslambda/>, tone: 'blue'},
                 ],
             },
             {
                 label: 'Data',
-                caption: {ko: '영속 계층 · 정적 자산', en: 'Persistence · static assets'},
+                caption: {ko: '데이터베이스', en: 'Database'},
                 tone: 'green',
                 nodes: [
-                    {label: 'RDS', sub: {ko: '트랜잭션 DB', en: 'Transactional DB'}, icon: <SiAmazonrds/>, tone: 'green'},
-                    {label: 'S3', sub: {ko: '이미지 · 스탬프 자산', en: 'Image & stamp assets'}, icon: <SiAmazons3/>, tone: 'green'},
+                    {label: 'RDS', sub: {ko: '2026-11-01 writer 8 vCPU · 임시 증설 중', en: 'Writer: 8 vCPUs on 2026-11-01 · temporary scale-up'}, icon: <SiAmazonrds/>, tone: 'green'},
                 ],
             },
         ]}
@@ -160,6 +153,7 @@ export const AwsTopologyDiagram = () => (
 );
 
 /** 상용 수동 절차를 개발 자동 배포의 다음 단계처럼 잇지 않습니다. */
+/* 근거: orda.md §5, older.md §2-1 · server-orda-stamp fe3a124b · Jenkinsfile·upload.gradle */
 export const CicdPipelineDiagram = () => (
     <PipelineDiagram
         caption={{
@@ -167,11 +161,9 @@ export const CicdPipelineDiagram = () => (
             en: 'Automated development delivery. Production follows a separate process: upload the JAR, then manually replace it and restart one server at a time — no rolling deployment script yet',
         }}
         stages={[
-            {label: 'Commit', sub: {ko: '브랜치 전략 기반 형상 관리', en: 'Branch-strategy source control'}, icon: <FaCodeBranch/>, tone: 'neutral'},
-            {label: 'Jenkins', sub: {ko: '빌드 · 테스트 자동 트리거', en: 'Automated build & test triggers'}, icon: <SiJenkins/>, tone: 'blue'},
-            {label: 'Docker', sub: {ko: '이미지 빌드 · 태깅', en: 'Image build & tagging'}, icon: <SiDocker/>, tone: 'blue'},
-            {label: 'Registry', sub: {ko: '이미지 레지스트리 적재', en: 'Image registry push'}, icon: <FaCube/>, tone: 'violet'},
-            {label: 'Deploy', sub: {ko: '개발 서버 SSH 배포', en: 'SSH deployment to development'}, icon: <SiAmazonec2/>, tone: 'green'},
+            {label: 'Jenkins', sub: {ko: '개발 배포 파이프라인', en: 'Development deployment pipeline'}, icon: <SiJenkins/>, tone: 'blue'},
+            {label: 'Docker', sub: {ko: '개발 실행 환경', en: 'Development runtime'}, icon: <SiDocker/>, tone: 'blue'},
+            {label: 'Deploy', sub: {ko: '개발 서버 배포', en: 'Development deployment'}, icon: <SiAmazonec2/>, tone: 'green'},
         ]}
     />
 );
@@ -218,8 +210,8 @@ export const ObservabilityDiagram = () => (
 export const DomainContextDiagram = () => (
     <TierDiagram
         caption={{
-            ko: '헥사고날 계층 위의 AIR · Toyota 모듈 — MCP·실행 기록·화면 재작성은 Claude와 공동 구현한 로컬 개발 브랜치, 원격 반영·배포 미확인',
-            en: 'AIR and Toyota modules on hexagonal layers — MCP, run history and the UI rewrite were co-developed with Claude on a local development branch; remote integration and deployment are unverified',
+            ko: '원격 main 코드 기준의 계층·잡·대시보드 — MCP·실행 기록·화면 재작성은 Claude와 공동 구현한 로컬 개발 브랜치, 원격 반영·배포 미확인',
+            en: 'Layers, jobs and dashboards in remote main code — MCP, run history and the UI rewrite were co-developed with Claude on a local development branch; remote integration and deployment are unverified',
         }}
         tiers={[
             {
