@@ -164,7 +164,7 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         hero: {
             kicker: 'Backend Engineer',
-            desc: '위치 기반 서비스 오르다의 백엔드 설계와 서버 운영, PG 결제·환급 연동을 맡았습니다. 2026-10-01 장애에 대응했고, 후속 조치는 부하 재현으로 검증하지 않았습니다. 당시 포트폴리오에 기록한 도서 검색 과제에서는 미들웨어를 걷어 유지보수 프로그램을 3개에서 1개로 줄였습니다.',
+            desc: '위치 기반 서비스 오르다의 백엔드 설계와 서버 운영, PG 결제·환급 연동을 맡고 있습니다. 2026-10-01 장애 뒤에는 회원과 무관한 조회를 캐시로 나눠 요청당 SQL을 줄였습니다. 이전 직장의 도서 검색 과제에서는 미들웨어를 걷어 유지보수할 프로그램을 3개에서 1개로 줄였습니다.',
             ctaProject: '프로젝트 보기',
         },
         stats: {
@@ -357,7 +357,7 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         hero: {
             kicker: 'Backend Engineer',
-            desc: 'I am responsible for backend design, server operations and payment/refund integration for ORDA, a location-based service. I responded to the October 1, 2026 outage; the follow-up changes have not been validated by reproducing its load. My earlier portfolio records the library search upgrade: I removed the middleware, reducing the programs to maintain from three to one.',
+            desc: 'I run backend design, server operations and payment/refund integration for ORDA, a location-based service. After the October 1, 2026 outage, I moved member-independent reads into caches and cut the SQL run per request. At my previous employer, I removed the middleware from a library search system, reducing the programs to maintain from three to one.',
             ctaProject: 'View Projects',
         },
         stats: {

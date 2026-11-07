@@ -13,15 +13,15 @@ interface ILogLine {
  * 첫 화면에서 가장 구체적으로 보이는 값이 근거 없는 값이면 나머지 숫자까지 믿을 수 없게 된다.
  */
 const LOG_LINES: ILogLine[] = [
+    {tag: 'orda', level: 'WARN', text: '2026-10-01 00:10 KST mission launch · connection pool exhaustion · incident load not reproduced'},
+    {tag: 'orda', level: 'INFO', text: 'stamp-book SQL per request 7 → 4 · code tests for production release 20261029 · not measured latency'},
+    {tag: 'orda', level: 'INFO', text: '2026-11-01 00:10 mission launch · peak ~700 req/s · RDS writer CPU max 19.4% · temporary scale-up: 4 WAS, writer 8 vCPU · not a load test'},
+    {tag: 'orda', level: 'INFO', text: '2026-09-22 prod · round 1, 3 missions · 42 refunds: all PG success, counts matched'},
+    {tag: 'orda', level: 'DEPLOY', text: 'dev: Docker + Jenkins deployment · prod: JAR upload → manual restart, one server at a time'},
+    {tag: 'navi', level: 'INFO', text: 'remote main code · AIR + Toyota · 35 BigQuery source tables → 22 @Scheduled jobs → 22 MySQL aggregate tables → 4 Grafana dashboards'},
     {tag: 'lib', level: 'INFO', text: 'Artillery · search p99 7.5s · avg. 5 req/s · 300 total vusers · test date/server environment unknown'},
     {tag: 'lib', level: 'INFO', text: 'Artillery · search p99 93ms · avg. 100 req/s · 6,000 total vusers · test date/server environment unknown · no matched-load comparison'},
     {tag: 'lib', level: 'DEPLOY', text: 'hybrid app · Play Store + App Store releases per resume/portfolio · release dates/current listings unverified'},
-    {tag: 'orda', level: 'DEPLOY', text: 'dev: Docker + Jenkins deployment · prod: JAR upload → manual restart, one server at a time'},
-    {tag: 'orda', level: 'WARN', text: '2026-10-01 00:10 KST mission launch · connection pool exhaustion · incident load not reproduced'},
-    {tag: 'orda', level: 'INFO', text: 'stamp-book SQL per request 7 → 4 · code tests for production release 20261029 · not measured latency'},
-    {tag: 'orda', level: 'INFO', text: '2026-11-01 midnight monitoring · RDS writer CPU max 19.4% · temporary scale-up: 4 WAS, writer 8 vCPU · no load test'},
-    {tag: 'orda', level: 'INFO', text: '2026-09-22 prod · round 1, 3 missions · 42 refunds: all PG success, counts matched'},
-    {tag: 'navi', level: 'INFO', text: 'remote main code · AIR + Toyota · 35 BigQuery source tables → 22 @Scheduled jobs → 22 MySQL aggregate tables → 4 Grafana dashboards'},
 ];
 
 const LEVEL_CLASS: Record<ILogLine['level'], string> = {

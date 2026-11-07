@@ -40,8 +40,8 @@ const orda: IProject = {
             en: 'Separated member-independent reads into caches — code tests for production release 20261029 counted SQL statements per request: stamp book 7 → 4; survival detail 8 → 4 signed in and 5 → 0 signed out. These are query counts, not production latency measurements',
         },
         {
-            ko: '성능 개선의 결정·배포는 제가, 분석·구현·측정은 Claude Code가 담당 — 2026-10-01 장애 부하 재현은 검증하지 않았다',
-            en: 'For performance work, I made decisions and deployed; Claude Code handled analysis, implementation and measurement — the 2026-10-01 incident load has not been reproduced',
+            ko: '2026-11-01 자정 미션 오픈 운영 관측 — 1시간 42.4만 요청·최대 약 700건/초에서 RDS writer CPU 최대 19.4%. WAS 4대·writer 8 vCPU 임시 증설 중이었고 부하 시험은 아니다',
+            en: 'Production monitoring at the 2026-11-01 midnight mission launch — 424K requests in one hour, peaking near 700/s, with RDS writer CPU at most 19.4%. This was during a temporary scale-up to 4 app servers and an 8-vCPU writer, not a load test',
         },
         {
             ko: '서버 운영 — 개발은 Jenkins 파이프라인으로 배포하고, 상용은 JAR 업로드 후 사람이 한 대씩 재기동',
@@ -54,12 +54,12 @@ const orda: IProject = {
             en: 'Entry-fee payments needed to connect to refunds and payouts after the mission. At mission launch, repeated reads put pressure on the database.',
         },
         action: {
-            ko: '결제 흐름을 연동하고 회원 무관 조회를 캐시로 분리했다. 성능 개선은 제가 결정·배포하고 Claude Code가 분석·구현·측정했다.',
-            en: 'Integrated the payment flow and separated member-independent reads into caches. For performance work, I made decisions and deployed; Claude Code analyzed, implemented and measured.',
+            ko: '결제 흐름을 연동하고 회원 무관 조회를 캐시로 분리했다.',
+            en: 'Integrated the payment flow and separated member-independent reads into caches.',
         },
         result: {
-            ko: '환급은 상용 첫 회차 대사로, SQL 감소는 상용 판 코드 테스트로 확인했다. SQL 수는 운영 응답시간 실측과 다르며 장애 부하 재현은 검증하지 않았다.',
-            en: 'Refunds were reconciled for the first production round; code tests for the production release verified fewer SQL statements. Query counts do not measure production latency, and the incident load has not been reproduced.',
+            ko: '환급은 상용 첫 회차 대사로, SQL 감소는 상용 판 코드 테스트로 확인했다. SQL 수는 운영 응답시간 실측과 다르며 장애 부하 재현은 검증하지 않았다. 11/1 자정 미션 오픈은 임시 증설 상태에서 최대 약 700건/초를 RDS writer CPU 19.4% 안에서 받았다.',
+            en: 'Refunds were reconciled for the first production round; code tests for the production release verified fewer SQL statements. Query counts do not measure production latency, and the incident load has not been reproduced. At the 11/1 midnight launch, running on temporarily scaled-up servers, the service peaked near 700 requests/s with RDS writer CPU at 19.4%.',
         },
     },
     stacks: ['Kotlin', 'Spring Boot', 'MyBatis', 'MySQL · RDS', 'Caffeine', 'AWS', 'Prometheus · Grafana'],
@@ -95,8 +95,8 @@ const orda: IProject = {
                             text: {ko: '조회 개선의 결정과 배포', en: 'Query improvements — decisions and deployment'},
                             children: [
                                 {
-                                    ko: '회원 무관 조회를 캐시로 분리했습니다. 개선의 결정·배포는 제가, 분석·구현·측정은 Claude Code가 맡았습니다',
-                                    en: 'Separated member-independent reads into caches. I made decisions and deployed; Claude Code handled analysis, implementation and measurement'
+                                    ko: '회원 무관 조회를 캐시로 분리했습니다',
+                                    en: 'Separated member-independent reads into caches'
                                 },
                                 {
                                     ko: '요청당 SQL 수는 상용 판 코드 테스트로 확인했습니다. 장애 부하 재현은 검증하지 않았습니다',
@@ -153,8 +153,8 @@ const orda: IProject = {
                                     en: 'The journal proposed READ COMMITTED. The verified commit instead removes locking reads, handles duplicate keys and changes the order of the count update',
                                 },
                                 {
-                                    ko: '성능 작업의 결정·배포는 제가, 분석·구현·측정은 Claude Code가 맡았습니다. 이 변경의 상용 태그 20261029 포함 여부와 장애 부하 재현 결과는 확인하지 못했습니다',
-                                    en: 'For performance work, I made decisions and deployed; Claude Code handled analysis, implementation and measurement. Inclusion of this specific change in production tag 20261029 is unverified, and the incident load has not been reproduced',
+                                    ko: '이 변경의 상용 태그 20261029 포함 여부와 장애 부하 재현 결과는 확인하지 못했습니다',
+                                    en: 'Inclusion of this specific change in production tag 20261029 is unverified, and the incident load has not been reproduced',
                                 },
                             ],
                         },
@@ -432,8 +432,8 @@ const orda: IProject = {
                     kind: 'note',
                     title: {ko: '아직 검증하지 않은 것', en: 'What remains unverified'},
                     desc: {
-                        ko: '성능 개선의 결정·배포는 제가, 분석·구현·측정은 Claude Code가 맡았습니다. 부하 재현 검증은 아직 하지 않았습니다 — 그래서 «검증 완료»라고 적지 않습니다. 11/1 관측은 임시 증설 중의 운영 기록이며, 이 장애의 재현 시험이 아닙니다.',
-                        en: 'I made the performance decisions and deployed; Claude Code analyzed, implemented and measured. The incident load has not been reproduced, so the response is not marked verified. The November 1 observations were production records during temporary scale-up, not a reproduction of this incident.',
+                        ko: '부하 재현 검증은 아직 하지 않았습니다 — 그래서 «검증 완료»라고 적지 않습니다. 11/1 관측은 임시 증설 중의 운영 기록이며, 이 장애의 재현 시험이 아닙니다.',
+                        en: 'The incident load has not been reproduced, so the response is not marked verified. The November 1 observations were production records during temporary scale-up, not a reproduction of this incident.',
                     },
                 },
             ],
