@@ -173,8 +173,8 @@ const projects: IProject[] = [
                 en: 'Connected entry-fee payments, refunds and prize payouts — reconciliation of 42 refunds across 3 missions in the first production round on 2026-09-22 confirmed PG success for every refund and matching expected and processed counts',
             },
             {
-                ko: 'AWS 인프라 · Jenkins/Harbor 배포 · Prometheus/Grafana 관측을 혼자 세우고 상용 2대를 운영',
-                en: 'Built the AWS infrastructure, Jenkins/Harbor delivery and Prometheus/Grafana observability alone and ran two production servers',
+                ko: '서버 운영 — 개발은 Jenkins·Harbor 파이프라인으로 배포하고, 상용은 JAR 업로드 후 사람이 한 대씩 재기동',
+                en: 'Server operations — the Jenkins and Harbor pipeline deploys to development; production uses JAR uploads followed by manual restarts, one server at a time',
             },
         ],
         story: {
@@ -227,8 +227,8 @@ const projects: IProject[] = [
                                 text: {ko: '인프라 전주기 소유 (Owner)', en: 'Owned the full infrastructure lifecycle'},
                                 children: [
                                     {
-                                        ko: '계정·네트워크 설계부터 배포·모니터링까지 단독 구축',
-                                        en: 'Built everything from account and network design through deployment and monitoring'
+                                        ko: '개발 서버의 배포 자동화와 상용 서버의 수동 배포·모니터링 운영',
+                                        en: 'Automated development deployments and handled manual production deployments and monitoring'
                                     },
                                     {
                                         ko: '초기 MVP 구성에서 성능 안정화 단계까지 단계적으로 확장',
@@ -717,14 +717,15 @@ const projects: IProject[] = [
                     },
                 ],
             },
+            /* 근거: orda.md §0·§3.3·§5 · server-orda-stamp fe3a124b(상용 태그 기준)·fcde3e56(증설 설정) */
             {
                 id: 'infra',
                 label: {ko: '인프라', en: 'Infra'},
                 title: {ko: 'AWS 클라우드 인프라 토폴로지', en: 'AWS cloud infrastructure topology'},
                 icon: <FaCloud/>,
                 lead: {
-                    ko: '비즈니스 성장 속도에 맞춰 단순하게 유지할 수 있는 최소 구성으로 설계했습니다.',
-                    en: 'I designed the smallest configuration that could stay simple as the business grew.',
+                    ko: '상용 API는 NLB를 거쳐 WAS로 요청을 받습니다. 2026-10-31 상용 서버 2대에서 확인한 구성에서는 WAS가 TLS를 처리합니다.',
+                    en: 'Production API traffic reaches the app servers through an NLB. In the configuration verified on two production servers on 2026-10-31, TLS terminates at the app servers.',
                 },
                 blocks: [
                     {
@@ -750,8 +751,8 @@ const projects: IProject[] = [
                                         en: 'Managed service domains and per-environment records in Route 53'
                                     },
                                     {
-                                        ko: 'ALB에서 HTTPS 종단 처리 및 헬스체크 기반 라우팅',
-                                        en: 'Terminated HTTPS at the ALB and routed on health checks'
+                                        ko: 'NLB는 L4 트래픽을 전달하고 WAS가 TLS를 처리 — 2026-10-31 상용 서버 2대에서 확인',
+                                        en: 'The NLB forwards Layer 4 traffic; TLS terminates at the app servers — verified on two production servers on 2026-10-31'
                                     },
                                 ],
                             },
@@ -762,8 +763,8 @@ const projects: IProject[] = [
                                 },
                                 children: [
                                     {
-                                        ko: '상용 EC2 2대에서 Kotlin/Spring Boot API 구동 — HikariCP 100 · Tomcat 스레드 4,096. 개발 서버는 Docker 이미지',
-                                        en: 'The Kotlin/Spring Boot API runs on two production EC2 instances — HikariCP 100, Tomcat threads 4,096. The dev server runs the Docker image'
+                                        ko: '상용 API는 JAR로 실행하고 개발 서버는 Docker 이미지로 실행',
+                                        en: 'The production API runs from a JAR; the development server runs a Docker image'
                                     },
                                     {
                                         ko: '이미지 리사이징 등 비동기 후처리는 Lambda로 분리',
@@ -789,16 +790,25 @@ const projects: IProject[] = [
                             },
                         ],
                     },
+                    {
+                        kind: 'note',
+                        title: {ko: '기본 구성과 임시 증설', en: 'Baseline capacity and temporary scaling'},
+                        desc: {
+                            ko: '기본 구성은 상용 EC2 2대입니다. 2026-10-30부터 11-02까지 예정된 임시 증설로 11-01에는 4대에서 관측했습니다. 2026-11-08 근거 확인 시점까지 원복 완료 기록은 확인하지 못했습니다.',
+                            en: 'The baseline is two production EC2 instances. A temporary increase scheduled for 2026-10-30 through 11-02 was in place during the 11-01 observations, with four instances. The evidence review on 2026-11-08 found no record confirming a return to baseline.',
+                        },
+                    },
                 ],
             },
+            /* 근거: orda.md §0·§5 · server-orda-stamp fe3a124b(상용 태그 기준) · Jenkinsfile·upload.gradle */
             {
                 id: 'cicd',
                 label: {ko: '배포', en: 'Delivery'},
-                title: {ko: '빌드 · 배포 파이프라인 자동화', en: 'Build and deployment pipeline automation'},
+                title: {ko: '개발 자동 배포 · 상용 수동 배포', en: 'Automated development delivery, manual production deployment'},
                 icon: <SiDocker/>,
                 lead: {
-                    ko: '커밋에서 테스트·이미지·레지스트리·개발 서버까지를 Jenkins 한 흐름으로 묶었습니다. 상용은 서버 2대에 사람이 올립니다.',
-                    en: 'Commit through tests, image, registry and the dev server runs as one Jenkins flow. Production is two servers that a person deploys to.',
+                    ko: 'Jenkins 파이프라인은 개발 서버 배포까지 이어집니다. 상용 배포 단계는 건너뛰며, JAR 업로드 뒤의 교체·재기동은 사람이 진행합니다.',
+                    en: 'The Jenkins pipeline deploys through to the development server and skips production deployment. In production, a person replaces the JAR and restarts each server after upload.',
                 },
                 blocks: [
                     {
@@ -806,8 +816,8 @@ const projects: IProject[] = [
                         media: {
                             node: <CicdPipelineDiagram/>,
                             alt: {
-                                ko: 'Jenkins와 Harbor 기반 배포 파이프라인 다이어그램',
-                                en: 'Diagram of the Jenkins and Harbor deployment pipeline'
+                                ko: 'Jenkins와 Harbor 기반 개발 서버 배포 파이프라인 — 상용은 별도 수동 배포',
+                                en: 'Jenkins and Harbor pipeline for development deployments — production is deployed manually in a separate process'
                             },
                             frame: 'plain',
                             size: 'full',
@@ -817,41 +827,24 @@ const projects: IProject[] = [
                         kind: 'bullets',
                         items: [
                             {
-                                text: {ko: 'Jenkins 기반 빌드 자동화', en: 'Build automation on Jenkins'},
+                                text: {ko: '개발 — 테스트에서 서버 배포까지', en: 'Development — from tests to deployment'},
                                 children: [
                                     {
-                                        ko: '브랜치 전략에 맞춘 자동 빌드·테스트 트리거 구성',
-                                        en: 'Wired automatic build and test triggers to the branch strategy'
-                                    },
-                                    {
-                                        ko: '환경별(dev/prod) 파라미터 분리로 잘못된 배포 차단',
-                                        en: 'Separated dev/prod parameters to block mistaken deployments'
+                                        ko: '테스트 → Qodana 정적 분석 → 이미지 빌드 → Harbor 푸시 → 개발 서버 SSH 배포',
+                                        en: 'Tests → Qodana static analysis → image build → Harbor push → SSH deployment to the development server'
                                     },
                                 ],
                             },
                             {
-                                text: {ko: 'Harbor 사설 레지스트리 운영', en: 'Running a private Harbor registry'},
+                                text: {ko: '상용 — 업로드 뒤 교체·재기동은 수동', en: 'Production — manual replacement and restart after upload'},
                                 children: [
                                     {
-                                        ko: '이미지 태깅 규칙을 정해 롤백 지점을 명확히 확보',
-                                        en: 'Defined image tagging rules so rollback points stay unambiguous'
+                                        ko: 'Jenkins의 상용 배포 단계는 건너뛴다. 상용 업로드 작업도 JAR 전송까지만 수행한다',
+                                        en: 'Jenkins skips the production deployment stage. The production upload task only transfers the JAR'
                                     },
                                     {
-                                        ko: '외부 레지스트리 의존 없이 내부에서 이미지 수명 관리',
-                                        en: 'Managed image lifecycle in-house without external registry dependencies'
-                                    },
-                                ],
-                            },
-                            {
-                                text: {ko: '배포 리스크 축소', en: 'Reducing deployment risk'},
-                                children: [
-                                    {
-                                        ko: '테스트 → Qodana 정적 분석 → 이미지 빌드 → Harbor 푸시 → 개발 서버 SSH 배포. 상용 2대는 jar 를 올려 한 대씩 재기동 — 롤링 스크립트는 아직 없다',
-                                        en: 'Tests → Qodana static analysis → image build → Harbor push → SSH deploy to dev. Production is two servers that get the jar and restart one at a time — no rolling script yet'
-                                    },
-                                    {
-                                        ko: '배포 결과를 Slack 채널로 통보해 실패를 즉시 인지',
-                                        en: 'Reported deployment results to a Slack channel so failures surface immediately'
+                                        ko: '서버를 한 대씩 멈추고 JAR를 교체한 뒤 재기동한다 — 이 순서를 자동 실행하는 롤링 배포 스크립트는 아직 없다',
+                                        en: 'A person stops each server, replaces the JAR and restarts it before moving to the next — no script automates this rolling sequence yet'
                                     },
                                 ],
                             },
@@ -927,6 +920,7 @@ const projects: IProject[] = [
                     },
                 ],
             },
+            /* 근거: orda.md §0·§3.3·§5 · server-orda-stamp fe3a124b(상용 태그 기준) · Jenkinsfile·upload.gradle·ops/monitoring/README.md */
             {
                 id: 'result',
                 label: {ko: '성과', en: 'Outcome'},
@@ -951,13 +945,17 @@ const projects: IProject[] = [
                             },
                             {
                                 text: {
-                                    ko: '릴리즈 이후 리스크 관리 가능한 상태로 인계 가능',
-                                    en: 'Left it in a state where risk stays manageable post-release'
+                                    ko: '자동화한 범위와 남은 수동 작업',
+                                    en: 'What is automated and what still needs an operator'
                                 },
                                 children: [
                                     {
-                                        ko: '배포·모니터링·알림이 문서 없이도 동작하도록 자동화',
-                                        en: 'Automated deployment, monitoring and alerting so they run without a runbook'
+                                        ko: '개발 서버 배포는 파이프라인으로 연결했다. 상용은 JAR 업로드 뒤 교체·순차 재기동을 사람이 수행한다',
+                                        en: 'The pipeline handles development deployments. In production, an operator replaces the uploaded JAR and restarts servers one at a time'
+                                    },
+                                    {
+                                        ko: 'Prometheus 규칙은 평가하지만 Alertmanager가 없어 메트릭 알림을 발송하지 않는다',
+                                        en: 'Prometheus evaluates alert rules, but metric alerts are not delivered because Alertmanager is not configured'
                                     },
                                 ],
                             },

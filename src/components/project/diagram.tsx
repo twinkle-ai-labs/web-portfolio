@@ -129,7 +129,10 @@ export const PipelineDiagram = ({stages, caption}: { stages: IDiagramNode[]; cap
 /** 오르다: AWS 클라우드 인프라 토폴로지 */
 export const AwsTopologyDiagram = () => (
     <TierDiagram
-        caption={{ko: 'AWS 기반 오르다 인프라 토폴로지', en: 'ORDA infrastructure topology on AWS'}}
+        caption={{
+            ko: 'NLB·WAS TLS 구성은 2026-10-31 상용 2대에서 확인. 기본 2대·11-01 임시 4대 — 2026-11-08 근거 기준 원복 완료 미확인',
+            en: 'NLB routing and TLS at the app servers were verified on two production servers on 2026-10-31. Baseline: two instances; temporarily four on 11-01. Return to baseline is unconfirmed as of the 2026-11-08 evidence review',
+        }}
         tiers={[
             {
                 label: 'Edge',
@@ -137,16 +140,16 @@ export const AwsTopologyDiagram = () => (
                 tone: 'violet',
                 nodes: [
                     {label: 'Route 53', sub: {ko: 'DNS / 도메인', en: 'DNS / domains'}, icon: <SiAmazonroute53/>, tone: 'violet'},
-                    {label: 'ALB', sub: {ko: 'HTTPS 종단 · 라우팅', en: 'HTTPS termination · routing'}, icon: <FaTowerBroadcast/>, tone: 'violet'},
+                    {label: 'NLB', sub: {ko: 'L4 트래픽 전달', en: 'Layer 4 forwarding'}, icon: <FaTowerBroadcast/>, tone: 'violet'},
                 ],
             },
             {
                 label: 'Application',
-                caption: {ko: '컨테이너 기반 API 서버', en: 'Container-based API servers'},
+                caption: {ko: '상용 JAR · 개발 Docker', en: 'Production JAR · development Docker'},
                 tone: 'blue',
                 nodes: [
-                    {label: 'EC2', sub: {ko: '상용 2대', en: 'Two prod instances'}, icon: <SiAmazonec2/>, tone: 'blue'},
-                    {label: 'Spring Boot', sub: {ko: 'Kotlin API', en: 'Kotlin API'}, icon: <SiSpringboot/>, tone: 'blue'},
+                    {label: 'EC2', sub: {ko: '기본 2대 · 임시 증설 이력은 아래', en: 'Baseline: two · scaling history below'}, icon: <SiAmazonec2/>, tone: 'blue'},
+                    {label: 'Spring Boot', sub: {ko: 'Kotlin API · TLS 처리', en: 'Kotlin API · TLS termination'}, icon: <SiSpringboot/>, tone: 'blue'},
                     {label: 'Lambda', sub: {ko: '비동기 후처리', en: 'Async post-processing'}, icon: <SiAwslambda/>, tone: 'blue'},
                 ],
             },
@@ -163,16 +166,19 @@ export const AwsTopologyDiagram = () => (
     />
 );
 
-/** 오르다: 빌드 · 배포 자동화 파이프라인 */
+/** 상용 수동 절차를 개발 자동 배포의 다음 단계처럼 잇지 않습니다. */
 export const CicdPipelineDiagram = () => (
     <PipelineDiagram
-        caption={{ko: 'Jenkins · Harbor 기반 배포 자동화 파이프라인', en: 'Deployment automation pipeline on Jenkins and Harbor'}}
+        caption={{
+            ko: '개발 서버 자동 배포 흐름. 상용은 별도로 JAR를 올리고 사람이 한 대씩 교체·재기동 — 롤링 배포 스크립트는 아직 없다',
+            en: 'Automated development delivery. Production follows a separate process: upload the JAR, then manually replace it and restart one server at a time — no rolling deployment script yet',
+        }}
         stages={[
             {label: 'Commit', sub: {ko: '브랜치 전략 기반 형상 관리', en: 'Branch-strategy source control'}, icon: <FaCodeBranch/>, tone: 'neutral'},
             {label: 'Jenkins', sub: {ko: '빌드 · 테스트 자동 트리거', en: 'Automated build & test triggers'}, icon: <SiJenkins/>, tone: 'blue'},
             {label: 'Docker', sub: {ko: '이미지 빌드 · 태깅', en: 'Image build & tagging'}, icon: <SiDocker/>, tone: 'blue'},
             {label: 'Harbor', sub: {ko: '사설 레지스트리 적재', en: 'Private registry push'}, icon: <SiHarbor/>, tone: 'violet'},
-            {label: 'Deploy', sub: {ko: '개발 서버 SSH 배포 · 상용 2대', en: 'SSH deploy to dev · two prod servers'}, icon: <SiAmazonec2/>, tone: 'green'},
+            {label: 'Deploy', sub: {ko: '개발 서버 SSH 배포', en: 'SSH deployment to development'}, icon: <SiAmazonec2/>, tone: 'green'},
         ]}
     />
 );

@@ -16,7 +16,7 @@ const LOG_LINES: ILogLine[] = [
     {tag: 'lib', level: 'INFO', text: 'Artillery · search p99 7.5s · avg. 5 req/s · 300 total vusers · test date/server environment unknown'},
     {tag: 'lib', level: 'INFO', text: 'Artillery · search p99 93ms · avg. 100 req/s · 6,000 total vusers · test date/server environment unknown · no matched-load comparison'},
     {tag: 'lib', level: 'DEPLOY', text: 'hybrid app → Play Store · App Store'},
-    {tag: 'orda', level: 'DEPLOY', text: 'orda-api → AWS · 2 prod servers · jenkins → harbor'},
+    {tag: 'orda', level: 'DEPLOY', text: 'dev: Jenkins → Harbor → SSH deploy · prod: JAR upload → manual restart, one server at a time'},
     {tag: 'orda', level: 'WARN', text: '03-01 09:00 mission open — 700 req/min, RDS saturated'},
     {tag: 'orda', level: 'OK', text: 'tour-list query 208ms → 30ms · push split delivery · 71K members'},
     {tag: 'orda', level: 'INFO', text: '2026-11-01 midnight monitoring · RDS writer CPU max 19.4% · temporary scale-up: 4 WAS, writer 8 vCPU · no load test'},

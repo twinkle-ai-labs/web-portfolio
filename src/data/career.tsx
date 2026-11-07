@@ -63,8 +63,8 @@ const careers: ICareer[] = [
                 en: 'Sole owner of the full server & infrastructure architecture lifecycle for a new service',
             },
             {
-                ko: 'AWS 클라우드 토폴로지와 Jenkins·Harbor 기반 CI/CD 파이프라인 단독 구축',
-                en: 'Single-handedly built the AWS topology and the Jenkins·Harbor CI/CD pipeline',
+                ko: '오르다 AWS 인프라 운영 — 개발은 Jenkins·Harbor로 배포, 상용은 JAR 업로드 뒤 수동 순차 재기동',
+                en: 'Operated ORDA infrastructure on AWS — Jenkins and Harbor deploy to development; production uses JAR uploads and manual restarts, one server at a time',
             },
             {
                 ko: 'AIR·Toyota 서버 유지보수 참여와 BigQuery 기반 통합통계 서버 설계·개발 병행',
