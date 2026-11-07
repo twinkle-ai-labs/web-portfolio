@@ -1247,7 +1247,7 @@ const projects: IProject[] = [
                 ],
             },
             {
-                /* 근거: air · server-routelib2 · server-toyota-hbnavi · server-traffic-trafficadminv2 · server-united-navi 의 사용자 커밋 */
+                /* 근거: navi.md §2·§4 — air 4808981 · server-routelib2 dc4af40 · server-toyota-hbnavi 60d1494 · server-united-navi 688cb05 */
                 id: 'operations',
                 label: {ko: '내비 운영', en: 'Navi ops'},
                 title: {ko: '내비 서버에서 한 일 — 배경이지 성과가 아니다', en: 'Work on the navigation servers — background, not a headline'},
@@ -1268,25 +1268,17 @@ const projects: IProject[] = [
                                         en: 'Routing protocol v2.2.9: military-zone avoidance as packet bit flags. The first flag values were wrong (0x32, 0x64) and were corrected to 0x20, 0x40 three months later',
                                     },
                                     {
-                                        ko: '로그 API 연동(CCTV · 캐시 이벤트), AIR × 오르다 연동 API, 길찾기 버그 수정, 오퍼월 중복지급 방어(거래 ID + AppKey)',
-                                        en: 'Log API integration (CCTV and cache events), AIR × ORDA integration API, routing bug fix, offerwall double-payment guard keyed on transaction ID and AppKey',
-                                    },
-                                    {
-                                        ko: '핫픽스 롤백 두 번 뒤 12시간 정책 재적용 — 되돌린 것도 커밋에 남아 있다',
-                                        en: 'Two hotfix rollbacks, then the 12-hour policy re-applied — the reversals are in the commits too',
+                                        ko: '로그 API 연동(CCTV · 캐시 이벤트), AIR × 오르다 연동 API, 길찾기 버그 수정, 거래 ID 기준 오퍼월 중복지급 차단',
+                                        en: 'Integrated log APIs for CCTV and cache events, connected AIR to ORDA, fixed a routing bug, and blocked duplicate offerwall payouts by transaction ID',
                                     },
                                 ],
                             },
                             {
-                                text: {ko: 'Toyota · 교통 · 통합', en: 'Toyota, traffic and unification'},
+                                text: {ko: 'Toyota · 통합', en: 'Toyota and the unified server'},
                                 children: [
                                     {
                                         ko: 'Toyota: API 로그 → BigQuery 적재 경로, 헬스체크 저장소(최근 100건 윈도우 · 실패 코드 집계 — 동료와 함께), 경로 탐색 신규 규격 대응, CCTV 처리 리팩토링',
                                         en: 'Toyota: API log path into BigQuery, a health-status store (100-sample window, failure-code tally — with a colleague), the new route-search spec, CCTV processing refactor',
-                                    },
-                                    {
-                                        ko: '교통정보 배포 서버: CDN FTP 설정 구조 정리, SKB CDN 로그인 실패 수정',
-                                        en: 'Traffic distribution server: restructured CDN FTP configuration, fixed an SKB CDN login failure',
                                     },
                                     {
                                         ko: 'Groovy 내비 에이전트를 Kotlin 으로 옮기는 통합 서버 — SIRE 클라이언트와 통합 검색 API까지, 아직 초기',
