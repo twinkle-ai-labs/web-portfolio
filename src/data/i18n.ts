@@ -163,7 +163,7 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         stats: {
             years: 'YEARS · 실무 경력',
-            projects: 'PROJECTS LED · 주도 프로젝트',
+            projects: '참여 프로젝트 · 당시 포트폴리오의 이전 직장 9건 + 현 직장 2건',
             searchPrograms: '도서 검색 · 유지보수 프로그램 수',
             refunds: '오르다 환급 · 2026-09-22 상용 첫 회차, 미션 3개 대사 · PG 전건 성공, 대상·처리 수 일치',
         },
@@ -339,7 +339,7 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         stats: {
             years: 'YEARS OF EXPERIENCE',
-            projects: 'PROJECTS LED',
+            projects: 'PROJECTS CONTRIBUTED TO · 9 at my former employer, listed in my earlier portfolio, plus 2 at my current employer',
             searchPrograms: 'Library search · programs to maintain',
             refunds: 'ORDA refunds · first production round, 3 missions, 2026-09-22 · all PG responses successful; expected/processed counts matched',
         },

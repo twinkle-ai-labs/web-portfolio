@@ -75,7 +75,8 @@ const HomeSection = () => {
                         <p>{t.stats.years}</p>
                     </div>
                     <div className="stats-bar-item">
-                        <strong><CountUp value={10}/><span>+</span></strong>
+                        {/* 근거: older.md §2-4·§2-6 · S3 slide 4 */}
+                        <strong><CountUp value={11}/></strong>
                         <p>{t.stats.projects}</p>
                     </div>
                     <div className="stats-bar-item">

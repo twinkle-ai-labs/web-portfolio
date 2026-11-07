@@ -24,7 +24,7 @@ export const sealedFiles: ISealedFile[] = [
         id: 'portfolio',
         file: 'portfolio.pdf',
         name: {ko: '포트폴리오', en: 'Portfolio'},
-        desc: {ko: '주도한 프로젝트와 그 결과', en: 'Projects I led and what came of them'},
+        desc: {ko: '참여한 프로젝트와 맡은 일', en: 'Projects I contributed to and my role in each'},
     },
     {
         id: 'portfolio-2',

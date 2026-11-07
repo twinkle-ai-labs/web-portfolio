@@ -134,33 +134,34 @@ const careers: ICareer[] = [
             },
         ],
     },
+    /* 근거: older.md §2-4·§4 · S1·S2 · S3 slide 4·7·9–12 */
     {
         id: 'nicom',
-        name: {ko: '(주) 앤로보틱스 (NRobotics)', en: 'NRobotics'},
+        name: {ko: '(주) 앤로보틱스 (前 나이콤)', en: 'NRobotics (formerly NICOM)'},
         company: true,
         type: EmploymentType.fullTime,
         period: [new Date('2020.07.13'), new Date('2023.11.17')],
         link: 'https://nrobotics.co.kr/',
         dotColor: 'primary',
-        logo: (<LazyLoadImage src={NicomLogo} alt={"NRobotics"} title={"NRobotics"}/>),
+        logo: (<LazyLoadImage src={NicomLogo} alt={"NRobotics (formerly NICOM)"} title={"NRobotics (formerly NICOM)"}/>),
         logoColor: '#fff',
         position: {ko: 'Full-Stack Engineer · 대리', en: 'Full-Stack Engineer · Assistant Manager'},
         features: [
             {
-                ko: '기획부터 배포까지 SDLC 전 과정을 아우르는 10개+ 프로젝트 주도',
-                en: 'Led 10+ projects end to end, from planning through deployment',
+                ko: 'B2B 솔루션의 관리자·서버·미들웨어 개발에 참여 — 당시 포트폴리오에 담당 역할이 기록된 9개 과제 기준',
+                en: 'Contributed to admin applications, server APIs and middleware for B2B solutions — nine projects with documented roles in my portfolio from that period',
             },
             {
-                ko: '무인 기기 연동을 위한 ActiveMQ·Socket·WebSocket 통신 계층 개발',
-                en: 'Built ActiveMQ, socket and WebSocket layers for self-service kiosk integration',
+                ko: '생체인증 단말·출입 게이트 연동을 위한 ActiveMQ·Socket·WebSocket 통신 계층 개발',
+                en: 'Developed ActiveMQ, socket and WebSocket communication layers for biometric terminals and access gates',
             },
             {
                 ko: '자사 웹 서버 인프라 구축 및 고객사 솔루션 배포 운영',
                 en: 'Set up in-house web server infrastructure and ran customer solution deployments',
             },
             {
-                ko: '하이브리드 앱 개발 및 Play Store · App Store 정식 출시',
-                en: 'Developed hybrid apps released officially on the Play Store and App Store',
+                ko: '스마트도서관 검색페이지·앱 고도화를 각각 1인 개발 과제로 담당 — 앱은 Play Store·App Store에 배포',
+                en: 'Sole developer for the Smart Library search-page upgrade and, separately, the app upgrade — deployed the app to the Play Store and App Store',
             },
             {
                 ko: '공용 Java 라이브러리 설계 및 Maven 배포 체계 운영',
