@@ -131,43 +131,32 @@ export interface IProject {
    ========================================================================== */
 
 const projects: IProject[] = [
+    /* 근거: orda.md 서두·§0·§1.3·§1.6·§2·§3.3·§5, older.md §2-1 · server-orda-stamp fe3a124b · d35d5dff · 9805eea0 */
     {
         id: 'orda',
         title: {ko: '아이나비 스탬프 오르다', en: 'INAVI Stamp ORDA'},
         period: {ko: '2024.12 - 현재', en: '2024.12 - Present'},
-        role: {ko: 'Backend Engineer · 서버 단독', en: 'Backend Engineer · sole server owner'},
+        role: {ko: 'Backend Engineer · 서버 설계·운영', en: 'Backend Engineer · server design and operations'},
         summary: {
-            ko: '내비게이션 회사의 위치 기반 스탬프 · 미션 서비스. 백엔드·인프라 설계를 맡고 2025년 2월부터 운영을 담당하고 있습니다.',
-            en: 'A location-based stamp and mission service at a navigation company. I am responsible for backend and infrastructure design and have operated the service since February 2025.',
+            ko: '위치 기반 스탬프·미션 서비스 — 서버·인프라 설계와 운영을 맡고, 생존미션의 결제·환급·상금 출금을 연결했습니다.',
+            en: 'A location-based stamp and mission service. I own server and infrastructure design and operations, and integrated entry-fee payments, refunds and prize payouts for Survival Mission.',
         },
         metrics: [
-            {value: '42', label: {ko: '환급 — 2026-09-22 상용 첫 회차 · 미션 3개 대사, PG 전건 성공·대상/처리 수 일치', en: 'Refunds — first production round, 3 missions, 2026-09-22; all PG responses successful, expected/processed counts matched'}},
+            {value: '42', label: {ko: '환급 대사 — 2026-09-22 상용 첫 회차 · 미션 3개. PG 전건 성공·대상/처리 수 일치', en: 'Refunds reconciled — 2026-09-22, first production round, 3 missions. All PG responses successful; expected/processed counts matched'}},
             {value: '7 → 4', label: {ko: '스탬프북 요청당 SQL — 상용 판 20261029 코드 테스트, 응답시간 실측 아님', en: 'Stamp-book SQL per request — code tests for production release 20261029, not measured latency'}},
         ],
         impact: [
             {
-                ko: '스탬프 위치 인증 설계 — MySQL ST_Distance_Sphere 반경 판정, 코스 매칭률, NFC·QR 키. 반경·시간·방식은 스탬프마다 데이터로',
-                en: 'Designed stamp verification: MySQL ST_Distance_Sphere radius checks, course match rate, NFC and QR keys, with radius, hours and method stored per stamp',
+                ko: '생존미션 결제·환급·상금 출금 연동 — 2026-09-22 상용 첫 회차 미션 3개의 환급 42건을 대사해 PG 전건 성공·대상/처리 수 일치를 확인',
+                en: 'Integrated payments, refunds and prize payouts for Survival Mission — reconciliation of 42 refunds across 3 missions in the first production round on 2026-09-22 confirmed successful PG responses and matching expected/processed counts',
             },
             {
-                ko: '동시성 제어 — 선착순 재고는 FOR UPDATE 행 잠금 + 신청 행 분리, 투어 정원은 조건부 UPDATE + 유니크 키, 스탬프 중복은 잠금 + 유니크 키의 이중 방어',
-                en: 'Concurrency control: FOR UPDATE on reward stock with separate claim rows, conditional UPDATE plus unique keys for tour capacity, lock plus unique key against duplicate stamps',
+                ko: '회원 무관 조회를 캐시로 분리 — 20261029 상용 판 코드 테스트에서 요청당 SQL은 스탬프북 7 → 4, 생존 상세 로그인 8 → 4·비로그인 5 → 0. 운영 응답시간 실측은 아니다',
+                en: 'Separated member-independent reads into caches — code tests for production release 20261029 counted SQL statements per request: stamp book 7 → 4; survival detail 8 → 4 signed in and 5 → 0 signed out. These are query counts, not production latency measurements',
             },
             {
-                ko: '로컬 dev/main 테스트 결과 파일 738개 집계 — 총 2,513건·실패 0·건너뜀 1, 마지막 수정 2026-11-06 18:07. 미배포 변경을 포함하며 실행 옵션·제외 태그는 확인하지 않았다',
-                en: 'Local dev/main test results: 2,513 tests, 0 failures and 1 skipped across 738 result files; latest file modification: 2026-11-06 at 18:07. This includes undeployed changes; run options and excluded tags are unverified',
-            },
-            {
-                ko: '2026-10-01 00:10 KST 미션 오픈 때 커넥션 풀 소진 — 이후 캐시 적용·잠금 읽기 제거·DB 타임아웃 조정. 성능 개선의 결정·배포는 제가, 분석·구현·측정은 Claude Code가 맡았으며 부하 재현은 검증하지 않았다',
-                en: 'Connection pool exhaustion at the 2026-10-01 00:10 KST mission launch led to caching, removal of locking reads and DB timeout changes. I made the performance decisions and deployed; Claude Code analyzed, implemented and measured. The incident load has not been reproduced',
-            },
-            {
-                ko: '2026-11-01 자정 운영 모니터링 관측 — 1시간 42.4만 요청, RDS writer CPU 최대 19.4%. WAS 4대·writer 8 vCPU 임시 증설 중의 값으로, 평소 접근 로그와 집계 방식·서버 사양이 다르며 부하 시험 결과는 아니다',
-                en: 'Production monitoring around midnight on 2026-11-01 recorded 424K requests in one hour and RDS writer CPU peaking at 19.4%, during a temporary scale-up to 4 app servers and an 8-vCPU writer. Collection method and capacity differ from the usual access-log baseline; this was not a load test',
-            },
-            {
-                ko: '생존미션에 PG 결제 · 환급 · 상금 출금을 연결 — 2026-09-22 상용 첫 회차 미션 3개의 환급 42건을 대사해 PG 전건 성공과 대상·처리 수 일치를 확인',
-                en: 'Connected entry-fee payments, refunds and prize payouts — reconciliation of 42 refunds across 3 missions in the first production round on 2026-09-22 confirmed PG success for every refund and matching expected and processed counts',
+                ko: '성능 개선의 결정·배포는 제가, 분석·구현·측정은 Claude Code가 담당 — 2026-10-01 장애 부하 재현은 검증하지 않았다',
+                en: 'For performance work, I made decisions and deployed; Claude Code handled analysis, implementation and measurement — the 2026-10-01 incident load has not been reproduced',
             },
             {
                 ko: '서버 운영 — 개발은 Jenkins·Harbor 파이프라인으로 배포하고, 상용은 JAR 업로드 후 사람이 한 대씩 재기동',
@@ -176,30 +165,30 @@ const projects: IProject[] = [
         ],
         story: {
             problem: {
-                ko: '서버 인력이 없는 신규 서비스. 위치 인증과 선착순 리워드처럼 틀리면 돈이 나가는 규칙을 맡을 사람이 없었다.',
-                en: 'A new service with no server engineer, and nobody to own the rules that cost money when wrong: location verification and first-come rewards.',
+                ko: '참가비 결제부터 미션 종료 뒤 환급·출금까지 이어야 했다. 미션 오픈 때는 반복 조회가 DB에 몰렸다.',
+                en: 'Entry-fee payments needed to connect to refunds and payouts after the mission. At mission launch, repeated reads put pressure on the database.',
             },
             action: {
-                ko: '위치 인증·동시성 제어와 서버 운영을 맡았다. 성능 개선에서는 결정·배포를 담당하고, Claude Code가 분석·구현·측정을 맡았다.',
-                en: 'Owned location verification, concurrency control and server operations. For performance work, I made decisions and deployed; Claude Code handled analysis, implementation and measurement.',
+                ko: '결제 흐름을 연동하고 회원 무관 조회를 캐시로 분리했다. 성능 개선은 제가 결정·배포하고 Claude Code가 분석·구현·측정했다.',
+                en: 'Integrated the payment flow and separated member-independent reads into caches. For performance work, I made decisions and deployed; Claude Code analyzed, implemented and measured.',
             },
             result: {
-                ko: '20261029 상용 판 기준 테스트에서 요청당 SQL 감소 — 스탬프북 7 → 4, 생존 상세 로그인 8 → 4·비로그인 5 → 0. 운영 응답시간 실측과는 다르며 부하 재현은 검증하지 않았다.',
-                en: 'Tests of code in production release 20261029 counted fewer SQL statements per request: stamp book 7 → 4; survival detail 8 → 4 signed in and 5 → 0 signed out. These are query counts, not production latency measurements; load reproduction remains unverified.',
+                ko: '환급은 상용 첫 회차 대사로, SQL 감소는 상용 판 코드 테스트로 확인했다. SQL 수는 운영 응답시간 실측과 다르며 장애 부하 재현은 검증하지 않았다.',
+                en: 'Refunds were reconciled for the first production round; code tests for the production release verified fewer SQL statements. Query counts do not measure production latency, and the incident load has not been reproduced.',
             },
         },
         stacks: ['Kotlin', 'Spring Boot', 'MyBatis', 'MySQL · RDS', 'Caffeine', 'AWS', 'Prometheus · Grafana'],
         icon: <SiKotlin/>,
         chapters: [
             {
-                /* 근거: 집계·역할 범위 — orda.md 서두·§0·§5 · server-orda-stamp d39c6501(로컬 dev/main 기준) · fe3a124b(상용 태그 기준) */
+                /* 근거: orda.md 서두·§0·§1.6·§2·§3.3·§5, older.md §2-1 · server-orda-stamp d39c6501(로컬 dev/main 기준) · fe3a124b(상용 태그 기준) · d35d5dff · 9805eea0 */
                 id: 'overview',
                 label: {ko: '개요', en: 'Overview'},
                 title: {ko: '프로젝트 개요와 담당 범위', en: 'Project overview and my scope'},
                 icon: <FaRocket/>,
                 lead: {
-                    ko: '기획·디자인·모바일·어드민이 동시에 움직이는 환경에서 서버와 인프라를 혼자 책임졌습니다.',
-                    en: 'With planning, design, mobile and admin teams all moving at once, I owned the server and infrastructure alone.',
+                    ko: '스탬프·미션 서비스의 서버·인프라 설계와 운영을 맡았습니다. 결제 연동과 요청당 조회 구조를 개선했습니다.',
+                    en: 'I own server and infrastructure design and operations for the stamp and mission service. My work includes payment integration and improvements to per-request database reads.',
                 },
                 blocks: [
                     {
@@ -207,39 +196,39 @@ const projects: IProject[] = [
                         items: [
                             {
                                 text: {
-                                    ko: '스탬프 투어 서비스의 서버 도메인 단독 설계',
-                                    en: 'Solo design of the stamp tour service domain'
+                                    ko: '생존미션의 결제 흐름 연결',
+                                    en: 'Integrated the Survival Mission payment flow'
                                 },
                                 children: [
                                     {
-                                        ko: '스탬프 적립·인증·리워드 등 핵심 비즈니스 도메인 모델링',
-                                        en: 'Modeled core domains: stamp collection, verification and rewards',
+                                        ko: '참가비 결제·환급·상금 출금과 예금주 조회를 연동했습니다',
+                                        en: 'Connected entry-fee payments, refunds, prize payouts and account-holder checks',
                                     },
                                 ],
                             },
                             {
-                                text: {ko: '인프라 전주기 소유 (Owner)', en: 'Owned the full infrastructure lifecycle'},
+                                text: {ko: '조회 개선의 결정과 배포', en: 'Query improvements — decisions and deployment'},
                                 children: [
                                     {
-                                        ko: '개발 서버의 배포 자동화와 상용 서버의 수동 배포·모니터링 운영',
-                                        en: 'Automated development deployments and handled manual production deployments and monitoring'
+                                        ko: '회원 무관 조회를 캐시로 분리했습니다. 개선의 결정·배포는 제가, 분석·구현·측정은 Claude Code가 맡았습니다',
+                                        en: 'Separated member-independent reads into caches. I made decisions and deployed; Claude Code handled analysis, implementation and measurement'
                                     },
                                     {
-                                        ko: '초기 MVP 구성에서 성능 안정화 단계까지 단계적으로 확장',
-                                        en: 'Scaled progressively from the initial MVP to performance stabilization'
+                                        ko: '요청당 SQL 수는 상용 판 코드 테스트로 확인했습니다. 장애 부하 재현은 검증하지 않았습니다',
+                                        en: 'Code tests for the production release verified SQL counts per request. The incident load has not been reproduced'
                                     },
                                 ],
                             },
                             {
-                                text: {ko: '크로스 도메인 협업 주도', en: 'Led cross-domain collaboration'},
+                                text: {ko: '서버 배포와 관측 운영', en: 'Managed server deployments and observability'},
                                 children: [
                                     {
-                                        ko: 'Scrum 기반으로 기획·디자인·모바일·어드민 요구사항을 API 계약으로 정리',
-                                        en: 'Turned requirements from planning, design, mobile and admin into API contracts under Scrum',
+                                        ko: '개발 서버는 배포 파이프라인을 사용하고, 상용은 JAR 업로드 뒤 사람이 한 대씩 재기동합니다',
+                                        en: 'Development uses a deployment pipeline. Production requires a JAR upload and manual restarts, one server at a time',
                                     },
                                     {
-                                        ko: '릴리즈 일정에 맞춘 서버 스펙 확정 및 연동 이슈 조율',
-                                        en: 'Locked server specs to the release schedule and resolved integration issues'
+                                        ko: 'Prometheus·Grafana로 상용 지표를 수집·확인합니다. 메트릭 알림 발송은 아직 구성하지 않았습니다',
+                                        en: 'Prometheus and Grafana collect and display production metrics. Metric notification delivery is not yet configured'
                                     },
                                 ],
                             },

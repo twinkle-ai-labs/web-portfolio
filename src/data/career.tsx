@@ -59,8 +59,8 @@ const careers: ICareer[] = [
         position: {ko: 'Backend Engineer · 주임 연구원', en: 'Backend Engineer · Associate Researcher'},
         features: [
             {
-                ko: '신규 서비스의 서버·인프라 아키텍처 전주기 단독 설계 (Owner)',
-                en: 'Sole owner of the full server & infrastructure architecture lifecycle for a new service',
+                ko: '오르다 서버·인프라 설계와 운영 담당 — 성능 개선은 제가 결정·배포하고 Claude Code가 분석·구현·측정',
+                en: 'Own ORDA server and infrastructure design and operations — for performance work, I made decisions and deployed; Claude Code analyzed, implemented and measured',
             },
             {
                 ko: '오르다 AWS 인프라 운영 — 개발은 Jenkins·Harbor로 배포, 상용은 JAR 업로드 뒤 수동 순차 재기동',

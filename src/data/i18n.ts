@@ -177,7 +177,7 @@ const translations: Record<'ko' | 'en', ITranslations> = {
             eyebrow: 'Profile',
             /* [0] 은 역할, 강조되는 이름은 config 의 프로필에서 가져옵니다. */
             title: ['백엔드 엔지니어'],
-            subtitle: '내비게이션 회사에서 위치 기반 서비스의 백엔드를 혼자 세운 5년차 백엔드 엔지니어입니다.',
+            subtitle: '내비게이션 회사에서 위치 기반 서비스의 서버 설계와 운영을 맡은 5년차 백엔드 엔지니어입니다.',
             factCareer: '경력',
             factEducation: '학력',
             factCurrent: '현재',
@@ -353,7 +353,7 @@ const translations: Record<'ko' | 'en', ITranslations> = {
             eyebrow: 'Profile',
             /* [0] 은 역할, 강조되는 이름은 config 의 프로필에서 가져옵니다. */
             title: ['Backend Engineer'],
-            subtitle: 'A backend engineer of five years who built a location-based service\'s backend alone at a navigation company.',
+            subtitle: 'A backend engineer with five years of experience, responsible for server design and operations for a location-based service at a navigation company.',
             factCareer: 'Experience',
             factEducation: 'Education',
             factCurrent: 'Current',
