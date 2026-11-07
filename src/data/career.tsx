@@ -84,6 +84,7 @@ const careers: ICareer[] = [
             },
         ],
     },
+    /* 근거: older.md §2-2·§4 · S4(독립 근거 아님) */
     {
         id: 'filladesign',
         name: {ko: '필러 디자인 (FillaDesign)', en: 'FillaDesign'},
@@ -97,11 +98,14 @@ const careers: ICareer[] = [
         logo: (<LazyLoadImage src={FillaDesignLogo} alt={"FillaDesign"} title={"FillaDesign"}/>),
         logoColor: '#060606',
         position: {ko: 'Core Web Publisher', en: 'Core Web Publisher'},
-        /* 단기 계약 건이라 개별 사이트를 나열하지 않습니다 — 규모는 features 의 "5종" 으로만 전달합니다. */
         features: [
             {
-                ko: '그누보드5 · LAMP 기반 병원·기업 홈페이지 5종 퍼블리싱과 운영',
-                en: 'Published and ran five hospital and corporate websites on Gnuboard5 / LAMP',
+                ko: '홈페이지 퍼블리싱·관리 — 기존 경력기술서에 적힌 업무이며, 별도 산출물로 확인하지 않았다',
+                en: 'Website publishing and maintenance — listed in my existing career summary; not independently verified against project deliverables',
+            },
+            {
+                ko: '공식 영문명·계약 기간·직함은 아직 확인하지 않았다',
+                en: 'The official English company name, contract dates and job title remain unverified',
             },
         ],
     },
