@@ -105,6 +105,7 @@ const careers: ICareer[] = [
             },
         ],
     },
+    /* 근거: older.md §2-3·§3 · S8(newlife2/legacy) */
     {
         id: 'newlifemission',
         name: {ko: '새생명선교회', en: 'The New Life Mission'},
@@ -117,8 +118,28 @@ const careers: ICareer[] = [
         position: {ko: 'Web Maintenance / Security & SEO Engineer', en: 'Web Maintenance / Security & SEO Engineer'},
         features: [
             {
-                ko: '27개 언어 PHP 콘텐츠 플랫폼 단독 유지보수 — CSRF 방어 · 관리자 권한 정비 · 키 교체 가능한 개인정보 암호화',
-                en: 'Sole maintainer of a 27-language PHP content platform — CSRF defense, admin role cleanup, rotatable-key encryption of personal data',
+                ko: 'PHP 콘텐츠 사이트 유지보수 참여 — 소스의 언어 폴더 기준 27개 언어',
+                en: 'Contributed to PHP content-site maintenance — 27 languages, counted by language directories in the source',
+            },
+            {
+                ko: 'CSRF 검사·관리자 권한·키 교체 가능한 개인정보 암호화 정비',
+                en: 'Worked on CSRF checks, admin permissions and personal-data encryption that supports key rotation',
+            },
+            {
+                ko: '화면에 섞인 SQL을 서비스 계층으로 분리하고 DTO 도입',
+                en: 'Moved SQL out of page code into a service layer and introduced DTOs',
+            },
+            {
+                ko: '기록 없이 넘기던 예외 처리 23곳에 로그 추가 — 2026-08-27 코드 변경 기록 기준',
+                en: 'Added logging at 23 exception-handling sites that previously discarded errors — recorded in code changes dated 2026-08-27',
+            },
+            {
+                ko: '회원 아이디 중복 확인 오류를 수정하고 사이트맵 생성 이력을 관리하도록 변경',
+                en: 'Fixed a username availability-check bug and added tracking of sitemap generation history',
+            },
+            {
+                ko: '코드 변경 기록으로 확인한 범위 — 공용 계정 이력이라 개인별 기여를 구분하지 못했고, 사이트별 담당 범위·배포 여부도 확인하지 않았다',
+                en: 'These changes are supported by code history — shared accounts prevent individual attribution; responsibilities for each site and deployment status remain unverified',
             },
         ],
         projects: [
