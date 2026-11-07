@@ -973,8 +973,8 @@ const projects: IProject[] = [
         period: {ko: '2025.01 - 현재', en: '2025.01 - Present'},
         role: {ko: 'Backend Engineer · 통계 Owner', en: 'Backend Engineer · stats owner'},
         summary: {
-            ko: '내비 서버 운영을 맡으면서, 흩어진 로그 통계를 서버 하나의 파이프라인으로 모았습니다.',
-            en: 'While running the navigation servers, I pulled scattered log statistics into one server\'s pipeline.',
+            ko: 'AIR·Toyota의 총계·CTR·재탐색 통계를 Kotlin 서버의 정기 집계 잡으로 옮겼습니다.',
+            en: 'Moved AIR and Toyota totals, click-through rates and rerouting statistics into scheduled jobs on a Kotlin server.',
         },
         metrics: [
             {value: '2', label: {ko: '운영 내비 서비스 (AIR · Toyota)', en: 'Navigation services (AIR · Toyota)'}},
@@ -992,8 +992,8 @@ const projects: IProject[] = [
                 en: 'Built the Toyota API log path into BigQuery: a response AOP writes one JSON line per call, a nightly cron loads it through GCS with bq load, and a date argument reloads a day',
             },
             {
-                ko: '통합통계 서버를 Kotlin 으로 새로 설계 — 헥사고날 계층(domain · application · infrastructure · presentation) 위에 AIR · Toyota 모듈, 도메인 6개',
-                en: 'Designed the unified statistics server in Kotlin: hexagonal layers (domain, application, infrastructure, presentation) with AIR and Toyota modules over six domains',
+                ko: 'Kotlin 통계 서버에 헥사고날 계층과 AIR·Toyota 모듈을 설계 — 도메인 디렉터리 6개 중 rank는 포트만 남아 구현·잡 없음',
+                en: 'Designed hexagonal layers and AIR/Toyota modules for the Kotlin statistics server — six domain directories, with only ports remaining in rank and no implementation or jobs',
             },
             {
                 ko: '원격 main의 집계 경로 — BigQuery 35 테이블 → @Scheduled 잡 22개 → MySQL 집계 22 테이블 → Grafana 대시보드 4개·운영 대시보드',
@@ -1006,23 +1006,23 @@ const projects: IProject[] = [
         ],
         story: {
             problem: {
-                ko: 'AIR · Toyota 로그가 BigQuery 프로젝트 둘에 흩어져 있고, Python 수집기 일곱 개가 제각각 통계를 뽑았다.',
-                en: 'AIR and Toyota logs sat across two BigQuery projects, and seven Python collectors each pulled their own statistics.',
+                ko: 'AIR·Toyota 로그가 BigQuery 프로젝트 둘에 흩어져 있었다. 통계 서버에는 Python 수집기 7개가 참고 자료로 남아 있다.',
+                en: 'AIR and Toyota logs were spread across two BigQuery projects. The statistics repository retains seven Python collectors as reference code.',
             },
             action: {
-                ko: '통계 서버를 Kotlin 으로 새로 — 헥사고날 계층 위 AIR · Toyota 모듈, BigQuery 35 테이블 → @Scheduled 22 잡 → MySQL → Grafana 4.',
-                en: 'A new Kotlin statistics server: AIR and Toyota modules on hexagonal layers, 35 BigQuery tables → 22 @Scheduled jobs → MySQL → 4 Grafana boards.',
+                ko: '총계·CTR·재탐색 기능을 Kotlin 집계 잡으로 옮겼다. AIR·Toyota 모듈을 나누고 BigQuery → MySQL → Grafana로 이었다.',
+                en: 'Ported totals, click-through rates and rerouting statistics to Kotlin jobs, with separate AIR and Toyota modules connecting BigQuery to MySQL and Grafana.',
             },
             result: {
-                ko: '늦은 로그를 반영하는 월간 재적재를 구현했다. 실행 기록·MCP·날짜 없는 파티션 경보는 Claude와 공동 구현한 로컬 개발 브랜치에 있다 — 원격 반영·배포는 확인하지 않았다.',
-                en: 'Implemented monthly reloads to include late logs. Run history, MCP and alerts for undated partitions were co-developed with Claude and remain on a local development branch; remote integration and deployment are unverified.',
+                ko: '늦은 로그를 반영하는 월간 재적재를 구현했다. 기존 Python 수집기의 운영 중단 여부는 확인하지 않았다. 실행 기록·MCP·날짜 없는 파티션 경보는 Claude와 공동 구현한 로컬 개발 브랜치에 있다 — 원격 반영·배포 미확인.',
+                en: 'Implemented monthly reloads to include late logs. Whether the Python collectors were retired from production is unverified. Run history, MCP and undated-partition alerts were co-developed with Claude on a local development branch; remote integration and deployment are unverified.',
             },
         },
         stacks: ['Kotlin', 'Spring Boot', 'BigQuery', 'MySQL', 'Grafana', 'GCP'],
         icon: <FaChartLine/>,
         chapters: [
             {
-                /* 근거: navi.md §0·§1.1·§2 — server-united-navi-stats 00dc6ca · e518800 · 09646a5 · 2bb439d · 197308d · efcf999 · 81bc0d9 */
+                /* 근거: navi.md §0·§1.1·§2·§5 — server-united-navi-stats 904683b · 7b91866 · 00dc6ca · e518800 · 09646a5 · 2bb439d · 197308d · efcf999 · 81bc0d9 */
                 id: 'overview',
                 label: {ko: '개요', en: 'Overview'},
                 title: {ko: '운영 전담과 신규 개발의 병행', en: 'Running operations while building something new'},
@@ -1093,23 +1093,23 @@ const projects: IProject[] = [
                     },
                     {
                         kind: 'note',
-                        title: {ko: '해결해야 했던 문제', en: 'The problem I had to solve'},
+                        title: {ko: '수집기에서 옮긴 범위', en: 'Scope of the collector migration'},
                         desc: {
-                            ko: '로그가 BigQuery 프로젝트 둘, 데이터셋 셋에 흩어져 있고 Python 수집기 일곱 개가 제각각 통계를 뽑았습니다. 이것을 서버 하나의 파이프라인으로 대체했습니다.',
-                            en: 'Logs sat across two BigQuery projects and three datasets, and seven Python collectors each pulled their own numbers. I replaced that with one server\'s pipeline.',
+                            ko: '참고용 Python 수집기 7개 중 총계·CTR·재탐색 기능을 Kotlin 잡으로 옮겼습니다. 주간·월간 순위 잡은 구현 후 제거했고, nSDKSearchRate에 대응하는 구현은 확인하지 못했습니다. 기존 Python 수집기의 운영 중단 여부도 확인하지 않았습니다.',
+                            en: 'Of the seven Python collectors kept as reference code, totals, click-through rates and rerouting statistics were ported to Kotlin jobs. Weekly and monthly ranking jobs were implemented and later removed; no equivalent implementation was found for nSDKSearchRate. Whether the Python collectors were retired from production is also unverified.',
                         },
                     },
                 ],
             },
             {
-                /* 근거: navi.md §0·§1.1·§2 — server-united-navi-stats 00dc6ca · e518800 · 09646a5 · 2bb439d · 197308d */
+                /* 근거: navi.md §0·§1.1·§2 — server-united-navi-stats 4d2c45a · 7b91866 · 00dc6ca · e518800 · 09646a5 · 2bb439d · 197308d */
                 id: 'domain',
                 label: {ko: '구조', en: 'Structure'},
                 title: {ko: '헥사고날 계층과 시스템 모듈', en: 'Hexagonal layers and system modules'},
                 icon: <FaDiagramProject/>,
                 lead: {
-                    ko: '도메인은 포트만 알고, AIR 와 Toyota 는 같은 계층 위의 모듈입니다. 잡 하나를 더하는 일은 Reader · Job · Entity 한 벌을 더하는 일로 끝납니다.',
-                    en: 'The domain knows only its ports, and AIR and Toyota are modules on the same layers. Adding a job means adding one Reader, Job and Entity set.',
+                    ko: 'AIR·Toyota는 같은 계층을 쓰되 모듈을 나눴습니다. 도메인의 포트와 BigQuery·MySQL 접근 구현을 분리했습니다.',
+                    en: 'AIR and Toyota use separate modules on the same layers. Domain ports are separate from the BigQuery and MySQL access implementations.',
                 },
                 blocks: [
                     {
@@ -1128,11 +1128,11 @@ const projects: IProject[] = [
                         kind: 'bullets',
                         items: [
                             {
-                                text: {ko: 'Domain — 도메인 6개와 포트', en: 'Domain — six domains and their ports'},
+                                text: {ko: 'Domain — 디렉터리 6개, rank는 포트만', en: 'Domain — six directories; rank has only ports'},
                                 children: [
                                     {
-                                        ko: 'lifecycle · map · rank · route · search · service. 각 도메인은 Port 인터페이스만 알고 BigQuery 도 MySQL 도 모른다',
-                                        en: 'lifecycle, map, rank, route, search, service. Each domain knows only its Port interface, neither BigQuery nor MySQL',
+                                        ko: 'lifecycle · map · rank · route · search · service로 나뉜다. rank의 구현과 순위 잡은 제거되어 포트만 남아 있다. 디렉터리 수를 집계 기능 수로 세지 않는다',
+                                        en: 'The directories are lifecycle, map, rank, route, search and service. The rank implementation and ranking jobs were removed, leaving only ports. The directory count is not a count of implemented aggregations',
                                     },
                                     {
                                         ko: '경로 도메인의 재탐색 판정은 BigQuery Geography 로 — ST_DISTANCE 가 100m 를 넘고 앞뒤 300초가 떨어진 점을 이탈로 센다. 출퇴근 피크(07–09 · 16–19시)를 따로 가른다',
@@ -1297,7 +1297,7 @@ const projects: IProject[] = [
                 ],
             },
             {
-                /* 근거: navi.md §2·§5 — server-united-navi-stats 00dc6ca · e518800 */
+                /* 근거: navi.md §1.1·§2·§5 — server-united-navi-stats 904683b · 3ba96cb · 8320b45 · 0700693 · 7b91866 · 00dc6ca · e518800 */
                 id: 'result',
                 label: {ko: '성과', en: 'Outcome'},
                 title: {ko: '운영 관점에서의 변화', en: 'What changed operationally'},
@@ -1320,15 +1320,20 @@ const projects: IProject[] = [
                                 ],
                             },
                             {
-                                text: {ko: '유지보수 비용 절감', en: 'Lower maintenance cost'},
+                                text: {ko: '수집기에서 옮긴 기능', en: 'Functions ported from the collectors'},
                                 children: [
                                     {
-                                        ko: 'Python 수집기 일곱 개를 걷고 Kotlin 서버 하나로 — 레거시 통계 코드 제거 커밋 하나로 끝났다',
-                                        en: 'Seven Python collectors replaced by one Kotlin server — the legacy statistics code left in a single commit'
+                                        ko: '참고용 Python 수집기 7개 중 총계·CTR·재탐색을 Kotlin 잡으로 옮겼다. 순위 잡은 구현 후 제거했고, nSDKSearchRate 대응 구현은 확인하지 못했다 — 기존 수집기의 운영 중단 여부도 미확인',
+                                        en: 'Ported totals, click-through rates and rerouting statistics from the seven reference Python collectors to Kotlin jobs. Ranking jobs were later removed, and no equivalent implementation was found for nSDKSearchRate. Retirement of the original collectors from production is unverified'
                                     },
+                                ],
+                            },
+                            {
+                                text: {ko: 'Kotlin 레거시 정리', en: 'Legacy Kotlin cleanup'},
+                                children: [
                                     {
-                                        ko: '잡 하나를 더하는 일이 Reader · Job · Entity 한 벌이라 영향 범위가 그 셋으로 닫힌다',
-                                        en: 'Adding a job is one Reader, Job and Entity set, so the blast radius closes on those three'
+                                        ko: '2026-02-26~27, 기존 Kotlin 통계 코드를 legacy 패키지로 먼저 분리했다. 이어 두 커밋으로 통계 로직과 서비스·저장 계층을 차례로 제거했다 — Python 수집기의 운영 중단과는 별개인 코드 정리다',
+                                        en: 'On February 26–27, 2026, moved the old Kotlin statistics code into a legacy package, then removed its statistics logic and service/persistence layers in two subsequent commits. This code cleanup does not establish that the Python collectors were retired from production'
                                     },
                                 ],
                             },

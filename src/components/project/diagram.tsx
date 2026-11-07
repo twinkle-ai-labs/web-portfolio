@@ -215,7 +215,7 @@ export const ObservabilityDiagram = () => (
 );
 
 /** 통합통계: 도메인 분리(DDD) 구조 */
-/* 근거: navi.md §0·§1.1·§2 — server-united-navi-stats 00dc6ca · 09646a5 · 2bb439d · 197308d */
+/* 근거: navi.md §0·§1.1·§2 — server-united-navi-stats 4d2c45a · 7b91866 · 00dc6ca · 09646a5 · 2bb439d · 197308d */
 export const DomainContextDiagram = () => (
     <TierDiagram
         caption={{
@@ -250,12 +250,12 @@ export const DomainContextDiagram = () => (
             },
             {
                 label: 'Domain · Application',
-                caption: {ko: '도메인 6개는 포트만 안다', en: 'Six domains that know only their ports'},
+                caption: {ko: '포트와 데이터 접근 구현의 분리', en: 'Ports separated from data access implementations'},
                 tone: 'amber',
                 nodes: [
                     {
-                        label: {ko: '도메인 6', en: '6 domains'},
-                        sub: {ko: 'lifecycle · map · rank · route · search · service', en: 'lifecycle · map · rank · route · search · service'},
+                        label: {ko: '도메인 디렉터리 6', en: '6 domain directories'},
+                        sub: {ko: 'rank는 포트만 — 구현·잡 없음', en: 'rank: ports only — no implementation or jobs'},
                         icon: <FaLayerGroup/>,
                         tone: 'amber',
                     },
