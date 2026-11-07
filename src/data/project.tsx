@@ -138,8 +138,8 @@ const projects: IProject[] = [
         period: {ko: '2024.12 - 현재', en: '2024.12 - Present'},
         role: {ko: 'Backend Engineer · 서버 단독', en: 'Backend Engineer · sole server owner'},
         summary: {
-            ko: '내비게이션 회사의 위치 기반 스탬프 · 미션 서비스. 백엔드와 인프라를 혼자 세워 2025년 2월부터 운영 중입니다.',
-            en: 'A location-based stamp and mission service at a navigation company. I built the backend and infrastructure alone and have run it since February 2025.',
+            ko: '내비게이션 회사의 위치 기반 스탬프 · 미션 서비스. 백엔드·인프라 설계를 맡고 2025년 2월부터 운영을 담당하고 있습니다.',
+            en: 'A location-based stamp and mission service at a navigation company. I am responsible for backend and infrastructure design and have operated the service since February 2025.',
         },
         metrics: [
             {value: {ko: '7.1만', en: '71K'}, label: {ko: '가입 회원', en: 'Registered members'}},
@@ -161,12 +161,12 @@ const projects: IProject[] = [
                 en: 'Designed 133 tables across 3 schemas on MyBatis, 53 controllers and 211 endpoints, 2,513 tests including Testcontainers and concurrency integration tests',
             },
             {
-                ko: '장애 둘을 원인부터 닫음 — 3/1 RDS 포화(쿼리 208ms → 30ms, 푸시 분할 발송), 10/1 자정 커넥션 풀 소진(1초 캐시, 데드락 제거, DB 타임아웃 4단계)',
-                en: 'Closed two outages from the root cause: RDS saturation on 3/1 (query 208ms → 30ms, split push delivery) and midnight pool exhaustion on 10/1 (1-second caches, deadlock removal, four-tier DB timeouts)',
+                ko: '2026-10-01 00:10 KST 미션 오픈 때 커넥션 풀 소진 — 이후 캐시 적용·잠금 읽기 제거·DB 타임아웃 조정. 성능 개선의 결정·배포는 제가, 분석·구현·측정은 Claude Code가 맡았으며 부하 재현은 검증하지 않았다',
+                en: 'Connection pool exhaustion at the 2026-10-01 00:10 KST mission launch led to caching, removal of locking reads and DB timeout changes. I made the performance decisions and deployed; Claude Code analyzed, implemented and measured. The incident load has not been reproduced',
             },
             {
-                ko: '10/1 뒤 회원과 무관한 조회는 캐시로, 회원의 값만 SQL 로 갈랐다 — 11/1 자정 같은 화성시 미션 오픈(1시간 42.4만 요청, 평소 자정의 약 5.8배)에서 RDS writer CPU 최대 19.4%. 임시 증설(WAS 4대) 중의 값',
-                en: 'After 10/1, member-independent reads moved into caches and only member data stays in SQL — at the 11/1 midnight launch of the same Hwaseong mission (424K requests in an hour, about 5.8x a normal midnight) the RDS writer peaked at 19.4% CPU, measured during a temporary scale-up (4 app servers)',
+                ko: '2026-11-01 자정 운영 모니터링 관측 — 1시간 42.4만 요청, RDS writer CPU 최대 19.4%. WAS 4대·writer 8 vCPU 임시 증설 중의 값으로, 평소 접근 로그와 집계 방식·서버 사양이 다르며 부하 시험 결과는 아니다',
+                en: 'Production monitoring around midnight on 2026-11-01 recorded 424K requests in one hour and RDS writer CPU peaking at 19.4%, during a temporary scale-up to 4 app servers and an 8-vCPU writer. Collection method and capacity differ from the usual access-log baseline; this was not a load test',
             },
             {
                 ko: '생존미션에 PG 결제 · 환급 · 상금 출금을 연결 — 2026-09-22 상용 첫 회차 미션 3개의 환급 42건을 대사해 PG 전건 성공과 대상·처리 수 일치를 확인',
@@ -183,12 +183,12 @@ const projects: IProject[] = [
                 en: 'A new service with no server engineer, and nobody to own the rules that cost money when wrong: location verification and first-come rewards.',
             },
             action: {
-                ko: '백엔드를 혼자 설계 — GPS · 코스 · NFC · QR 위치 인증, FOR UPDATE + 유니크 키의 동시성 제어, 그 위에 AWS 인프라 · 배포 · 관측.',
-                en: 'Designed the backend alone: GPS, course, NFC and QR verification, concurrency control with FOR UPDATE plus unique keys, and the AWS infrastructure, delivery and observability on top.',
+                ko: '위치 인증·동시성 제어와 서버 운영을 맡았다. 성능 개선에서는 결정·배포를 담당하고, Claude Code가 분석·구현·측정을 맡았다.',
+                en: 'Owned location verification, concurrency control and server operations. For performance work, I made decisions and deployed; Claude Code handled analysis, implementation and measurement.',
             },
             result: {
-                ko: '회원 7.1만 · 누적 참여 21.6만 회. 장애 둘을 원인부터 닫았다 — 쿼리 208ms → 30ms, 데드락 제거, DB 타임아웃 4단계. 11/1 자정 미션 오픈은 RDS CPU 최대 19.4% 로 지났다(임시 증설 중).',
-                en: '71K members, 216K participations. Two outages closed from the root cause: query 208ms → 30ms, deadlock removed, four-tier DB timeouts. The 11/1 midnight launch passed with RDS CPU peaking at 19.4% (during a temporary scale-up).',
+                ko: '20261029 상용 판 기준 테스트에서 요청당 SQL 감소 — 스탬프북 7 → 4, 생존 상세 로그인 8 → 4·비로그인 5 → 0. 운영 응답시간 실측과는 다르며 부하 재현은 검증하지 않았다.',
+                en: 'Tests of code in production release 20261029 counted fewer SQL statements per request: stamp book 7 → 4; survival detail 8 → 4 signed in and 5 → 0 signed out. These are query counts, not production latency measurements; load reproduction remains unverified.',
             },
         },
         stacks: ['Kotlin', 'Spring Boot', 'MyBatis', 'MySQL · RDS', 'Caffeine', 'AWS', 'Prometheus · Grafana'],
@@ -538,7 +538,7 @@ const projects: IProject[] = [
                 ],
             },
             {
-                /* 근거: 서비스 장애 보고서 (2026-03-06). 수치는 보고서의 것만 쓴다. */
+                /* 근거: 10/1 장애 — orda.md §2·§3.3·§4·§5 · server-orda-stamp 25f136be */
                 id: 'incident',
                 label: {ko: '장애', en: 'Incident'},
                 title: {ko: '미션 오픈 정각의 접속 급증 — 장애 두 번', en: 'Traffic spikes at mission launch — two outages'},
@@ -611,33 +611,32 @@ const projects: IProject[] = [
                     },
                     {
                         kind: 'note',
-                        title: {ko: '두 번째 — 10/1 자정', en: 'The second one — midnight, 10/1'},
+                        title: {ko: '두 번째 — 2026-10-01 00:10 KST 미션 오픈', en: 'The second outage — mission launch at 2026-10-01 00:10 KST'},
                         desc: {
-                            ko: '화성시 미션이 자정에 열리자 /init 회원이 전날 102명에서 5,895명으로 뛰었고, 커넥션 획득 실패 59만 건 · 데드락 15건 · 동시 요청 4,075건으로 Tomcat 스레드 상한(4,096)에 닿아 OOM 이 났습니다. 조치는 회원 무관 조회의 1초 캐시(투어 전체 1.1ms + 지역 0.6ms + 집계 3.6ms), 같은 키에 몰린 요청이 한 번의 적재를 나눠 받는 SharedLoadCaffeineCache, 투어 시작의 데드락 제거, (회원, 일시) 인덱스, DB 타임아웃 4단계(잠금 10초 < 문장 15초 < 소켓 30초 < 트랜잭션 60초). 부하 재현 검증은 아직 하지 않았습니다 — 그래서 «검증 완료»라고 적지 않습니다.',
-                            en: 'When a Hwaseong mission opened at midnight, /init members jumped from 102 the day before to 5,895; 599,987 connection acquisition failures, 15 deadlocks and 4,075 concurrent requests hit the Tomcat thread cap (4,096) and the JVM ran out of memory. Fixes: 1-second caches for member-independent reads (all tours 1.1ms + regions 0.6ms + aggregates 3.6ms), a SharedLoadCaffeineCache so requests piling onto one key share a single load, the start-tour deadlock removal, a (member, timestamp) index, and four-tier DB timeouts (lock 10s < statement 15s < socket 30s < transaction 60s). Load reproduction has not been run yet — which is why this is not marked verified.',
+                            ko: '자정 걸음 동기화와 00:10 KST 미션 오픈이 겹친 장애입니다. 당시 기록에는 커넥션 획득 실패 599,987건·데드락 15건·동시 요청 4,075건(Tomcat 상한 4,096)이 남았고, 00:13에는 1호기에서 OOM 7건이 기록됐습니다. 이후 회원 무관 조회에 캐시를 적용하고 투어 시작의 잠금 읽기를 제거했으며 DB 타임아웃을 조정했습니다. 성능 개선의 결정·배포는 제가, 분석·구현·측정은 Claude Code가 맡았습니다. 부하 재현 검증은 아직 하지 않았습니다 — 그래서 «검증 완료»라고 적지 않습니다.',
+                            en: 'Midnight step synchronization overlapped with the 00:10 KST mission launch. Incident records show 599,987 connection acquisition failures, 15 deadlocks and 4,075 concurrent requests against a Tomcat limit of 4,096; server 1 logged 7 OOM errors at 00:13. Subsequent changes cached member-independent reads, removed locking reads from tour entry and adjusted DB timeouts. I made the performance decisions and deployed; Claude Code analyzed, implemented and measured. The incident load has not been reproduced, so the response is not marked verified.',
                         },
                     },
                 ],
             },
             {
-                /* 근거: server-orda-stamp — ecabf793 · c9b52024 · 877e71eb · 20d23ff7 · d35d5dff · b63f136e · 9805eea0 · 5e17b794 · 0367ac1d · a1aa48e2 · 24ce221b, ops/monitoring/reports/2026-11-01/README.md */
+                /* 근거: orda.md 서두·§0·§2·§3.1·§4·§5 · server-orda-stamp fe3a124b · d35d5dff · 9805eea0 · c9b52024 · a1aa48e2 · b63f136e · 5e17b794 · 24ce221b */
                 id: 'performance',
                 label: {ko: '성능', en: 'Performance'},
                 title: {ko: '10/1 이후 — 요청마다 돌던 SQL 을 걷다', en: 'After 10/1 — removing the SQL that ran on every request'},
                 icon: <FaGaugeHigh/>,
                 lead: {
-                    ko: '10/1 자정 장애 때 쓰기 DB 의 1위 쿼리는 투어 목록이 요청마다 모든 투어의 스탬프를 다시 세는 집계였습니다(초당 98회). 10월 한 달 동안 화면마다 회원과 무관한 값은 캐시로, 회원의 값만 SQL 로 갈랐습니다.',
-                    en: 'During the 10/1 midnight outage, the top query on the writer was the tour list recounting every tour\'s stamps on every request (98 per second). Through October I went screen by screen, moving member-independent values into caches and keeping only member data in SQL.',
+                    ko: '2026-10-01 장애 당시 Performance Insights에서 쓰기 DB의 1위 쿼리는 투어 목록 집계였습니다(초당 98회). 이후 회원과 무관한 조회를 캐시로 옮기고 회원별 값은 SQL로 읽도록 나눴습니다. 성능 개선의 결정·배포는 제가, 분석·구현·측정은 Claude Code가 맡았습니다.',
+                    en: 'During the 2026-10-01 outage, Performance Insights showed tour-list aggregation as the writer\'s top SQL query, at 98 calls per second. Subsequent changes cached member-independent reads and kept member-specific data in SQL. I made the performance decisions and deployed; Claude Code handled analysis, implementation and measurement.',
                 },
                 blocks: [
                     {
                         kind: 'metrics',
-                        label: {ko: '요청 한 번의 SQL 수 — 10/29 상용 판, 테스트가 센 문장 수', en: 'SQL statements per request — 10/29 production release, counted by tests'},
+                        label: {ko: '요청당 SQL — 20261029 상용 판 코드의 테스트 문장 수, 운영 응답시간 실측과는 다름', en: 'SQL per request — test counts for code in production release 20261029, not production latency measurements'},
                         items: [
                             {value: '4', label: {ko: '스탬프북', en: 'Stamp book'}, delta: '7 → 4'},
                             {value: '4', label: {ko: '생존미션 상세 (로그인)', en: 'Survival detail (signed in)'}, delta: '8 → 4'},
                             {value: '0', label: {ko: '생존미션 상세 (비로그인)', en: 'Survival detail (signed out)'}, delta: '5 → 0'},
-                            {value: '0', label: {ko: '지도 반경 조회 (요청마다 약 30ms 쓰던 SQL)', en: 'Map radius search (a ~30ms SQL per request)'}, delta: '1 → 0'},
                         ],
                     },
                     {
@@ -651,8 +650,8 @@ const projects: IProject[] = [
                                         en: 'Stamp counts and scores per tour and type are counted separately and cached; SQL reads only the member\'s participation and earned rows',
                                     },
                                     {
-                                        ko: '지도 반경 조회 — 앱이 늘 반경 1,000km 로 불러 ST_Distance_Sphere 가 아무것도 거르지 못하면서 요청마다 30ms 안팎을 쓰던 SQL 을 걷고, 전체 스탬프 캐시를 코드에서 거리로 거른다',
-                                        en: 'Map radius search — the app always asked for a 1,000km radius, so ST_Distance_Sphere filtered nothing while costing about 30ms per request; the SQL is gone and the cached stamp list is filtered by distance in code',
+                                        ko: '지도 반경 조회 — 앱이 늘 반경 1,000km로 요청하던 ST_Contains(ST_Buffer) SQL을 걷고, 전체 스탬프 캐시를 코드에서 거리로 거른다',
+                                        en: 'Map radius search — replaced the ST_Contains(ST_Buffer) SQL used for the app\'s fixed 1,000km search radius with distance filtering over the cached stamp list',
                                     },
                                     {
                                         ko: '메인 산 목록의 거리 쿼리와 지역 필터 CTE 는 투어 원본 캐시의 좌표 · 지역 코드로 대신했다',
@@ -674,11 +673,11 @@ const projects: IProject[] = [
                                 ],
                             },
                             {
-                                text: {ko: '응답이 같은지는 옛 SQL 로 잰다', en: 'Old SQL proves the responses did not change'},
+                                text: {ko: '응답 비교와 성능 검증을 나눈다', en: 'Checking responses separately from performance'},
                                 children: [
                                     {
-                                        ko: '걷은 SQL 은 테스트 기준본으로 남겨 새 구현과 대조한다 — 투어 목록은 두 회원 · 여덟 투어로, 지역 필터는 픽스처와 개발 데이터로 같은 답을 확인했다',
-                                        en: 'Removed SQL stays as a test baseline compared against the new code — the tour list was checked with two members and eight tours, the region filter against fixtures and dev data',
+                                        ko: '메인 목록은 옛 SQL을 테스트 기준본으로 남겨 새 조회 결과와 대조했다. 이 응답 비교만으로 운영 부하에서의 성능을 검증한 것은 아니다',
+                                        en: 'The main list keeps the old SQL as a test baseline for comparing query results. Matching responses does not establish performance under production load',
                                     },
                                     {
                                         ko: '대가 — 어드민이 바꾼 스탬프 · 종목은 캐시 주기만큼 늦게 앱에 보인다',
@@ -690,10 +689,10 @@ const projects: IProject[] = [
                     },
                     {
                         kind: 'metrics',
-                        label: {ko: '11/1 자정 — 임시 증설 중에 잰 값', en: '11/1 midnight — measured during a temporary scale-up'},
+                        label: {ko: '2026-11-01 자정 운영 모니터링 관측 — WAS 4대·RDS writer 8 vCPU 임시 증설 중. 부하 시험 결과는 아님', en: 'Production monitoring around midnight on 2026-11-01 — temporary scale-up to 4 app servers and an 8-vCPU RDS writer; not a load test'},
                         items: [
-                            {value: {ko: '42.4만', en: '424K'}, label: {ko: '1시간 요청 (23:50 ~ 00:50)', en: 'Requests in the hour (23:50 – 00:50)'}, delta: {ko: '평소 자정의 약 5.8배', en: 'about 5.8x a normal midnight'}},
-                            {value: {ko: '700건/초', en: '700/s'}, label: {ko: '최대 처리량 (00:10, 1분 평균)', en: 'Peak throughput (00:10, 1-min average)'}},
+                            {value: {ko: '42.4만', en: '424K'}, label: {ko: '자정 구간 1시간 요청', en: 'Requests in the one-hour midnight window'}},
+                            {value: {ko: '약 700건/초', en: '~700/s'}, label: {ko: '요청률 최대 (00:10 KST, 1분 평균)', en: 'Peak request rate (00:10 KST, 1-min average)'}},
                             {value: '19.4%', label: {ko: 'RDS writer CPU 최대', en: 'RDS writer CPU peak'}},
                             {value: '61.5%', label: {ko: 'WAS 서버 CPU 최대 (4대 중)', en: 'App server CPU peak (of 4)'}},
                         ],
@@ -704,16 +703,16 @@ const projects: IProject[] = [
                         kind: 'note',
                         title: {ko: '견줄 때 조심할 것', en: 'A caution on comparing'},
                         desc: {
-                            ko: '11/1 은 WAS 4대 · RDS writer 8 vCPU 로 임시 증설한 상태였고, 10/1 은 WAS 2대였습니다. 조건이 달라 «10/1 대비 몇 배»라고 적지 않습니다. 원복한 뒤 같은 시간대를 다시 재는 것이 남은 일입니다.',
-                            en: 'On 11/1 the service was temporarily scaled up to 4 app servers and an 8-vCPU RDS writer; on 10/1 it had 2 app servers. Because the conditions differ, I do not claim "N times better than 10/1". Measuring the same window again after scaling back is still to do.',
+                            ko: '11/1은 WAS 4대·RDS writer 8 vCPU로 임시 증설 중이었고, 평소 자정은 WAS 2대의 접근 로그로 집계했습니다. 서버 사양과 집계 방식이 달라 개선 배율로 견주지 않습니다. 코드 변경만의 DB 부하 감소와 캐시 적중률은 측정하지 않았고, 부하 재현도 검증하지 않았습니다. 증설 원복 완료와 원복 뒤 같은 시간대의 재측정은 근거에서 확인하지 못했습니다.',
+                            en: 'The 11/1 observations used a temporary scale-up to 4 app servers and an 8-vCPU RDS writer; the usual midnight baseline came from access logs on 2 app servers. Capacity and collection methods differ, so they do not support an improvement ratio. DB load reduction attributable to code changes and cache hit rate were not measured, and the incident load was not reproduced. The evidence does not confirm that capacity was restored or that the same window was measured afterward.',
                         },
                     },
                     {
                         kind: 'note',
                         title: {ko: '아직 세지 않은 것', en: 'Not counted yet'},
                         desc: {
-                            ko: '10/29 상용 판 뒤의 리팩토링 — 스탬프북 4 → 3, 비속어 검사 5 → 1, 인덱스를 EXPLAIN 으로 묶는 테스트 — 은 아직 개발 브랜치에만 있어 위 숫자에 넣지 않았습니다.',
-                            en: 'Refactoring after the 10/29 release — stamp book 4 → 3, profanity check 5 → 1, tests that pin indexes with EXPLAIN — is still only on the development branch, so it is not in the numbers above.',
+                            ko: '20261029 상용 판 뒤의 리팩토링 — 스탬프북 4 → 3, 비속어 검사 5 → 1, 인덱스를 EXPLAIN으로 묶는 테스트 — 은 2026-11-08 근거 기준 아직 개발 브랜치에만 있습니다. 위 상용 판의 테스트 수치나 운영 관측에 포함하지 않았고, 실제 데이터의 EXPLAIN도 검증하지 않았습니다.',
+                            en: 'As of the 2026-11-08 evidence review, refactoring after production release 20261029 — stamp book 4 → 3, profanity checks 5 → 1 and EXPLAIN assertions for indexes — remains on the development branch. It is excluded from the release test counts and production observations above. EXPLAIN against real data has not been verified either.',
                         },
                     },
                 ],
