@@ -97,7 +97,13 @@ export interface ITranslations {
         eyebrow: string;
         title: string[];
         subtitle: string;
-        groups: { title: string; summary: string }[];
+        groups: Record<'backend' | 'product' | 'data' | 'infra' | 'integration', { title: string; summary: string }>;
+        contexts: Record<
+            'naviServer' | 'biometricsApi' | 'routeClient' | 'libraryApp' | 'phpMaintenance' | 'portfolio' |
+            'naviData' | 'libraryData' | 'bookTracking' | 'archive' | 'ordaDeploy' | 'ordaMonitoring' |
+            'alm' | 'biometricsMessaging' | 'robotPoc',
+            { label: string; desc: string }
+        >;
     };
     badge: {
         twinkle: string;
@@ -243,15 +249,32 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         skill: {
             eyebrow: 'Skills',
-            title: ['나열이 아닌,', '맥락으로 정리한 기술'],
-            subtitle: '단순 목록이 아니라 실제 서비스 개발, 배포, 운영에서 사용한 맥락을 기준으로 분류했습니다.',
-            groups: [
-                {title: 'Backend', summary: 'Kotlin·Java와 Spring 기반으로 API, 배치, 인증, 데이터 접근 계층을 구현합니다.'},
-                {title: 'Product / Full-stack', summary: '백오피스, 하이브리드 앱, 관리자 화면, 외부 연동 API까지 서비스 흐름을 연결합니다.'},
-                {title: 'Data / Batch', summary: '운영 로그와 서비스 데이터를 수집·가공하고 정기 집계 흐름을 설계합니다.'},
-                {title: 'Infra / Operation', summary: '배포 파이프라인과 운영 관측 환경을 구성해 서비스 상태를 추적합니다.'},
-                {title: 'Collaboration', summary: 'Scrum 기반 협업에서 PM, 기획, 디자인, 앱, 어드민과 서버 개발을 조율합니다.'},
-            ],
+            title: ['프로젝트로 보는', '기술 경험'],
+            subtitle: '업무에서 쓴 기술과 개발 브랜치·PoC·개인 프로젝트의 경험 범위를 함께 적었습니다.',
+            groups: {
+                backend: {title: 'Backend', summary: '통계 서버·생체인증 API 개발과 오르다 경로 호출의 후속 구현입니다.'},
+                product: {title: 'Web / App', summary: '도서관 앱 개선, PHP 사이트 유지보수와 개인 포트폴리오 작업입니다.'},
+                data: {title: 'Data / Batch', summary: '통계 집계, 도서 조회·동기화와 보관 기록 파기 구성입니다.'},
+                infra: {title: 'Infra / Operation', summary: '개발 배포·상용 수동 절차·관측과 도구 연동 경험을 구분했습니다.'},
+                integration: {title: 'Integration / PoC', summary: '생체인증 통신과 로봇 제어 연결 — 본인 이력서·당시 포트폴리오에 기록한 경험입니다.'},
+            },
+            contexts: {
+                naviServer: {label: '내비 통계', desc: 'Kotlin·Spring Boot로 통합통계 서버를 개발했습니다. Gradle로 빌드를 구성했습니다.'},
+                biometricsApi: {label: '생체인증 API', desc: '서버 API와 관리자 대시보드를 구현했습니다. JPA·QueryDSL 사용은 이 서버의 코드로 확인했습니다.'},
+                routeClient: {label: '오르다 경로 호출', desc: 'WebFlux의 WebClient·코루틴으로 외부 호출을 전환한 구현입니다 — 아직 개발 브랜치. 실제 경로 엔진을 대상으로 검증하지 않았고 응답 시간 단축도 입증하지 않았습니다.'},
+                libraryApp: {label: '도서관 앱', desc: '웹뷰·화면 분기·추천 메뉴를 개선했습니다. 당시 포트폴리오에 기록한 경험이며 앱 소스는 재검증하지 못했습니다.'},
+                phpMaintenance: {label: '사이트 유지보수', desc: '새생명선교회 PHP 사이트의 코드 분리·예외 기록·오류 수정에 참여했습니다. 공용 계정의 개인별 기여와 변경의 배포 여부는 미확인입니다.'},
+                portfolio: {label: '개인 프로젝트', desc: '이 포트폴리오의 화면을 구성하는 기술입니다. 이 항목은 개인 프로젝트 경험으로 한정했습니다.'},
+                naviData: {label: '내비 통계', desc: 'BigQuery 조회·MySQL 집계 저장·정기 실행과 대시보드 캐시를 구현했습니다. 원격 main의 코드로 확인한 범위입니다.'},
+                libraryData: {label: '도서관 조회', desc: '검색페이지는 PostgreSQL, 앱은 MS-SQL을 사용했습니다. Spring MVC·MyBatis 사용은 당시 포트폴리오 기준이며 소스는 재검증하지 못했습니다.'},
+                bookTracking: {label: '도서 위치 추적', desc: 'MongoDB 기반 관리 기능과 정기 동기화 배치를 구현했습니다. 이 과제에서 사용한 경험으로 한정했습니다.'},
+                archive: {label: '분리보관소', desc: '오르다 보관 기록 파기 서비스의 Quartz 구성입니다. 상용 사용 여부는 확인하지 못했습니다.'},
+                ordaDeploy: {label: '오르다 배포', desc: 'AWS 서버 운영을 맡았습니다. Docker·Jenkins는 개발 배포에 사용하고, 상용은 JAR 업로드 뒤 한 대씩 수동 재기동합니다.'},
+                ordaMonitoring: {label: '오르다 관측', desc: '서버 지표 수집과 대시보드를 구성했습니다. 규칙의 발화 상태는 확인하지만 Alertmanager가 없어 메트릭 알림은 발송하지 않습니다.'},
+                alm: {label: 'ALM 도구', desc: 'KIC 인턴 때 Linux 서버 구성과 도구 연동을 맡았다고 당시 포트폴리오에 기록했습니다. 산출물은 확인하지 못했습니다.'},
+                biometricsMessaging: {label: '생체인증 통신', desc: '장비 Socket 연동과 ActiveMQ 비동기 이벤트·WebSocket 화면 갱신을 다뤘습니다. 소스와 성능 효과는 재검증하지 않았습니다.'},
+                robotPoc: {label: '로봇 PoC', desc: 'ROS Bridge 기반 Java 라이브러리와 Vert.x 이벤트 처리로 이동·충전 제어를 연결했습니다. PoC 경험이며 상용 출시는 확인하지 않았습니다.'},
+            },
         },
             badge: {
                 twinkle: 'Twinkle Space',
@@ -418,16 +441,33 @@ const translations: Record<'ko' | 'en', ITranslations> = {
             tableOfContents: 'Project detail contents',
         },
         skill: {
-            eyebrow: 'Tech Stack',
-            title: ['Not a list —', 'skills organized by context'],
-            subtitle: 'Grouped by the context in which I actually used them for service development, deployment and operations, rather than as a flat list.',
-            groups: [
-                {title: 'Backend', summary: 'I build API, batch, authentication and data access layers on Kotlin/Java with Spring.'},
-                {title: 'Product / Full-stack', summary: 'I connect the service flow across back office, hybrid apps, admin screens and external APIs.'},
-                {title: 'Data / Batch', summary: 'I collect and process operational logs and service data, and design scheduled aggregation flows.'},
-                {title: 'Infra / Operation', summary: 'I set up deployment pipelines and observability environments to track service health.'},
-                {title: 'Collaboration', summary: 'I coordinate server development with PM, planning, design, app and admin teams in Scrum.'},
-            ],
+            eyebrow: 'Skills',
+            title: ['Technical experience,', 'by project'],
+            subtitle: 'Each technology is tied to its use at work, on a development branch, in a proof of concept or in a personal project.',
+            groups: {
+                backend: {title: 'Backend', summary: 'Analytics and biometrics APIs, plus development work on ORDA’s outbound route calls.'},
+                product: {title: 'Web / App', summary: 'Library app improvements, PHP site maintenance and this personal portfolio.'},
+                data: {title: 'Data / Batch', summary: 'Analytics aggregation, library queries and synchronization, and retention cleanup.'},
+                infra: {title: 'Infra / Operation', summary: 'Development deployment, manual production procedures, monitoring and tool integration.'},
+                integration: {title: 'Integration / PoC', summary: 'Biometric device communication and robot controls — experience recorded in my résumé and earlier portfolio.'},
+            },
+            contexts: {
+                naviServer: {label: 'Navi analytics', desc: 'Built the integrated analytics server with Kotlin and Spring Boot, using Gradle for builds.'},
+                biometricsApi: {label: 'Biometrics API', desc: 'Implemented server APIs and an admin dashboard. JPA and QueryDSL usage is confirmed in this server’s code.'},
+                routeClient: {label: 'ORDA route calls', desc: 'Outbound calls were changed to WebFlux’s WebClient with coroutines — development branch only. Not tested against the route engine, with no demonstrated latency gain.'},
+                libraryApp: {label: 'Library app', desc: 'Improved WebView behavior, screen flow and recommendation menus. Recorded in my earlier portfolio; the app source has not been reverified.'},
+                phpMaintenance: {label: 'Site maintenance', desc: 'Contributed to code separation, exception logging and bug fixes on the New Life Mission PHP site. Individual contributions under the shared account and deployment of the changes remain unverified.'},
+                portfolio: {label: 'Personal project', desc: 'These technologies power this portfolio’s interface. This entry covers personal project experience.'},
+                naviData: {label: 'Navi analytics', desc: 'Implemented BigQuery reads, MySQL aggregate storage, scheduled jobs and dashboard caching. This scope is confirmed in the remote main branch.'},
+                libraryData: {label: 'Library queries', desc: 'The search page used PostgreSQL; the app used MS-SQL. Spring MVC and MyBatis usage is recorded in my earlier portfolio; the source has not been reverified.'},
+                bookTracking: {label: 'Book tracking', desc: 'Built MongoDB-backed admin features and scheduled synchronization. My MongoDB experience is specific to this project.'},
+                archive: {label: 'Archive service', desc: 'Quartz configuration for ORDA’s retention cleanup service. Production use has not been verified.'},
+                ordaDeploy: {label: 'ORDA deployment', desc: 'Responsible for AWS server operations. Docker and Jenkins support development deployments; production uses JAR uploads and manual restarts, one server at a time.'},
+                ordaMonitoring: {label: 'ORDA monitoring', desc: 'Set up server metric collection and dashboards. Rule firing states are visible, but no metric notifications are sent because Alertmanager is not configured.'},
+                alm: {label: 'ALM tools', desc: 'My earlier portfolio records Linux server setup and tool integration during my KIC internship. The deliverables have not been verified.'},
+                biometricsMessaging: {label: 'Biometric devices', desc: 'Worked on Socket device integration, asynchronous ActiveMQ events and WebSocket screen updates. Source code and performance effects have not been independently verified.'},
+                robotPoc: {label: 'Robot PoC', desc: 'Connected movement and charging controls through a ROS Bridge Java library and Vert.x event handling. This was a proof of concept; a production release has not been verified.'},
+            },
         },
             badge: {
                 twinkle: 'Twinkle Space',

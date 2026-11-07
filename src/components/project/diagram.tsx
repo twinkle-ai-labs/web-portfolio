@@ -9,7 +9,6 @@ import {
     SiGooglebigquery,
     SiGooglecloud,
     SiGrafana,
-    SiHarbor,
     SiJenkins,
     SiMysql,
     SiPrometheus,
@@ -171,7 +170,7 @@ export const CicdPipelineDiagram = () => (
             {label: 'Commit', sub: {ko: '브랜치 전략 기반 형상 관리', en: 'Branch-strategy source control'}, icon: <FaCodeBranch/>, tone: 'neutral'},
             {label: 'Jenkins', sub: {ko: '빌드 · 테스트 자동 트리거', en: 'Automated build & test triggers'}, icon: <SiJenkins/>, tone: 'blue'},
             {label: 'Docker', sub: {ko: '이미지 빌드 · 태깅', en: 'Image build & tagging'}, icon: <SiDocker/>, tone: 'blue'},
-            {label: 'Harbor', sub: {ko: '사설 레지스트리 적재', en: 'Private registry push'}, icon: <SiHarbor/>, tone: 'violet'},
+            {label: 'Registry', sub: {ko: '이미지 레지스트리 적재', en: 'Image registry push'}, icon: <FaCube/>, tone: 'violet'},
             {label: 'Deploy', sub: {ko: '개발 서버 SSH 배포', en: 'SSH deployment to development'}, icon: <SiAmazonec2/>, tone: 'green'},
         ]}
     />

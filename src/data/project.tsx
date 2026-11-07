@@ -159,8 +159,8 @@ const projects: IProject[] = [
                 en: 'For performance work, I made decisions and deployed; Claude Code handled analysis, implementation and measurement — the 2026-10-01 incident load has not been reproduced',
             },
             {
-                ko: '서버 운영 — 개발은 Jenkins·Harbor 파이프라인으로 배포하고, 상용은 JAR 업로드 후 사람이 한 대씩 재기동',
-                en: 'Server operations — the Jenkins and Harbor pipeline deploys to development; production uses JAR uploads followed by manual restarts, one server at a time',
+                ko: '서버 운영 — 개발은 Jenkins 파이프라인으로 배포하고, 상용은 JAR 업로드 후 사람이 한 대씩 재기동',
+                en: 'Server operations — the Jenkins pipeline deploys to development; production uses JAR uploads followed by manual restarts, one server at a time',
             },
         ],
         story: {
@@ -977,8 +977,8 @@ const projects: IProject[] = [
                         media: {
                             node: <CicdPipelineDiagram/>,
                             alt: {
-                                ko: 'Jenkins와 Harbor 기반 개발 서버 배포 파이프라인 — 상용은 별도 수동 배포',
-                                en: 'Jenkins and Harbor pipeline for development deployments — production is deployed manually in a separate process'
+                                ko: 'Jenkins 기반 개발 서버 배포 파이프라인 — 상용은 별도 수동 배포',
+                                en: 'Jenkins pipeline for development deployments — production is deployed manually in a separate process'
                             },
                             frame: 'plain',
                             size: 'full',
@@ -991,8 +991,8 @@ const projects: IProject[] = [
                                 text: {ko: '개발 — 테스트에서 서버 배포까지', en: 'Development — from tests to deployment'},
                                 children: [
                                     {
-                                        ko: '테스트 → Qodana 정적 분석 → 이미지 빌드 → Harbor 푸시 → 개발 서버 SSH 배포',
-                                        en: 'Tests → Qodana static analysis → image build → Harbor push → SSH deployment to the development server'
+                                        ko: '테스트 → Qodana 정적 분석 → 이미지 빌드 → 레지스트리 푸시 → 개발 서버 SSH 배포',
+                                        en: 'Tests → Qodana static analysis → image build → registry push → SSH deployment to the development server'
                                     },
                                 ],
                             },
