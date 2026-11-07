@@ -3,7 +3,7 @@ import React, {useEffect, useRef, useState} from "react";
 interface ILogLine {
     /** 어느 프로젝트의 사실인가 — 가짜 시각 대신 출처를 적습니다. */
     tag: 'lib' | 'orda' | 'navi';
-    level: 'INFO' | 'WARN' | 'DEPLOY' | 'OK';
+    level: 'INFO' | 'WARN' | 'DEPLOY';
     text: string;
 }
 
@@ -17,8 +17,8 @@ const LOG_LINES: ILogLine[] = [
     {tag: 'lib', level: 'INFO', text: 'Artillery · search p99 93ms · avg. 100 req/s · 6,000 total vusers · test date/server environment unknown · no matched-load comparison'},
     {tag: 'lib', level: 'DEPLOY', text: 'hybrid app → Play Store · App Store'},
     {tag: 'orda', level: 'DEPLOY', text: 'dev: Jenkins → Harbor → SSH deploy · prod: JAR upload → manual restart, one server at a time'},
-    {tag: 'orda', level: 'WARN', text: '03-01 09:00 mission open — 700 req/min, RDS saturated'},
-    {tag: 'orda', level: 'OK', text: 'tour-list query 208ms → 30ms · push split delivery · 71K members'},
+    {tag: 'orda', level: 'WARN', text: '2026-10-01 00:10 KST mission launch · connection pool exhaustion · incident load not reproduced'},
+    {tag: 'orda', level: 'INFO', text: 'stamp-book SQL per request 7 → 4 · code tests for production release 20261029 · not measured latency'},
     {tag: 'orda', level: 'INFO', text: '2026-11-01 midnight monitoring · RDS writer CPU max 19.4% · temporary scale-up: 4 WAS, writer 8 vCPU · no load test'},
     {tag: 'orda', level: 'INFO', text: '2026-09-22 prod · round 1, 3 missions · 42 refunds: all PG success, counts matched'},
     {tag: 'navi', level: 'INFO', text: 'AIR + Toyota logs → bigquery 35 tables → 22 @Scheduled jobs → grafana'},
@@ -28,7 +28,6 @@ const LEVEL_CLASS: Record<ILogLine['level'], string> = {
     INFO: 'log-info',
     WARN: 'log-warn',
     DEPLOY: 'log-deploy',
-    OK: 'log-ok',
 };
 
 const LINE_INTERVAL_MS = 1100;
@@ -77,12 +76,12 @@ const HeroConsole = () => {
                     <span>programs to maintain · lib search</span>
                 </div>
                 <div>
-                    <strong>71K</strong>
-                    <span>members · orda</span>
+                    <strong>42</strong>
+                    <span>orda refunds · 2026-09-22 prod, round 1, 3 missions · all PG success; counts matched</span>
                 </div>
                 <div>
-                    <strong>216K</strong>
-                    <span>participations · orda</span>
+                    <strong>7 → 4</strong>
+                    <span>orda stamp-book SQL/request · release 20261029 code tests · not measured latency</span>
                 </div>
             </div>
         </div>

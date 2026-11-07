@@ -1005,10 +1005,6 @@ span.pc {
     color: #c4b5fd;
 }
 
-.log-ok {
-    color: #4ade80;
-}
-
 .log-text {
     color: rgba(255, 255, 255, 0.78);
     /* 좁은 화면에서도 단어 중간이 아니라 공백에서 먼저 접히게 합니다. */

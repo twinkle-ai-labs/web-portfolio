@@ -20,8 +20,8 @@ export interface ITranslations {
     stats: {
         years: string;
         projects: string;
-        perf: string;
-        users: string;
+        searchPrograms: string;
+        refunds: string;
     };
     language: {
         /** 셀렉트 박스에 노출되는 언어 이름 — 현재 언어 기준으로 표기합니다. */
@@ -158,14 +158,14 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         hero: {
             kicker: 'Backend Engineer',
-            desc: '내비게이션 회사에서 위치 기반 서비스의 백엔드를 혼자 세워 회원 7.1만 명까지 운영했습니다. 장애 두 번에 대응했습니다 — 10/1 장애의 후속 조치는 부하 재현으로 검증하지 않았습니다. 도서 검색에서는 미들웨어를 걷어 유지보수 프로그램을 3개에서 1개로 줄였습니다. 여기 적힌 숫자는 전부 코드와 보고서에 있는 것입니다.',
+            desc: '위치 기반 서비스 오르다의 백엔드 설계와 서버 운영, PG 결제·환급 연동을 맡았습니다. 2026-10-01 장애에 대응했고, 후속 조치는 부하 재현으로 검증하지 않았습니다. 도서 검색에서는 미들웨어를 걷어 유지보수 프로그램을 3개에서 1개로 줄였습니다.',
             ctaProject: '프로젝트 보기 🚀',
         },
         stats: {
             years: 'YEARS · 실무 경력',
             projects: 'PROJECTS LED · 주도 프로젝트',
-            perf: 'PERF BOOST · 응답 속도 개선',
-            users: 'USERS SERVED · 서비스 이용자',
+            searchPrograms: '도서 검색 · 유지보수 프로그램 수',
+            refunds: '오르다 환급 · 2026-09-22 상용 첫 회차, 미션 3개 대사 · PG 전건 성공, 대상·처리 수 일치',
         },
         language: {
             ko: 'Korean',
@@ -334,14 +334,14 @@ const translations: Record<'ko' | 'en', ITranslations> = {
         },
         hero: {
             kicker: 'Backend Engineer',
-            desc: 'At a navigation company I built the backend of a location-based service alone and ran it to 71K members. I responded to two outages — the follow-up changes for the October 1 incident have not been validated by reproducing its load. For library search, I removed the middleware and reduced the programs to maintain from three to one. Every number here comes from code or an incident report.',
+            desc: 'I am responsible for backend design, server operations and payment/refund integration for ORDA, a location-based service. I responded to the October 1, 2026 outage; the follow-up changes have not been validated by reproducing its load. For library search, I removed the middleware and reduced the programs to maintain from three to one.',
             ctaProject: 'View Projects 🚀',
         },
         stats: {
             years: 'YEARS OF EXPERIENCE',
             projects: 'PROJECTS LED',
-            perf: 'PERF BOOST',
-            users: 'USERS SERVED',
+            searchPrograms: 'Library search · programs to maintain',
+            refunds: 'ORDA refunds · first production round, 3 missions, 2026-09-22 · all PG responses successful; expected/processed counts matched',
         },
         language: {
             ko: 'Korean',

@@ -142,9 +142,8 @@ const projects: IProject[] = [
             en: 'A location-based stamp and mission service at a navigation company. I am responsible for backend and infrastructure design and have operated the service since February 2025.',
         },
         metrics: [
-            {value: {ko: '7.1만', en: '71K'}, label: {ko: '가입 회원', en: 'Registered members'}},
-            {value: {ko: '21.6만', en: '216K'}, label: {ko: '누적 투어 · 미션 참여', en: 'Tour & mission participations'}},
-            {value: {ko: '3.6만/월', en: '36K/mo'}, label: {ko: '월 최대 미션 참여', en: 'Peak monthly participants'}},
+            {value: '42', label: {ko: '환급 — 2026-09-22 상용 첫 회차 · 미션 3개 대사, PG 전건 성공·대상/처리 수 일치', en: 'Refunds — first production round, 3 missions, 2026-09-22; all PG responses successful, expected/processed counts matched'}},
+            {value: '7 → 4', label: {ko: '스탬프북 요청당 SQL — 상용 판 20261029 코드 테스트, 응답시간 실측 아님', en: 'Stamp-book SQL per request — code tests for production release 20261029, not measured latency'}},
             {value: '1,903', label: {ko: '단독 커밋 (전체 1,965)', en: 'Own commits (of 1,965)'}},
         ],
         impact: [
@@ -195,6 +194,7 @@ const projects: IProject[] = [
         icon: <SiKotlin/>,
         chapters: [
             {
+                /* 근거: 운영 규모 정리 — orda.md §5 · server-orda-stamp fe3a124b(상용 태그 기준) */
                 id: 'overview',
                 label: {ko: '개요', en: 'Overview'},
                 title: {ko: '프로젝트 개요와 담당 범위', en: 'Project overview and my scope'},
@@ -216,10 +216,6 @@ const projects: IProject[] = [
                                     {
                                         ko: '스탬프 적립·인증·리워드 등 핵심 비즈니스 도메인 모델링',
                                         en: 'Modeled core domains: stamp collection, verification and rewards',
-                                    },
-                                    {
-                                        ko: '공공기관·지자체 투어와 챌린지 운영을 담을 수 있는 확장 구조 수립',
-                                        en: 'Built an extensible structure for public agency and municipal tours and challenges',
                                     },
                                 ],
                             },
@@ -253,17 +249,6 @@ const projects: IProject[] = [
                     },
                 ],
                 aside: [
-                    {
-                        kind: 'metrics',
-                        label: {ko: '운영 지표', en: 'Operating figures'},
-                        items: [
-                            {value: '70K+', label: {ko: '누적 회원', en: 'Cumulative members'}},
-                            {
-                                value: {ko: '2024.12~', en: 'Since 2024.12'},
-                                label: {ko: '운영 지속', en: 'Still in operation'}
-                            },
-                        ],
-                    },
                     {
                         kind: 'note',
                         title: {ko: '왜 단독 설계였나', en: 'Why I designed it alone'},
@@ -453,73 +438,36 @@ const projects: IProject[] = [
                 ],
             },
             {
+                /* 근거: orda.md §1.3·§1.7·§5 · server-orda-stamp fe3a124b(상용 태그 기준) */
                 id: 'operation',
                 label: {ko: '운영', en: 'Operations'},
-                title: {ko: '투어 · 미션 운영 현황', en: 'Tour and mission operations'},
+                title: {ko: '미션 운영 — 전환과 환급 결과를 확인한다', en: 'Mission operations — checking transitions and refunds'},
                 icon: <FaMapLocationDot/>,
                 lead: {
-                    ko: '지자체·공공기관·민간이 각자 다른 규칙으로 여는 투어를 하나의 서버 구조 위에서 운영했습니다.',
-                    en: 'Municipalities, public agencies and private partners each open tours with their own rules — all running on one server structure.',
+                    ko: '생존미션의 참가자 확정과 환급은 서버 상태 전환으로 이어집니다. 운영 기록에서는 재시도 결과와 환급 대상·처리 수를 확인했습니다.',
+                    en: 'Server-side transitions carry Survival Mission from participant confirmation through refunds. Operations records document retry outcomes and reconciliation of expected and processed refund counts.',
                 },
                 blocks: [
                     {
                         kind: 'metrics',
-                        label: {ko: '운영 현황', en: 'Operations at a glance'},
+                        label: {ko: '첫 회차 환급 대사', en: 'First-round refund reconciliation'},
                         items: [
-                            {value: '25', label: {ko: '운영 투어 · 미션', en: 'Tours & missions'}},
-                            {value: '9', label: {ko: '주최 기관', en: 'Partner organizations'}},
-                            {value: '5', label: {ko: '광역 지자체 권역', en: 'Metropolitan regions'}},
+                            {value: '42', label: {ko: '환급 — 2026-09-22 상용 첫 회차 · 미션 3개 대사, PG 전건 성공·대상/처리 수 일치', en: 'Refunds — first production round, 3 missions, 2026-09-22; all PG responses successful, expected/processed counts matched'}},
                         ],
                     },
                     {
                         kind: 'bullets',
                         items: [
                             {
-                                text: {ko: '지자체 · 공공기관 투어', en: 'Municipal and public agency tours'},
+                                text: {ko: '재시도 성공과 실패 원인 기록은 별개', en: 'A successful retry does not explain the initial failure'},
                                 children: [
                                     {
-                                        ko: '경기관광공사 평화누리길·평화누리 자전거길, 경기둘레길 스탬프투어',
-                                        en: 'Gyeonggi Tourism Organization: Peace Nuri trail, Peace Nuri bike route and Gyeonggi Dulle-gil stamp tours'
+                                        ko: '2026-09-15 상용 첫 회차에서 참가자 확정이 첫 시도에 실패한 미션은 1분 뒤 재시도에서 성공했습니다',
+                                        en: 'In the first production round on 2026-09-15, missions whose initial participant-confirmation attempt failed succeeded on a retry one minute later',
                                     },
                                     {
-                                        ko: '경기도 이천시 도자기 축제, 쌀문화축제, 설봉 둘레길 등 다수 운영',
-                                        en: 'Icheon: ceramics festival, rice culture festival and Seolbong trail challenges'
-                                    },
-                                    {
-                                        ko: '경상남도 양산시 낙동강 자전거길·힐링걷기, 국립세종수목원 정원 투어',
-                                        en: 'Yangsan Nakdong River routes and the Sejong National Arboretum garden tour'
-                                    },
-                                ],
-                            },
-                            {
-                                text: {
-                                    ko: '화성시 "쓰리 Go" 챌린지 정기 운영',
-                                    en: 'Recurring "Three GO" challenge for Hwaseong City'
-                                },
-                                children: [
-                                    {
-                                        ko: '화성시 체육회와 월 단위 스포츠DAY 미션을 연속 개설',
-                                        en: 'Ran monthly Sports DAY missions with the Hwaseong City Sports Council'
-                                    },
-                                    {
-                                        ko: '만보기·자전거·등산 세 가지 운동 유형과 지역화폐 리워드 연동',
-                                        en: 'Supported pedometer, cycling and hiking modes tied to local-currency rewards'
-                                    },
-                                ],
-                            },
-                            {
-                                text: {
-                                    ko: '상시 · 단기 투어를 같은 구조로 수용',
-                                    en: 'One structure for both always-on and short-run tours'
-                                },
-                                children: [
-                                    {
-                                        ko: '하루짜리 축제 투어부터 2030년까지 열리는 상시 투어까지 동일 스키마로 운영',
-                                        en: 'From single-day festival tours to always-on tours scheduled through 2030, all on one schema'
-                                    },
-                                    {
-                                        ko: '주최 기관별 참여 조건과 안내 문구를 데이터로 분리해 서버 배포 없이 개설',
-                                        en: 'Kept per-organizer rules and copy as data so new tours open without a server release'
+                                        ko: '실패 사유는 DB에 남지 않았습니다. 재시도 성공 기록만으로 원인까지 확인한 것은 아닙니다',
+                                        en: 'The database did not retain the failure reason. The successful retry establishes recovery in those cases, not the cause of the initial failure',
                                     },
                                 ],
                             },
@@ -529,10 +477,10 @@ const projects: IProject[] = [
                 aside: [
                     {
                         kind: 'note',
-                        title: {ko: '설계가 증명된 지점', en: 'Where the design proved itself'},
+                        title: {ko: '확인한 범위와 남은 집계', en: 'What is verified and what remains uncounted'},
                         desc: {
-                            ko: '주최 기관마다 참여 자격·리워드·기간이 전부 달랐지만, 투어를 데이터로 다루는 구조 덕분에 신규 개설에 서버 코드 변경이 필요하지 않았습니다.',
-                            en: 'Every organizer had different eligibility, rewards and durations, yet because tours are handled as data, opening a new one required no server code change.',
+                            ko: '2026-11-08 근거 확인 기준, 회원·누적 참여·운영 투어 수의 집계 시점과 기준은 확인하지 못했습니다. 첫 회차 환급 대사 결과로 서비스 전체의 처리 성공률을 검증한 것은 아닙니다.',
+                            en: 'As of the 2026-11-08 evidence review, the dates and definitions behind member, cumulative participation and active-tour counts were unconfirmed. First-round refund reconciliation does not establish a service-wide success rate.',
                         },
                     },
                 ],
@@ -544,8 +492,8 @@ const projects: IProject[] = [
                 title: {ko: '미션 오픈 정각의 접속 급증 — 장애 두 번', en: 'Traffic spikes at mission launch — two outages'},
                 icon: <FaTriangleExclamation/>,
                 lead: {
-                    ko: '2026-03-01 09:00, 화성시 미션 오픈과 동시에 접속이 분당 700회 이상으로 뛰며 RDS 가 포화됐습니다. 원인은 트래픽 자체가 아니라 메인 화면의 투어 목록 쿼리였습니다.',
-                    en: 'At 09:00 on 2026-03-01 a Hwaseong mission opened and requests jumped past 700 per minute, saturating RDS. The real cause was not the traffic but the tour-list query on the main screen.',
+                    ko: '2026-03-01 09:00, 미션 오픈과 동시에 접속이 분당 700회 이상으로 뛰며 RDS 가 포화됐습니다. 원인은 트래픽 자체가 아니라 메인 화면의 투어 목록 쿼리였습니다.',
+                    en: 'At 09:00 on 2026-03-01 a mission opened and requests jumped past 700 per minute, saturating RDS. The real cause was not the traffic but the tour-list query on the main screen.',
                 },
                 blocks: [
                     {

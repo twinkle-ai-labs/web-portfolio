@@ -79,12 +79,12 @@ const HomeSection = () => {
                         <p>{t.stats.projects}</p>
                     </div>
                     <div className="stats-bar-item">
-                        <strong><CountUp value={80}/><span>x</span></strong>
-                        <p>{t.stats.perf}</p>
+                        <strong>3 → 1</strong>
+                        <p>{t.stats.searchPrograms}</p>
                     </div>
                     <div className="stats-bar-item">
-                        <strong><CountUp value={70}/><span>K+</span></strong>
-                        <p>{t.stats.users}</p>
+                        <strong>42</strong>
+                        <p>{t.stats.refunds}</p>
                     </div>
                 </div>
             </div>
