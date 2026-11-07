@@ -554,7 +554,7 @@ const projects: IProject[] = [
                 ],
             },
             {
-                /* 근거: orda.md 서두·§0·§2·§3.1·§4·§5 · server-orda-stamp fe3a124b · d35d5dff · 9805eea0 · c9b52024 · a1aa48e2 · b63f136e · 5e17b794 · 24ce221b */
+                /* 근거: orda.md 서두·§0·§2(API 응답 관측·측정 한계)·§3.1·§4·§5 · server-orda-stamp fe3a124b · d35d5dff · 9805eea0 · c9b52024 · a1aa48e2 · b63f136e · 5e17b794 · 24ce221b */
                 id: 'performance',
                 label: {ko: '성능', en: 'Performance'},
                 title: {ko: '10/1 이후 — 요청마다 돌던 SQL 을 걷다', en: 'After 10/1 — removing the SQL that ran on every request'},
@@ -594,15 +594,15 @@ const projects: IProject[] = [
                                 ],
                             },
                             {
-                                text: {ko: '만료 순간에 몰리지 않게', en: 'No stampede at expiry'},
+                                text: {ko: '캐시 갱신 방식도 바꾼다', en: 'Changing how caches refresh'},
                                 children: [
                                     {
-                                        ko: '같은 키에 몰린 요청은 한 번의 적재를 함께 기다린다 (sync 적재 · SharedLoadCaffeineCache)',
-                                        en: 'Requests piling onto one key wait on a single load together (sync loading, SharedLoadCaffeineCache)',
+                                        ko: 'Caffeine refreshAfterWrite를 적용했다 — 20261029 상용 판에 포함된 변경이다. 배포 뒤의 응답 관측은 아래에 표본별로 적었다',
+                                        en: 'The Caffeine refreshAfterWrite change is included in production release 20261029. The response-time observations below are reported by sample',
                                     },
                                     {
-                                        ko: '투어 원본 · 스탬프 집계는 Caffeine refreshAfterWrite — 1초 지난 조회는 옛 값을 바로 받고, 다시 읽기는 데몬 스레드 하나가 뒤에서 한다',
-                                        en: 'The tour catalog and stamp aggregates use Caffeine refreshAfterWrite — a read after one second gets the previous value at once while a single daemon thread reloads in the background',
+                                        ko: '캐시 적중률은 측정하지 않았다. 갱신 방식 변경만으로 응답시간이 얼마나 줄었는지는 검증하지 않았다',
+                                        en: 'Cache hit rate was not measured. The latency reduction attributable to the refresh change alone has not been verified',
                                     },
                                 ],
                             },
@@ -616,6 +616,58 @@ const projects: IProject[] = [
                                     {
                                         ko: '대가 — 어드민이 바꾼 스탬프 · 종목은 캐시 주기만큼 늦게 앱에 보인다',
                                         en: 'The cost — stamp and activity changes made in the admin reach the app only after the cache period',
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        kind: 'bullets',
+                        items: [
+                            {
+                                text: {ko: '메인 API /main — 날짜별 서버 시간 관측', en: 'Main API /main — server timings by date'},
+                                children: [
+                                    {
+                                        ko: '상용 1·2호기 로그에서 각 날짜의 09시 1시간을 집계했다. 서버 내부 시간으로, 네트워크와 앱 렌더링은 포함하지 않는다',
+                                        en: 'Each sample covers the hour starting at 09:00 in logs from production servers 1 and 2. These are server-side timings; network transit and app rendering are excluded',
+                                    },
+                                    {
+                                        ko: '2026-10-01(목) · 9/16 판 · 7,698건 — 평균 101.4ms · p99 212ms',
+                                        en: '2026-10-01 (Thu) · September 16 build · 7,698 requests — mean 101.4ms · p99 212ms',
+                                    },
+                                    {
+                                        ko: '2026-10-30(금) · 10/29 판 · 693건 — 평균 14.7ms · p99 38ms',
+                                        en: '2026-10-30 (Fri) · October 29 build · 693 requests — mean 14.7ms · p99 38ms',
+                                    },
+                                    {
+                                        ko: '10/01은 호출이 평소의 5~11배였고, 중간의 10/13 배포에는 커밋 79개가 함께 들어갔다. 요일·호출량·코드가 함께 달라 각 변경의 몫을 분리하지 못했다 — 동일 조건의 개선율은 검증하지 않았다',
+                                        en: 'October 1 had 5–11 times the usual call volume, and the intervening October 13 deployment bundled 79 commits. Weekday, traffic and code all differed, so the contribution of each change could not be isolated. No improvement rate under matched conditions has been verified',
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        kind: 'bullets',
+                        items: [
+                            {
+                                text: {ko: '투어 상세 — 캐시 갱신 변경과 응답 관측', en: 'Tour detail — cache refresh changes and observed timings'},
+                                children: [
+                                    {
+                                        ko: 'refreshAfterWrite가 포함된 10/29 배포를 사이에 둔 관측이다. 상용 1·2호기의 각 날짜 09시 1시간 로그를 집계했다. 서버 내부 시간이며 네트워크·앱 렌더링은 포함하지 않는다',
+                                        en: 'These samples bracket the October 29 deployment containing refreshAfterWrite. Each covers the hour starting at 09:00 in logs from production servers 1 and 2. Timings exclude network transit and app rendering',
+                                    },
+                                    {
+                                        ko: '2026-10-29(목) · 320건 — 평균 27.7ms · p90 32ms',
+                                        en: '2026-10-29 (Thu) · 320 requests — mean 27.7ms · p90 32ms',
+                                    },
+                                    {
+                                        ko: '2026-10-30(금) · 436건 — 평균 11.8ms · p90 22ms',
+                                        en: '2026-10-30 (Fri) · 436 requests — mean 11.8ms · p90 22ms',
+                                    },
+                                    {
+                                        ko: '캐시와 무관한 step/sync의 평균도 같은 관측 구간에서 짧아졌다. 여러 API에 영향을 준 공통 요인을 배제하지 못했다 — 통제 실험이 아니며, 캐시 변경만의 효과는 검증하지 않았다',
+                                        en: 'Mean timings also fell for step/sync, which is unrelated to this cache change, in the same observation windows. Common factors affecting both endpoints could not be ruled out. This was not a controlled experiment, and the effect of the cache change alone has not been verified',
                                     },
                                 ],
                             },
