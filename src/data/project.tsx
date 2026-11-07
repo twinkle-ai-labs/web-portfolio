@@ -554,7 +554,7 @@ const projects: IProject[] = [
                 ],
             },
             {
-                /* 근거: orda.md 서두·§0·§2(API 응답·걸음수 로그 관측·이벤트 DB 왕복·측정 한계)·§3.1·§4·§5 · server-orda-stamp fe3a124b · d35d5dff · 9805eea0 · c9b52024 · a1aa48e2 · b63f136e · 5e17b794 · 24ce221b */
+                /* 근거: orda.md 서두·§0·§2(API 응답·걸음수 로그 관측·이벤트 DB 왕복·JAR·로컬 기동·응답 대조·측정 한계)·§3.1·§4·§5·§7 · server-orda-stamp fe3a124b · d35d5dff · 9805eea0 · c9b52024 · a1aa48e2 · b63f136e · 5e17b794 · 24ce221b · 0a6aad02 · 8a4d50f4 · e1ea3dba */
                 id: 'performance',
                 label: {ko: '성능', en: 'Performance'},
                 title: {ko: '10/1 이후 — 요청마다 돌던 SQL 을 걷다', en: 'After 10/1 — removing the SQL that ran on every request'},
@@ -755,6 +755,50 @@ const projects: IProject[] = [
                             {value: {ko: '약 700건/초', en: '~700/s'}, label: {ko: '요청률 최대 (00:10 KST, 1분 평균)', en: 'Peak request rate (00:10 KST, 1-min average)'}},
                             {value: '19.4%', label: {ko: 'RDS writer CPU 최대', en: 'RDS writer CPU peak'}},
                             {value: '61.5%', label: {ko: 'WAS 서버 CPU 최대 (4대 중)', en: 'App server CPU peak (of 4)'}},
+                        ],
+                    },
+                    {
+                        kind: 'bullets',
+                        items: [
+                            {
+                                text: {ko: '실행 JAR 정리 — 크기와 응답을 함께 확인한다', en: 'Trimming the executable JAR — checking size and responses'},
+                                children: [
+                                    {
+                                        ko: '쓰지 않는 JPA·Firebase 의존성을 제거하고 테스트 원본이 실행 JAR에 섞이지 않게 했다. 의존성을 걷어도 API 응답은 유지되어야 했다',
+                                        en: 'Removed unused JPA and Firebase dependencies and kept test sources out of the executable JAR. Removing dependencies still required preserving API responses',
+                                    },
+                                    {
+                                        ko: '2026-10-12 빌드 정리 기록 — 실행 JAR 200.8MB → 의존성 정리 후 142.5MB → JPA 스타터까지 제거한 뒤 116.7MB. 두 단계의 의존성 변경은 20261013 배포 태그에 포함돼 있다',
+                                        en: 'The 2026-10-12 build record shows a 200.8MB executable JAR, reduced to 142.5MB after dependency cleanup and then to 116.7MB after removing the JPA starter. Both dependency changes are included in release tag 20261013',
+                                    },
+                                    {
+                                        ko: '같은 날 JAR 정리 때 응답 대조 도구로 API 11종·3,065건의 응답이 같음을 확인했다. 대조 환경과 표본 선정 기준은 근거에서 확인하지 못했다 — 이 표본의 응답 대조를 운영 부하 성능 검증으로 세지 않는다',
+                                        en: 'During the JAR cleanup that day, a comparison tool found matching responses across 3,065 cases covering 11 APIs. The evidence does not specify the comparison environment or sample selection. These response checks do not establish performance under production load',
+                                    },
+                                    {
+                                        ko: '116.7MB는 당시 정리 결과다. 2026-11-06 18:06의 로컬 개발 브랜치 빌드는 약 120MB이며 미배포 기능을 포함한다 — 현재 상용 JAR의 크기로 쓰지 않는다',
+                                        en: '116.7MB is the result of that cleanup. The local development-branch build from 2026-11-06 at 18:06 was about 120MB and included unreleased features; it is not a measurement of the current production JAR',
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        kind: 'bullets',
+                        items: [
+                            {
+                                text: {ko: '기동 시간 — 로컬 실행 방식별 실험', en: 'Startup time — local experiments by launch method'},
+                                children: [
+                                    {
+                                        ko: '2026-10-16 로컬 실험 기록 — fat JAR 실행 4.9초 · 압축 해제 후 실행 3.7초 · 압축 해제와 AppCDS 적용 2.85초. 실행 방식별 측정이며, JAR 의존성 제거만의 효과는 분리해 검증하지 않았다',
+                                        en: 'Local experiments recorded on 2026-10-16 measured 4.9s for a fat JAR, 3.7s for an extracted JAR and 2.85s for an extracted JAR with AppCDS. These compare launch methods; they do not isolate the effect of removing JAR dependencies',
+                                    },
+                                    {
+                                        ko: '반복 횟수와 로컬 장비 사양은 근거에서 확인하지 못했다. 서버 적용 효과도 측정하지 않았다 — 상용 기동 시간이나 배포 중단 시간의 개선으로 쓰지 않는다',
+                                        en: 'The evidence does not specify repeat counts or local hardware. The effect on servers was not measured, so these results do not establish faster production startup or shorter deployment downtime',
+                                    },
+                                ],
+                            },
                         ],
                     },
                 ],
