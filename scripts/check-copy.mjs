@@ -12,12 +12,22 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+// 프로젝트를 나눠도 새 파일이 검사 밖으로 빠지지 않도록 하위 폴더까지 찾는다.
+const findProjectFiles = directory => readdirSync(join(root, directory), {withFileTypes: true})
+    .flatMap(entry => {
+        const file = join(directory, entry.name);
+        return entry.isDirectory() ? findProjectFiles(file) : /\.tsx?$/.test(entry.name) ? [file] : [];
+    }).sort();
+const projectModules = findProjectFiles('src/data/projects');
+const projectFiles = ['src/data/project.tsx', ...projectModules];
 const files = [
     ...['config.tsx', 'career.tsx', 'project.tsx', 'link.tsx', 'files.ts', 'i18n.ts'].map(f => join('src/data', f)),
+    ...projectModules,
     'src/pages/main/components/console/index.tsx',
     ...readdirSync(join(root, 'src/pages/main/section')).filter(f => /\.tsx?$/.test(f)).map(f => join('src/pages/main/section', f)),
 ];
 const text = Object.fromEntries(files.map(f => [f, readFileSync(join(root, f), 'utf8')]));
+const projectText = projectFiles.map(f => text[f]).join('\n');
 
 // 크기를 형용사로 말하는 낱말. 숫자로 말할 자리다.
 const HYPE = [
@@ -49,8 +59,9 @@ for (const word of HYPE) {
 }
 
 // 2. ko/en 짝 — 데이터 파일에서 ko: 와 en: 의 수가 같아야 한다. 한쪽만 고친 흔적을 잡는다
-for (const f of ['src/data/project.tsx', 'src/data/career.tsx', 'src/data/config.tsx', 'src/data/files.ts', 'src/pages/main/components/console/index.tsx']) {
-    const t = text[f] ?? readFileSync(join(root, f), 'utf8');
+// 기존 진입점 규칙은 전체 프로젝트를 세고, 파일별 검사도 더해 서로의 누락을 상쇄하지 못하게 한다.
+for (const f of ['src/data/project.tsx', 'src/data/career.tsx', 'src/data/config.tsx', 'src/data/files.ts', 'src/pages/main/components/console/index.tsx', ...projectModules]) {
+    const t = f === 'src/data/project.tsx' ? projectText : text[f];
     const ko = (t.match(/\bko:\s/g) || []).length;
     const en = (t.match(/\ben:\s/g) || []).length;
     ko === en ? pass(`ko/en 짝: ${f}`) : fail(`ko/en 짝: ${f}`, [`ko ${ko} · en ${en}`]);
@@ -64,8 +75,9 @@ for (const {name, re} of LEAK) {
 }
 
 // 4. 근거 주석 — 막지는 않고 센다. 장(chapter)의 출처가 어디인지 다음 사람이 알 수 있게
-const chapters = (text['src/data/project.tsx'].match(/^\s{12}\{\s*$/gm) || []).length;
-const sources = (text['src/data/project.tsx'].match(/\/\*\s*근거:/g) || []).length;
+// 파일 분리로 들여쓰기 깊이가 달라져도 장마다 있는 blocks 필드로 센다.
+const chapters = (projectText.match(/^\s+blocks:\s*\[/gm) || []).length;
+const sources = (projectText.match(/\/\*\s*근거:/g) || []).length;
 console.log(`ℹ 근거 주석 ${sources}개 (장 후보 ${chapters}개)`);
 
 if (failures.length) { console.log(`\n${failures.length}개 규칙 실패`); process.exit(1); }
