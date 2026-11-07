@@ -144,7 +144,6 @@ const projects: IProject[] = [
         metrics: [
             {value: '42', label: {ko: '환급 — 2026-09-22 상용 첫 회차 · 미션 3개 대사, PG 전건 성공·대상/처리 수 일치', en: 'Refunds — first production round, 3 missions, 2026-09-22; all PG responses successful, expected/processed counts matched'}},
             {value: '7 → 4', label: {ko: '스탬프북 요청당 SQL — 상용 판 20261029 코드 테스트, 응답시간 실측 아님', en: 'Stamp-book SQL per request — code tests for production release 20261029, not measured latency'}},
-            {value: '1,903', label: {ko: '단독 커밋 (전체 1,965)', en: 'Own commits (of 1,965)'}},
         ],
         impact: [
             {
@@ -156,8 +155,8 @@ const projects: IProject[] = [
                 en: 'Concurrency control: FOR UPDATE on reward stock with separate claim rows, conditional UPDATE plus unique keys for tour capacity, lock plus unique key against duplicate stamps',
             },
             {
-                ko: '3 스키마 133 테이블을 MyBatis 로 설계, 컨트롤러 53개 · 엔드포인트 211개, 테스트 2,513건(Testcontainers · 동시성 통합 테스트 포함)',
-                en: 'Designed 133 tables across 3 schemas on MyBatis, 53 controllers and 211 endpoints, 2,513 tests including Testcontainers and concurrency integration tests',
+                ko: '로컬 dev/main 테스트 결과 파일 738개 집계 — 총 2,513건·실패 0·건너뜀 1, 마지막 수정 2026-11-06 18:07. 미배포 변경을 포함하며 실행 옵션·제외 태그는 확인하지 않았다',
+                en: 'Local dev/main test results: 2,513 tests, 0 failures and 1 skipped across 738 result files; latest file modification: 2026-11-06 at 18:07. This includes undeployed changes; run options and excluded tags are unverified',
             },
             {
                 ko: '2026-10-01 00:10 KST 미션 오픈 때 커넥션 풀 소진 — 이후 캐시 적용·잠금 읽기 제거·DB 타임아웃 조정. 성능 개선의 결정·배포는 제가, 분석·구현·측정은 Claude Code가 맡았으며 부하 재현은 검증하지 않았다',
@@ -194,7 +193,7 @@ const projects: IProject[] = [
         icon: <SiKotlin/>,
         chapters: [
             {
-                /* 근거: 운영 규모 정리 — orda.md §5 · server-orda-stamp fe3a124b(상용 태그 기준) */
+                /* 근거: 집계·역할 범위 — orda.md 서두·§0·§5 · server-orda-stamp d39c6501(로컬 dev/main 기준) · fe3a124b(상용 태그 기준) */
                 id: 'overview',
                 label: {ko: '개요', en: 'Overview'},
                 title: {ko: '프로젝트 개요와 담당 범위', en: 'Project overview and my scope'},
@@ -251,16 +250,17 @@ const projects: IProject[] = [
                 aside: [
                     {
                         kind: 'note',
-                        title: {ko: '왜 단독 설계였나', en: 'Why I designed it alone'},
+                        title: {ko: '커밋 집계와 구현 역할', en: 'Commit authorship and implementation roles'},
                         desc: {
-                            ko: '서버 인력이 없던 신규 프로덕트라 아키텍처 결정부터 운영 대응까지 한 사람이 끝까지 책임지는 구조가 필요했습니다.',
-                            en: 'It was a new product with no server staff, so one person had to carry it from architecture decisions through day-to-day operations.',
+                            ko: '2026-11-08 로컬 server-orda-stamp의 dev/main 전체 이력에서 본인 작성자로 집계된 커밋은 1,965건 중 1,903건입니다(병합 포함). 미배포 변경도 포함한 작성자 집계이며, 직접 구현량을 뜻하지 않습니다. 성능 개선의 결정·배포는 제가, 분석·구현·측정은 Claude Code가 맡았습니다.',
+                            en: 'On 2026-11-08, 1,903 of 1,965 commits in the full local dev/main history of server-orda-stamp were attributed to me, including merges. The count includes undeployed changes and does not measure how much code I wrote myself. For performance work, I made decisions and deployed; Claude Code handled analysis, implementation and measurement.',
                         },
                     },
                 ],
             },
             {
                 /* 근거: server-orda-stamp — StampEarnRule.kt · StampMapper.kt · RewardMapper.kt · TourMapper.kt · RewardApplyTxService.kt · TourStartService.kt · StampEarnConcurrencyTests.kt */
+                /* 근거: 테스트·구조 집계 정리 — orda.md §0·§3.2·§5 · server-orda-stamp d39c6501(로컬 dev/main 기준) */
                 id: 'design',
                 label: {ko: '설계', en: 'Design'},
                 title: {ko: '위치 인증과 동시성 — 틀리면 돈이 나가는 두 규칙', en: 'Location verification and concurrency — the two rules that cost money when wrong'},
@@ -302,8 +302,8 @@ const projects: IProject[] = [
                                         en: 'Tour capacity: a single UPDATE … WHERE total_user_count < limit_cnt, rolled back on zero rows. Duplicate participation by the same member surfaces as a unique-key DuplicateKeyException',
                                     },
                                     {
-                                        ko: '스탬프 중복: FOR UPDATE + UQ_MEMBER_TOUR_STAMP 이중 방어. 통합 테스트는 5 스레드가 동시에 찍어 적립 행이 1건임을 확인한다',
-                                        en: 'Duplicate stamps: FOR UPDATE plus UQ_MEMBER_TOUR_STAMP. The integration test fires 5 threads at once and asserts exactly one earned row',
+                                        ko: '스탬프 중복: FOR UPDATE + UQ_MEMBER_TOUR_STAMP 이중 방어',
+                                        en: 'Duplicate stamps: FOR UPDATE plus UQ_MEMBER_TOUR_STAMP',
                                     },
                                     {
                                         ko: '지갑 출금: 행 잠금 + balance ≥ amount 조건. 다중 인스턴스 배치: 만료 시각과 holder 조건을 건 DB 리스 락 — 두 인스턴스 테스트로 한 쪽만 도는 것을 확인',
@@ -324,14 +324,12 @@ const projects: IProject[] = [
                         },
                     },
                     {
-                        kind: 'metrics',
-                        label: {ko: '규모', en: 'Scale'},
-                        items: [
-                            {value: '133', label: {ko: '테이블 · 3 스키마', en: 'Tables · 3 schemas'}},
-                            {value: '211', label: {ko: 'API 엔드포인트', en: 'API endpoints'}},
-                            {value: '2,513', label: {ko: '테스트', en: 'Tests'}},
-                            {value: '21', label: {ko: 'Caffeine 캐시', en: 'Caffeine caches'}},
-                        ],
+                        kind: 'note',
+                        title: {ko: '테스트 결과의 집계 범위', en: 'Scope of the test-result count'},
+                        desc: {
+                            ko: '로컬 dev/main의 테스트 결과 파일 738개를 합쳐 총 2,513건·실패 0·건너뜀 1을 확인했습니다. 마지막 파일 수정 시각은 2026-11-06 18:07이며, 미배포 변경을 포함한 개발 브랜치의 결과입니다. 실행 옵션과 제외 태그는 확인하지 못했습니다. 일지마다 집계 기준이 달라 이전 건수와 증가율로 비교하지 않습니다.',
+                            en: 'The 738 test-result files from local dev/main contain 2,513 tests, with 0 failures and 1 skipped. The latest file modification was on 2026-11-06 at 18:07, and the results include undeployed changes on the development branch. Run options and excluded tags are unverified. Earlier journal counts use different criteria, so they are not used to calculate growth.',
+                        },
                     },
                 ],
             },
