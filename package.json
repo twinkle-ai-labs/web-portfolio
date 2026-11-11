@@ -43,10 +43,11 @@
   },
   "scripts": {
     "predeploy": "npm run build",
-    "build": "webpack --mode=production",
+    "build": "webpack --mode=production && npm run seo:check",
     "start": "webpack serve --mode=development --open --hot --progress",
     "deploy": "gh-pages -d dist --cname ",
-    "check:copy": "node scripts/check-copy.mjs"
+    "check:copy": "node scripts/check-copy.mjs",
+    "seo:check": "python3 scripts/check-seo.py"
   },
   "eslintConfig": {
     "extends": [
