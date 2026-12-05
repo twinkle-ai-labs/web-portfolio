@@ -74,6 +74,12 @@ const careers: ICareer[] = [
                 ko: '오르다 Prometheus·Grafana 관측 체계 구성과 장애 대응 — 메트릭 알림 발송은 미구축',
                 en: 'Set up Prometheus and Grafana for ORDA observability and handled incidents — metric notification delivery remains unconfigured',
             },
+            /* 근거: 출원번호통지서 및 출원서(참조번호 DP20260444). 출원은 접수일 뿐 등록이 아니다 —
+               심사를 거쳐 특허결정이 나야 등록이므로, 등록되기 전에는 「출원」으로만 적는다. */
+            {
+                ko: '특허 출원 — 「목표 운동량 기반 등산 지원 장치 및 방법」 발명자 (출원번호 10-2026-0155891, 2026-08-19). 심사 청구 단계이며 아직 등록되지 않았다',
+                en: 'Patent application — named inventor of "Apparatus and Method for Hiking Support Based on Target Exercise Volume" (KR application 10-2026-0155891, filed 2026-08-19). Examination has been requested; the patent has not been granted',
+            },
         ],
         projects: [
             {label: {ko: '아이나비 스탬프 오르다', en: 'INAVI Stamp ORDA'}, projectId: 'orda', image: OrdaLogo},
