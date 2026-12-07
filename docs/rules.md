@@ -80,9 +80,9 @@ PDF 는 **암호화된 채** 저장소와 배포물에 실린다.
 ### 3.2 원본과 봉한 것
 
 1. 원본은 `src/assets/pdf/` 에 두고 **커밋하지 않는다**. 저장소가 공개라 원본이 올라가면 봉한 것이 뜻이 없다.
-2. PDF 를 바꾸면 `node scripts/encrypt-files.mjs` 를 돌려 `.enc` 와 `manifest.json` 을 갱신하고 그것을 커밋한다.
+2. PDF 를 바꾸면 `node scripts/encrypt-files.mjs` 를 돌려 `.enc` 와 `manifest.json` 을 갱신하고 그것을 커밋한다. 원본이 그 맥에 없는 파일은 봉한 것과 목록의 줄을 그대로 둔다.
 3. 새 PDF 는 `data/files.ts` 에 이름 · 설명 한 줄을 더한다.
-4. 키를 바꾸면 `.files-key` 를 고치고 전부 다시 봉한다. 한 키로 전부 연다(Founder 결정).
+4. 키를 바꾸면 `.files-key` 를 고치고 원본을 모두 모아 전부 다시 봉한다. 한 키로 전부 연다(Founder 결정).
 5. 컨테이너 꼴(`TWKF` 머리 37바이트)은 스크립트와 `utils/crypto.ts` 가 한 벌이다. 한쪽만 고치지 않는다.
 
 ### 3.3 입구
