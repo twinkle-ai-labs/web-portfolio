@@ -251,12 +251,12 @@ const careers: ICareer[] = [
                 en: 'Set up Linux servers using CentOS and Ubuntu in a VMware virtual environment',
             },
             {
-                ko: '기존 포트폴리오에 기록된 업무 — 산출물을 확보하지 못해 구현 결과는 재검증하지 않았다',
-                en: 'This work is documented in an earlier portfolio — the deliverables were unavailable, so implementation results have not been independently verified',
+                ko: '요구 명세 아홉 줄에 맞춰 Jira 워크플로 · 브랜치 권한 · 변경 요청서 · 대시보드를 세우고 역할별로 시연',
+                en: 'Built the Jira workflow, branch permissions, change-request form and dashboard to a nine-line requirements spec, and demoed it role by role',
             },
         ],
         projects: [
-            {label: {ko: 'Atlassian 도구 연동·서버 구성', en: 'Atlassian tool integration and server setup'}},
+            {label: {ko: '요구사항에 맞춘 ALM 시스템 구축', en: 'Building an ALM system to a requirements spec'}, projectId: 'alm-internship'},
         ],
     },
 ]
