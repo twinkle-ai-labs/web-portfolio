@@ -12,6 +12,7 @@
 김희정(Twinkle) 포트폴리오 사이트다.
 - React + TypeScript + webpack 이다.
 - GitHub Pages 로 배포한다.
+- 프로젝트의 데모는 `demos/<이름>/` 에 제 빌드로 둔다. 사이트 빌드(`src/`)는 이 폴더를 읽지 않는다: `demos/orda-stamp/`(오르다 스탬프, Vite).
 
 ### 1.2 머지가 곧 배포다
 
