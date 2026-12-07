@@ -2,6 +2,7 @@ import type {IProject} from "./projects/types";
 import orda from "./projects/orda";
 import navigationStatistics from "./projects/navigation-statistics";
 import smartLibrary from "./projects/smart-library";
+import almInternship from "./projects/alm-internship";
 
 export type {
     IProjectMedia,
@@ -22,6 +23,7 @@ const projects: IProject[] = [
     orda,
     navigationStatistics,
     smartLibrary,
+    almInternship,
 ];
 
 export default projects;
