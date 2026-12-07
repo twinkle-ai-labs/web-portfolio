@@ -78,7 +78,15 @@ await mkdir(target, {recursive: true});
 const pdfs = (await readdir(source)).filter((name) => name.toLowerCase().endsWith('.pdf')).sort();
 if (pdfs.length === 0) throw new Error(`${source} 에 PDF 가 없다`);
 
+// 원본은 git 밖이라 맥마다 있는 것이 다르다. 원본이 여기 없는 파일은 봉한 것과 목록의 줄을 그대로 둔다.
+const previous = JSON.parse(await readFile(resolve(target, 'manifest.json'), 'utf8').catch(() => '[]'));
 const manifest = [];
+for (const entry of previous) {
+    if (pdfs.includes(entry.file)) continue;
+    const sealedExists = await stat(resolve(target, `${entry.file}.enc`)).then(() => true, () => false);
+    if (sealedExists) manifest.push(entry);
+}
+const kept = manifest.length;
 for (const name of pdfs) {
     const plain = await readFile(resolve(source, name));
     const {mtime} = await stat(resolve(source, name));
@@ -93,5 +101,6 @@ for (const name of pdfs) {
     });
     console.log(`sealed ${name} (${plain.length} → ${sealed.length} bytes)`);
 }
+manifest.sort((a, b) => a.file.localeCompare(b.file));
 await writeFile(resolve(target, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-console.log(`manifest: ${manifest.length} files`);
+console.log(`manifest: ${manifest.length} files (원본 없이 그대로 둔 것 ${kept})`);
