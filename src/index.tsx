@@ -57,20 +57,22 @@ declare global {
     }
 }
 
+/**
+ * 경로마다 우리 계측과 GA4 에 페이지뷰를 한 장씩 보낸다.
+ *
+ * 1. 첫 장도 여기서 보낸다 - `template/index.html` 의 config 가 `send_page_view: false` 다.
+ * 2. GA4 에는 page_view 사건으로 보낸다 - config 를 다시 부르면 페이지뷰가 서지 않아 조회 수가 늘 0 이었다.
+ * 3. 우리 계측은 gtag 가 없어도(차단돼도) 간다.
+ */
 const AnalyticsTracker = () => {
     const location = useLocation();
 
     React.useEffect(() => {
-        // 우리 계측 — gtag 가 없어도(차단돼도) 간다. 경로마다 한 장
         window.__twinkleBeacon?.();
-
-        if (typeof window.gtag !== 'function') {
-            return;
-        }
-
-        window.gtag('config', GA_MEASUREMENT_ID, {
-            page_path: location.pathname + location.search + location.hash,
+        window.gtag?.('event', 'page_view', {
+            send_to: GA_MEASUREMENT_ID,
             page_location: window.location.href,
+            page_path: location.pathname + location.search + location.hash,
         });
     }, [location]);
 
