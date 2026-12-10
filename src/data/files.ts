@@ -24,7 +24,7 @@ export const sealedFiles: ISealedFile[] = [
         id: 'portfolio',
         file: 'portfolio.pdf',
         name: {ko: '포트폴리오', en: 'Portfolio'},
-        desc: {ko: '주도한 프로젝트와 그 결과', en: 'Projects I led and what came of them'},
+        desc: {ko: '참여한 프로젝트와 맡은 일', en: 'Projects I contributed to and my role in each'},
     },
     {
         id: 'portfolio-2',
@@ -37,5 +37,11 @@ export const sealedFiles: ISealedFile[] = [
         file: 'presentation.pdf',
         name: {ko: '발표 자료', en: 'Presentation'},
         desc: {ko: '소개 발표에 쓴 슬라이드', en: 'Slides from the introduction talk'},
+    },
+    {
+        id: 'kic-internship',
+        file: 'kic-internship-presentations.pdf',
+        name: {ko: 'KIC 인턴십 발표', en: 'KIC internship talks'},
+        desc: {ko: '2019 ALM 인턴십의 발표 세 번', en: 'The three talks from the 2019 ALM internship'},
     },
 ];

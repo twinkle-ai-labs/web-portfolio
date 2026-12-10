@@ -1005,10 +1005,6 @@ span.pc {
     color: #c4b5fd;
 }
 
-.log-ok {
-    color: #4ade80;
-}
-
 .log-text {
     color: rgba(255, 255, 255, 0.78);
     /* 좁은 화면에서도 단어 중간이 아니라 공백에서 먼저 접히게 합니다. */
@@ -1030,53 +1026,6 @@ span.pc {
     50% {
         opacity: 0;
     }
-}
-
-.hero-console-chart {
-    position: relative;
-    margin: 0 1.1rem;
-    padding-top: 0.6rem;
-    border-top: 1px dashed rgba(255, 255, 255, 0.1);
-}
-
-.hero-console-chart svg {
-    display: block;
-    width: 100%;
-    height: 56px;
-}
-
-.hero-console-spark {
-    stroke-dasharray: 460;
-    stroke-dashoffset: 460;
-    animation: spark-draw 2.8s cubic-bezier(0.4, 0, 0.2, 1) 0.8s forwards;
-}
-
-@keyframes spark-draw {
-    to {
-        stroke-dashoffset: 0;
-    }
-}
-
-.hero-console-chart-meta {
-    position: absolute;
-    top: 0.7rem;
-    right: 0;
-    display: grid;
-    gap: 0.1rem;
-    text-align: right;
-}
-
-.hero-console-chart-meta span {
-    color: rgba(255, 255, 255, 0.4);
-    font-size: 0.62rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-}
-
-.hero-console-chart-meta strong {
-    color: #4ade80;
-    font-size: 0.8rem;
-    font-weight: 700;
 }
 
 .hero-console-metrics {
@@ -3624,7 +3573,8 @@ span.pc {
 }
 
 .pm-summary { max-height: 8rem; }
-.pm-header-metrics { max-height: 10rem; }
+/* 두 열로 접힌 지표에도 긴 측정 조건과 아래 행이 함께 들어가야 합니다. */
+.pm-header-metrics { max-height: clamp(20rem, 40vw, 24rem); }
 .pm-header-thumb { max-height: 12rem; }
 
 .pm-header.is-condensed .pm-summary,
